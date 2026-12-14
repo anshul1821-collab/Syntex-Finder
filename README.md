@@ -21,11 +21,21 @@ Syntax Fixer checks specific C syntax mistakes using its own lightweight, tokeni
 2. Double-click `index.html` in Chrome, Edge, or Firefox (`file://`).
 3. No server, package manager, login, or internet access is required.
 
-### Deploy on GitHub Pages
-1. Push this repository to GitHub (the included `.nojekyll` file disables Jekyll processing).
+### Deploy to Production (Zero Build Step)
+
+#### Option 1: GitHub Pages (Automated via GitHub Actions)
+1. Push this repository to GitHub on branch `main`.
 2. Open **Settings → Pages** in your GitHub repository.
-3. Under **Build and deployment**, select **Deploy from a branch**, choose `main` and `/ (root)`, then click **Save**.
-4. Visit the published `https://<your-username>.github.io/<repo-name>/` URL.
+3. Under **Build and deployment**, set **Source** to **GitHub Actions**.
+4. The included `.github/workflows/deploy.yml` runs all verification checks and publishes a clean static bundle (`_site/`) automatically on every push to `main`.
+
+*(Alternatively, choose **Deploy from a branch → `main` / `(root)`** — the included `.nojekyll` file serves all files directly without Jekyll.)*
+
+#### Option 2: Netlify
+- Connect the GitHub repository in Netlify (or drag-and-drop the folder). `netlify.toml` automatically sets `publish = "."`, runs `node tests/validator.test.js` as a build gate, and applies security headers.
+
+#### Option 3: Vercel
+- Import the GitHub repository in Vercel as a static site (no framework preset or build command needed). `vercel.json` keeps `index.html#selftest` intact and applies security headers.
 
 ---
 
@@ -76,11 +86,17 @@ Syntax Fixer checks specific C syntax mistakes using its own lightweight, tokeni
 
 ```text
 Syntax_Finder_A2/
-├── .github/workflows/ci.yml   # Node syntax, validator test & offline compliance checks
+├── .github/workflows/
+│   ├── ci.yml                 # Node syntax, validator test & offline compliance checks
+│   └── deploy.yml             # Verified GitHub Pages auto-deployment workflow
 ├── .gitattributes             # Consistent LF line endings
-├── .gitignore                 # Ignores OS, editor, and temp files
+├── .gitignore                 # Ignores OS, editor, _site/, and temp files
 ├── .nojekyll                  # Serves static files directly on GitHub Pages
+├── netlify.toml               # Netlify publish config, test gate & security headers
+├── vercel.json                # Vercel static config & security headers
+├── LICENSE                    # MIT License
 ├── index.html                 # Main entry point (13 screens + modals + #selftest)
+├── 404.html                   # Styled offline-safe fallback route for static hosts
 ├── DESIGN.md                  # Architecture, design tokens, validator & state schema
 ├── PROGRESS.md                # Development & QA checklist
 ├── README.md
@@ -120,3 +136,9 @@ GitHub Actions (`.github/workflows/ci.yml`) automatically runs `node --check`, `
 - `node --check` on all JavaScript files: **Passing**
 - Offline / no-CDN / no-popup static checks & case-sensitive asset references: **Passing**
 - Live interactive browser QA walkthrough: **Pending manual run** in Chrome, Edge, or Firefox (see [PROGRESS.md](PROGRESS.md)).
+
+---
+
+## License
+
+This project is licensed under the [MIT License](LICENSE) — Copyright (c) 2026 Anshul Bawane.

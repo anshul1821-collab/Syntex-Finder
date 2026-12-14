@@ -30,7 +30,7 @@ jobs:
 
       - name: Check offline/file:// compliance (no modules, fetch, CDNs, or browser popups)
         run: |
-          if grep -rnE 'type="module"|\bfetch\(|\bhttps?://|googleapis|\balert\(|\bconfirm\(|\bprompt\(' index.html css/ js/ tests/ \
+          if grep -rnE 'type="module"|\bfetch\(|\bhttps?://|googleapis|\balert\(|\bconfirm\(|\bprompt\(' index.html 404.html css/ js/ tests/ \
             | grep -vF "xmlns='http://www.w3.org/2000/svg'"; then
             echo "Forbidden offline/CDN/popup pattern detected!"
             exit 1

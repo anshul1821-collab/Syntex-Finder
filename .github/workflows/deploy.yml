@@ -1,0 +1,93 @@
+name: Deploy to GitHub Pages
+
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  verify-and-build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Syntax-check all JavaScript files
+        run: |
+          for f in js/*.js tests/*.js; do
+            echo "Checking $f"
+            node --check "$f"
+          done
+
+      - name: Run validator automated self-tests
+        run: node tests/validator.test.js
+
+      - name: Check offline/file:// compliance
+        run: |
+          if grep -rnE 'type="module"|\bfetch\(|\bhttps?://|googleapis|\balert\(|\bconfirm\(|\bprompt\(' index.html 404.html css/ js/ tests/ \
+            | grep -vF "xmlns='http://www.w3.org/2000/svg'"; then
+            echo "Forbidden offline/CDN/popup pattern detected!"
+            exit 1
+          fi
+
+      - name: Verify case-sensitive asset paths in index.html
+        run: |
+          node -e '
+            const fs = require("fs");
+            const path = require("path");
+            const html = fs.readFileSync("index.html", "utf8");
+            const refs = [...html.matchAll(/(?:href|src)="([^"#]+)"/g)]
+              .map(m => m[1])
+              .filter(r => !r.startsWith("data:"));
+            const missing = refs.filter(ref => {
+              let cur = ".";
+              for (const part of ref.split("/")) {
+                if (!fs.readdirSync(cur).includes(part)) return true;
+                cur = path.join(cur, part);
+              }
+              return false;
+            });
+            if (missing.length) {
+              console.error("Missing or miscased asset refs:", missing);
+              process.exit(1);
+            }
+          '
+
+      - name: Stage static site bundle
+        run: |
+          mkdir -p _site
+          cp index.html 404.html .nojekyll LICENSE _site/
+          cp -r css js tests _site/
+
+      - name: Setup GitHub Pages
+        uses: actions/configure-pages@v5
+
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+
+  deploy:
+    needs: verify-and-build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
