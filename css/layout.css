@@ -1,0 +1,322 @@
+/* ==========================================================================
+   Syntax Fixer — Global Reset & Responsive Screen Layout
+   ========================================================================== */
+
+*, *::before, *::after {
+  box-sizing: border-box;
+}
+
+html, body {
+  margin: 0;
+  padding: 0;
+  min-height: 100%;
+  background-color: var(--bg-navy-deep);
+  color: var(--text-on-dark);
+  font-family: var(--font-body);
+  font-size: 16px;
+  line-height: 1.45;
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+
+button, input, select, textarea {
+  font-family: inherit;
+}
+
+button:focus-visible,
+[tabindex]:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: var(--focus-offset);
+}
+
+/* Skip link for keyboard navigation */
+.skip-link {
+  position: absolute;
+  left: -9999px;
+  top: 8px;
+  z-index: 9999;
+  padding: 10px 16px;
+  background: var(--yellow);
+  color: var(--ink-outline);
+  font-weight: 800;
+  border: var(--outline-w) solid var(--ink-outline);
+  border-radius: var(--radius-md);
+}
+.skip-link:focus {
+  left: 12px;
+}
+
+/* App Shell */
+.app-shell {
+  position: relative;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  isolation: isolate;
+}
+
+/* Lab Ambient Background Layer */
+.lab-bg {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  overflow: hidden;
+  background-color: var(--bg-navy-deep);
+}
+
+/* Presenter Mode Persistent Ribbon */
+.presenter-ribbon {
+  display: none;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-3);
+  padding: 5px var(--sp-4);
+  background: var(--yellow);
+  color: var(--ink-outline);
+  border-bottom: var(--outline-w) solid var(--ink-outline);
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: var(--text-sm);
+  z-index: 50;
+}
+.presenter-ribbon.is-active {
+  display: flex;
+  flex-wrap: wrap;
+}
+.presenter-ribbon-left {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+}
+.presenter-ribbon-controls {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  flex-wrap: wrap;
+}
+
+/* Main Screen Stage */
+.screen-stage {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  max-width: 1520px;
+  margin: 0 auto;
+  padding: var(--sp-3) var(--sp-4) var(--sp-4);
+  position: relative;
+}
+
+/* Screen switching */
+.screen {
+  display: none;
+  flex: 1;
+  flex-direction: column;
+}
+.screen.is-active {
+  display: flex;
+}
+
+/* Top HUD Bar */
+.mission-topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-3);
+  padding: var(--sp-2) var(--sp-4);
+  margin-bottom: var(--sp-3);
+  background: var(--bg-navy);
+  border: var(--outline-w) solid var(--ink-outline);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-sticker-sm);
+  flex-wrap: wrap;
+}
+
+.topbar-group {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  flex-wrap: wrap;
+}
+
+/* Mission 3-Column Desktop Grid (1366x768 & 1920x1080) */
+.mission-grid {
+  flex: 1;
+  display: grid;
+  grid-template-columns: 270px minmax(470px, 1fr) 325px;
+  gap: var(--sp-4);
+  align-items: stretch;
+  min-height: 0;
+}
+
+.mission-col-left {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-3);
+  min-width: 0;
+}
+
+.mission-col-center {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-3);
+  min-width: 0;
+}
+
+.mission-col-right {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-3);
+  min-width: 0;
+}
+
+/* Action Row below editor */
+.action-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-3);
+  flex-wrap: wrap;
+}
+
+.action-row-secondary {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  flex-wrap: wrap;
+}
+
+/* Corner Audio Controls (Always Reachable) */
+.corner-audio-bar {
+  position: fixed;
+  right: 14px;
+  bottom: 14px;
+  z-index: 65;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 8px;
+  background: var(--bg-navy-elevated);
+  border: var(--outline-w) solid var(--ink-outline);
+  border-radius: var(--radius-pill);
+  box-shadow: var(--shadow-sticker-sm);
+}
+
+/* Title Screen Layout */
+.title-layout {
+  flex: 1;
+  display: grid;
+  grid-template-columns: 1.15fr 0.85fr;
+  gap: var(--sp-6);
+  align-items: center;
+  padding: var(--sp-4) var(--sp-4);
+  min-height: calc(100vh - 70px);
+}
+
+/* Story Panel Layout */
+.story-shell,
+.subscreen-shell {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  max-width: 1080px;
+  width: 100%;
+  margin: 0 auto;
+  gap: var(--sp-4);
+}
+
+/* Map Screen */
+.map-shell {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-3);
+}
+
+/* Collection Grids (Badges, Case Notes) */
+.sticker-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: var(--sp-4);
+}
+
+/* LocalStorage fallback banner */
+.storage-notice {
+  display: none;
+  align-items: center;
+  justify-content: center;
+  gap: var(--sp-2);
+  padding: 6px var(--sp-4);
+  background: var(--coral);
+  color: var(--ink-outline);
+  font-weight: 700;
+  font-size: var(--text-sm);
+  border-bottom: var(--outline-thin) solid var(--ink-outline);
+  text-align: center;
+}
+.storage-notice.is-visible {
+  display: flex;
+}
+
+/* Compact adjustments for 1366x768 */
+@media (max-width: 1420px) {
+  .screen-stage {
+    padding: var(--sp-2) var(--sp-3) var(--sp-3);
+  }
+  .mission-grid {
+    grid-template-columns: 248px minmax(440px, 1fr) 296px;
+    gap: var(--sp-3);
+  }
+}
+
+/* Tablet / 768px Responsive Stacking */
+@media (max-width: 1060px) {
+  .mission-grid {
+    grid-template-columns: 1fr;
+  }
+  .mission-col-left {
+    display: grid;
+    grid-template-columns: 230px 1fr;
+    gap: var(--sp-3);
+  }
+  .mission-col-right {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: var(--sp-3);
+  }
+  .title-layout {
+    grid-template-columns: 1fr;
+    text-align: center;
+    gap: var(--sp-4);
+    padding-bottom: 64px;
+  }
+}
+
+@media (max-width: 780px) {
+  .screen-stage {
+    padding: var(--sp-2);
+    padding-bottom: 68px;
+  }
+  .mission-col-left,
+  .mission-col-right {
+    grid-template-columns: 1fr;
+  }
+  .mission-topbar {
+    padding: var(--sp-2);
+  }
+  .action-row {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .action-row-secondary {
+    justify-content: space-between;
+  }
+  .corner-audio-bar {
+    right: 8px;
+    bottom: 8px;
+  }
+}

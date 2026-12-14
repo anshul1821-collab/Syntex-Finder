@@ -1,0 +1,127 @@
+/* ==========================================================================
+   Syntax Fixer — Design System Tokens
+   ========================================================================== */
+
+:root {
+  /* Core Palette (Sticker Lab Theme) */
+  --bg-navy-deep: #111829;
+  --bg-navy: #19233D;
+  --bg-navy-elevated: #223052;
+  --bg-navy-soft: #2C3E69;
+
+  --surface-cream: #FFF8EB;
+  --surface-cream-dim: #F2E6CE;
+  --surface-card: #FFFDF7;
+
+  --ink-outline: #0D1220;
+  --ink-body: #141C30;
+  --ink-muted: #4A5573;
+  --text-on-dark: #FFF8EB;
+  --text-on-dark-muted: #C2D0F0;
+
+  /* Accent Sticker Colors */
+  --coral: #FF7B7B;
+  --coral-hover: #FF9494;
+  --coral-deep: #D94848;
+
+  --yellow: #FFD166;
+  --yellow-hover: #FFE08A;
+  --yellow-deep: #E5A922;
+
+  --mint: #2EE59D;
+  --mint-hover: #5CF0B4;
+  --mint-deep: #15B878;
+
+  --sky: #4CC9F0;
+  --sky-hover: #7AD9F7;
+  --sky-deep: #1D9BC4;
+
+  --violet: #9B5DE5;
+  --violet-hover: #B17FF0;
+  --violet-deep: #6C34B5;
+
+  /* Code Editor Syntax Theme (Dark Lab Slate, Kid-Friendly High Contrast) */
+  --editor-bg: #121828;
+  --editor-gutter-bg: #0E1322;
+  --editor-line-active: rgba(76, 201, 240, 0.11);
+  --editor-line-locked: rgba(194, 208, 240, 0.06);
+  --editor-line-hint: rgba(255, 209, 102, 0.18);
+  --editor-line-error: rgba(255, 107, 107, 0.17);
+  --editor-line-fixed: rgba(46, 229, 157, 0.24);
+
+  --syn-plain: #F4F7FF;
+  --syn-keyword: #FF87A2;
+  --syn-preproc: #C39BFF;
+  --syn-string: #7CF5AD;
+  --syn-format: #FFD166;
+  --syn-number: #FFB454;
+  --syn-comment: #7E92B8;
+  --syn-brace: #5CE1E6;
+  --syn-paren: #FFD166;
+  --syn-op: #FF9E64;
+  --syn-ident: #9AD9FF;
+  --syn-func: #6DECB9;
+
+  /* Typography */
+  --font-display: 'Trebuchet MS', 'Segoe UI Rounded', 'Arial Rounded MT Bold', 'Nunito', system-ui, sans-serif;
+  --font-body: 'Segoe UI', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-code: 'Cascadia Mono', 'Fira Code', 'Consolas', 'Liberation Mono', 'Courier New', monospace;
+
+  --text-xs: 0.78rem;
+  --text-sm: 0.9rem;
+  --text-base: 1rem;
+  --text-md: 1.125rem;
+  --text-lg: 1.35rem;
+  --text-xl: 1.75rem;
+  --text-2xl: 2.35rem;
+  --text-3xl: 3.1rem;
+
+  /* Spacing Scale */
+  --sp-1: 4px;
+  --sp-2: 8px;
+  --sp-3: 12px;
+  --sp-4: 16px;
+  --sp-5: 20px;
+  --sp-6: 24px;
+  --sp-8: 32px;
+  --sp-10: 40px;
+
+  /* Radii & Sticker Borders */
+  --radius-sm: 10px;
+  --radius-md: 14px;
+  --radius-lg: 18px;
+  --radius-xl: 24px;
+  --radius-pill: 999px;
+
+  --outline-w: 3px;
+  --outline-thin: 2px;
+  --shadow-sticker: 0 5px 0 var(--ink-outline);
+  --shadow-sticker-sm: 0 3px 0 var(--ink-outline);
+  --shadow-sticker-lg: 0 8px 0 var(--ink-outline);
+  --shadow-float: 0 12px 24px rgba(6, 10, 22, 0.45);
+
+  /* Motion */
+  --dur-fast: 140ms;
+  --dur-med: 260ms;
+  --dur-shutter: 380ms;
+  --ease-pop: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --ease-smooth: cubic-bezier(0.22, 1, 0.36, 1);
+
+  /* Focus Ring */
+  --focus-ring: 3px solid var(--yellow);
+  --focus-offset: 3px;
+
+  /* Code Editor Metrics (shared identically between textarea, pre & gutter) */
+  --code-font-size: 16px;
+  --code-line-height: 28px;
+  --code-pad-y: 12px;
+  --code-pad-x: 14px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --dur-fast: 1ms;
+    --dur-med: 1ms;
+    --dur-shutter: 80ms;
+  }
+}

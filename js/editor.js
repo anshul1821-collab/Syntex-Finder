@@ -1,0 +1,998 @@
+/**
+ * Syntax Fixer — Custom Code Editor & Pure-Drag Highlighted Code View
+ * Transparent <textarea> over syntax-highlighted <pre> mirror + synced gutter.
+ * No bracket/quote auto-closing; dynamic read-only & row-slot line protection.
+ */
+(function (root) {
+  'use strict';
+
+  var CODE_LINE_HEIGHT = 28;
+  var CODE_PAD_Y = 12;
+
+  var C_KEYWORDS = {
+    'int': true, 'return': true, 'for': true, 'if': true,
+    'else': true, 'while': true, 'void': true, 'char': true,
+    'float': true, 'double': true
+  };
+
+  function escapeHtml(str) {
+    return String(str)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;');
+  }
+
+  /**
+   * Highlight format specifiers (%d, %s, %c, %f, \n) inside a string literal.
+   */
+  function highlightStringContent(rawStr) {
+    var out = '';
+    var i = 0;
+    while (i < rawStr.length) {
+      var ch = rawStr.charAt(i);
+      if (ch === '%' && i + 1 < rawStr.length && /[dscfux]/.test(rawStr.charAt(i + 1))) {
+        out += '<span class="tok-format">' + escapeHtml(rawStr.slice(i, i + 2)) + '</span>';
+        i += 2;
+      } else if (ch === '\\' && i + 1 < rawStr.length) {
+        out += '<span class="tok-format">' + escapeHtml(rawStr.slice(i, i + 2)) + '</span>';
+        i += 2;
+      } else {
+        out += escapeHtml(ch);
+        i += 1;
+      }
+    }
+    return '<span class="tok-string">' + out + '</span>';
+  }
+
+  /**
+   * Tokenize and produce syntax-highlighted HTML for one single line (or full source line-by-line),
+   * tracking matching brace/paren positions for the current caret.
+   */
+  function findMatchingBracketPair(text, caretIdx) {
+    if (caretIdx == null || caretIdx < 0) return null;
+    var pairs = { '{': '}', '}': '{', '(': ')', ')': '(' };
+    var openers = { '{': '}', '(': ')' };
+    var closers = { '}': '{', ')': '(' };
+
+    var checkIdx = -1;
+    if (caretIdx < text.length && pairs[text.charAt(caretIdx)]) {
+      checkIdx = caretIdx;
+    } else if (caretIdx > 0 && pairs[text.charAt(caretIdx - 1)]) {
+      checkIdx = caretIdx - 1;
+    }
+    if (checkIdx === -1) return null;
+
+    var ch = text.charAt(checkIdx);
+    var target = pairs[ch];
+    var dir = openers[ch] ? 1 : -1;
+    var depth = 0;
+    var pos = checkIdx;
+
+    // Simple scan skipping strings and line comments
+    while (pos >= 0 && pos < text.length) {
+      var c = text.charAt(pos);
+      if (c === ch) depth++;
+      else if (c === target) {
+        depth--;
+        if (depth === 0) {
+          return { a: checkIdx, b: pos };
+        }
+      }
+      pos += dir;
+    }
+    return null;
+  }
+
+  function highlightLineHtml(lineText, lineOffset, matchPair, inBlockCommentObj) {
+    var html = '';
+    var i = 0;
+    var len = lineText.length;
+
+    // Check preprocessor line (if not inside block comment)
+    if (!inBlockCommentObj.active && /^\s*#/.test(lineText)) {
+      var commentAt = lineText.indexOf('//');
+      if (commentAt !== -1) {
+        html += '<span class="tok-preproc">' + escapeHtml(lineText.slice(0, commentAt)) + '</span>';
+        html += '<span class="tok-comment">' + escapeHtml(lineText.slice(commentAt)) + '</span>';
+      } else {
+        html += '<span class="tok-preproc">' + escapeHtml(lineText) + '</span>';
+      }
+      return html;
+    }
+
+    while (i < len) {
+      var ch = lineText.charAt(i);
+      var absIdx = lineOffset + i;
+      var isMatched = matchPair && (absIdx === matchPair.a || absIdx === matchPair.b);
+
+      if (inBlockCommentObj.active) {
+        var endIdx = lineText.indexOf('*/', i);
+        if (endIdx === -1) {
+          html += '<span class="tok-comment">' + escapeHtml(lineText.slice(i)) + '</span>';
+          break;
+        } else {
+          html += '<span class="tok-comment">' + escapeHtml(lineText.slice(i, endIdx + 2)) + '</span>';
+          inBlockCommentObj.active = false;
+          i = endIdx + 2;
+          continue;
+        }
+      }
+
+      if (ch === '/' && lineText.charAt(i + 1) === '/') {
+        html += '<span class="tok-comment">' + escapeHtml(lineText.slice(i)) + '</span>';
+        break;
+      }
+
+      if (ch === '/' && lineText.charAt(i + 1) === '*') {
+        var closeBlock = lineText.indexOf('*/', i + 2);
+        if (closeBlock === -1) {
+          inBlockCommentObj.active = true;
+          html += '<span class="tok-comment">' + escapeHtml(lineText.slice(i)) + '</span>';
+          break;
+        } else {
+          html += '<span class="tok-comment">' + escapeHtml(lineText.slice(i, closeBlock + 2)) + '</span>';
+          i = closeBlock + 2;
+          continue;
+        }
+      }
+
+      if (ch === '"') {
+        var sEnd = i + 1;
+        while (sEnd < len) {
+          if (lineText.charAt(sEnd) === '\\' && sEnd + 1 < len) {
+            sEnd += 2;
+            continue;
+          }
+          if (lineText.charAt(sEnd) === '"') {
+            sEnd += 1;
+            break;
+          }
+          sEnd += 1;
+        }
+        html += highlightStringContent(lineText.slice(i, sEnd));
+        i = sEnd;
+        continue;
+      }
+
+      if (ch === '\'') {
+        var cEnd = i + 1;
+        while (cEnd < len) {
+          if (lineText.charAt(cEnd) === '\\' && cEnd + 1 < len) {
+            cEnd += 2;
+            continue;
+          }
+          if (lineText.charAt(cEnd) === '\'') {
+            cEnd += 1;
+            break;
+          }
+          cEnd += 1;
+        }
+        html += '<span class="tok-string">' + escapeHtml(lineText.slice(i, cEnd)) + '</span>';
+        i = cEnd;
+        continue;
+      }
+
+      if (/[0-9]/.test(ch)) {
+        var nEnd = i + 1;
+        while (nEnd < len && /[0-9.]/.test(lineText.charAt(nEnd))) nEnd++;
+        html += '<span class="tok-number">' + escapeHtml(lineText.slice(i, nEnd)) + '</span>';
+        i = nEnd;
+        continue;
+      }
+
+      if (/[A-Za-z_]/.test(ch)) {
+        var idEnd = i + 1;
+        while (idEnd < len && /[A-Za-z0-9_]/.test(lineText.charAt(idEnd))) idEnd++;
+        var word = lineText.slice(i, idEnd);
+        if (C_KEYWORDS[word]) {
+          html += '<span class="tok-keyword">' + escapeHtml(word) + '</span>';
+        } else if (word === 'printf' || lineText.slice(idEnd).match(/^\s*\(/)) {
+          html += '<span class="tok-func">' + escapeHtml(word) + '</span>';
+        } else {
+          html += '<span class="tok-ident">' + escapeHtml(word) + '</span>';
+        }
+        i = idEnd;
+        continue;
+      }
+
+      if (ch === '{' || ch === '}') {
+        html += '<span class="tok-brace' + (isMatched ? ' tok-brace-match' : '') + '">' + escapeHtml(ch) + '</span>';
+        i += 1;
+        continue;
+      }
+
+      if (ch === '(' || ch === ')') {
+        html += '<span class="tok-paren' + (isMatched ? ' tok-brace-match' : '') + '">' + escapeHtml(ch) + '</span>';
+        i += 1;
+        continue;
+      }
+
+      if ('+-*/%=<>!&|'.indexOf(ch) !== -1) {
+        html += '<span class="tok-op">' + escapeHtml(ch) + '</span>';
+        i += 1;
+        continue;
+      }
+
+      html += escapeHtml(ch);
+      i += 1;
+    }
+
+    return html;
+  }
+
+  function getLineIndexFromPos(text, pos) {
+    return text.slice(0, Math.max(0, pos)).split('\n').length - 1;
+  }
+
+  function getLineOffsets(lines) {
+    var offsets = [];
+    var acc = 0;
+    for (var i = 0; i < lines.length; i++) {
+      offsets.push(acc);
+      acc += lines[i].length + 1;
+    }
+    return offsets;
+  }
+
+  /**
+   * Create the interactive code editor (for EDIT and MIXED modes).
+   */
+  function createCodeEditor(container, options) {
+    options = options || {};
+    container.innerHTML = '';
+
+    var shell = document.createElement('div');
+    shell.className = 'editor-shell';
+
+    var gutter = document.createElement('div');
+    gutter.className = 'editor-gutter';
+    gutter.setAttribute('aria-hidden', 'true');
+
+    var viewport = document.createElement('div');
+    viewport.className = 'editor-viewport';
+
+    var lineBgLayer = document.createElement('div');
+    lineBgLayer.className = 'editor-line-bg-layer';
+    lineBgLayer.setAttribute('aria-hidden', 'true');
+
+    var pre = document.createElement('pre');
+    pre.className = 'editor-pre';
+    pre.setAttribute('aria-hidden', 'true');
+
+    var textarea = document.createElement('textarea');
+    textarea.className = 'editor-textarea';
+    textarea.setAttribute('spellcheck', 'false');
+    textarea.setAttribute('autocomplete', 'off');
+    textarea.setAttribute('autocorrect', 'off');
+    textarea.setAttribute('autocapitalize', 'off');
+    textarea.setAttribute('wrap', 'off');
+    textarea.setAttribute(
+      'aria-label',
+      'C code editor. Press Tab to insert 4 spaces. Press Escape to leave the editor and navigate buttons.'
+    );
+
+    var slotOverlay = document.createElement('div');
+    slotOverlay.className = 'slot-overlay-layer';
+
+    viewport.appendChild(lineBgLayer);
+    viewport.appendChild(pre);
+    viewport.appendChild(textarea);
+    viewport.appendChild(slotOverlay);
+
+    shell.appendChild(gutter);
+    shell.appendChild(viewport);
+    container.appendChild(shell);
+
+    var footerHint = document.createElement('div');
+    footerHint.className = 'editor-esc-hint';
+    footerHint.innerHTML = '<span>Tab = 4 spaces &bull; Enter = auto-indent &bull; Ctrl+Z / Ctrl+Y = undo/redo</span><span>Esc = exit editor</span>';
+    container.appendChild(footerHint);
+
+    // Editor internal state
+    var protectedSpecs = []; // [{ initialIndex, text, isSlot, slotId }]
+    var currentProtectedIndices = {};
+    var slotValues = {}; // slotId -> { tileId, text, isWrong }
+    var activeErrors = []; // [{ line, code, message }]
+    var difficulty = options.difficulty || 'junior';
+    var hintLine = null;
+    var repairedLines = {};
+    var phaseLineRange = null; // [startLine, endLine] 1-indexed
+
+    var lastGoodValue = '';
+    var lastGoodSelStart = 0;
+    var lastGoodSelEnd = 0;
+
+    // Fallback custom undo/redo stack (for programmatic edits if execCommand unavailable)
+    var useFallbackUndo = false;
+    var undoStack = [];
+    var redoStack = [];
+
+    function pushFallbackSnapshot(val, s, e) {
+      var top = undoStack[undoStack.length - 1];
+      if (top && top.value === val) return;
+      undoStack.push({ value: val, start: s, end: e });
+      if (undoStack.length > 100) undoStack.shift();
+      redoStack = [];
+    }
+
+    function buildProtectedSpecs(code, readOnlyLines) {
+      var lines = code.split('\n');
+      var roSet = {};
+      (readOnlyLines || []).forEach(function (ln) { roSet[ln - 1] = true; });
+      protectedSpecs = [];
+      for (var i = 0; i < lines.length; i++) {
+        var m = lines[i].match(/^\s*\{\{slot:([a-zA-Z0-9_]+)\}\}\s*$/);
+        if (m) {
+          protectedSpecs.push({ initialIndex: i, text: lines[i], isSlot: true, slotId: m[1] });
+        } else if (roSet[i]) {
+          protectedSpecs.push({ initialIndex: i, text: lines[i], isSlot: false, slotId: null });
+        }
+      }
+    }
+
+    function matchProtectedIndices(lines) {
+      var map = {};
+      var cursor = 0;
+      for (var p = 0; p < protectedSpecs.length; p++) {
+        var spec = protectedSpecs[p];
+        var found = -1;
+        for (var i = cursor; i < lines.length; i++) {
+          if (lines[i] === spec.text) {
+            if (spec.initialIndex === 0 && i !== 0) {
+              // Top read-only line must remain on line 1
+              break;
+            }
+            found = i;
+            break;
+          }
+        }
+        if (found === -1) return null;
+        map[found] = spec;
+        cursor = found + 1;
+      }
+      return map;
+    }
+
+    function isPosTouchingProtected(selStart, selEnd, val, inputType) {
+      var lines = val.split('\n');
+      var offsets = getLineOffsets(lines);
+      var startLine = getLineIndexFromPos(val, selStart);
+      var endLine = getLineIndexFromPos(val, selEnd);
+
+      for (var ln = startLine; ln <= endLine; ln++) {
+        if (currentProtectedIndices[ln]) {
+          return currentProtectedIndices[ln];
+        }
+      }
+
+      if (selStart === selEnd) {
+        if (inputType === 'deleteContentBackward' && startLine > 0) {
+          var col = selStart - offsets[startLine];
+          if (col === 0 && currentProtectedIndices[startLine - 1]) {
+            return currentProtectedIndices[startLine - 1];
+          }
+        }
+        if (inputType === 'deleteContentForward' && startLine + 1 < lines.length) {
+          var lineEnd = offsets[startLine] + lines[startLine].length;
+          if (selStart === lineEnd && currentProtectedIndices[startLine + 1]) {
+            return currentProtectedIndices[startLine + 1];
+          }
+        }
+      }
+      return null;
+    }
+
+    function triggerProtectedFeedback(spec) {
+      shell.classList.remove('anim-shake');
+      void shell.offsetWidth;
+      shell.classList.add('anim-shake');
+      if (typeof options.onProtectedEdit === 'function') {
+        options.onProtectedEdit(Boolean(spec && spec.isSlot));
+      }
+    }
+
+    function syncScroll() {
+      pre.scrollTop = textarea.scrollTop;
+      pre.scrollLeft = textarea.scrollLeft;
+      gutter.scrollTop = textarea.scrollTop;
+      lineBgLayer.style.transform = 'translateY(' + (-textarea.scrollTop) + 'px)';
+      renderRowSlots();
+    }
+
+    function renderRowSlots() {
+      slotOverlay.innerHTML = '';
+      var lines = textarea.value.split('\n');
+      for (var i = 0; i < lines.length; i++) {
+        var m = lines[i].match(/^\s*\{\{slot:([a-zA-Z0-9_]+)\}\}\s*$/);
+        if (!m) continue;
+        var slotId = m[1];
+        var placed = slotValues[slotId];
+        var topPx = CODE_PAD_Y + i * CODE_LINE_HEIGHT - textarea.scrollTop;
+        if (topPx < -CODE_LINE_HEIGHT || topPx > viewport.clientHeight + CODE_LINE_HEIGHT) {
+          // Keep slot element inside DOM if needed for keyboard/hit testing? Position even offscreen or clip via parent overflow:hidden!
+        }
+        var btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'code-row-slot';
+        if (placed) {
+          btn.classList.add('is-filled');
+          if (placed.isWrong) btn.classList.add('is-wrong');
+          btn.textContent = placed.text + '   (click or drag to remove)';
+          btn.setAttribute('aria-label', 'Slot ' + slotId + ' filled with ' + placed.text + '. Press Enter to remove or drop another tile.');
+        } else {
+          btn.textContent = '?  Drop symbol tile here';
+          btn.setAttribute('aria-label', 'Empty symbol slot ' + slotId + '. Select a tile from the tray and press Enter to place.');
+        }
+        btn.setAttribute('data-slot-id', slotId);
+        btn.style.top = topPx + 'px';
+        slotOverlay.appendChild(btn);
+      }
+      if (typeof options.onSlotsRendered === 'function') {
+        options.onSlotsRendered(slotOverlay);
+      }
+    }
+
+    function render() {
+      var val = textarea.value;
+      var lines = val.split('\n');
+      var activeLine = getLineIndexFromPos(val, textarea.selectionStart);
+      var matchPair = findMatchingBracketPair(val, textarea.selectionStart);
+
+      var errorByLine = {};
+      for (var e = 0; e < activeErrors.length; e++) {
+        var ln1 = activeErrors[e].line;
+        if (!errorByLine[ln1]) errorByLine[ln1] = activeErrors[e];
+      }
+
+      var diffCfg = (root.SyntaxState && root.SyntaxState.DIFFICULTIES[difficulty]) || { markerStyle: 'standard' };
+      var showSquiggle = diffCfg.markerStyle !== 'gutter';
+      var showErrorTint = diffCfg.markerStyle === 'full';
+
+      // Render Gutter, Line Backgrounds & Highlighted Pre
+      var gutterHtml = '';
+      var bgHtml = '';
+      var preHtml = '';
+      var blockCommentState = { active: false };
+      var offset = 0;
+
+      for (var i = 0; i < lines.length; i++) {
+        var lineNum = i + 1;
+        var lineText = lines[i];
+        var isSlotLine = Boolean(currentProtectedIndices[i] && currentProtectedIndices[i].isSlot);
+        var isLocked = Boolean(currentProtectedIndices[i] && !isSlotLine);
+        var err = errorByLine[lineNum];
+        var isHint = hintLine === lineNum;
+        var isRepaired = Boolean(repairedLines[lineNum]);
+        var isPhase = phaseLineRange && lineNum >= phaseLineRange[0] && lineNum <= phaseLineRange[1];
+
+        // Gutter
+        var gCls = 'gutter-row';
+        if (i === activeLine) gCls += ' is-active';
+        if (isLocked) gCls += ' is-locked';
+        gutterHtml += '<div class="' + gCls + '">';
+        if (err) {
+          gutterHtml += '<button type="button" class="gutter-error-btn" data-err-line="' + lineNum + '" aria-label="Explain error on line ' + lineNum + '">!</button>';
+        }
+        gutterHtml += '<span>' + lineNum + '</span></div>';
+
+        // Line Background
+        var bgCls = 'editor-line-bg';
+        if (isRepaired) bgCls += ' is-repaired';
+        else if (isHint) bgCls += ' is-hint';
+        else if (err && showErrorTint) bgCls += ' is-error-tint';
+        else if (isLocked) bgCls += ' is-locked';
+        else if (isPhase) bgCls += ' is-phase';
+        else if (i === activeLine) bgCls += ' is-active';
+        bgHtml += '<div class="' + bgCls + '"></div>';
+
+        // Pre highlighted line
+        var lineCls = 'code-line-wrap';
+        if (err && showSquiggle) lineCls += ' has-squiggle';
+        var innerHtml;
+        if (isSlotLine) {
+          // Keep invisible placeholder text length exact while slot widget renders above it
+          innerHtml = '<span style="opacity:0">' + escapeHtml(lineText) + '</span>';
+        } else {
+          innerHtml = lineText.length > 0
+            ? highlightLineHtml(lineText, offset, matchPair, blockCommentState)
+            : '\u200B';
+        }
+        preHtml += '<span class="' + lineCls + '">' + innerHtml + '</span>';
+        offset += lineText.length + 1;
+      }
+
+      gutter.innerHTML = gutterHtml;
+      lineBgLayer.innerHTML = bgHtml;
+      pre.innerHTML = preHtml;
+      renderRowSlots();
+      syncScroll();
+    }
+
+    function insertTextPreservingUndo(textToInsert) {
+      var s = textarea.selectionStart;
+      var e = textarea.selectionEnd;
+      var prevVal = textarea.value;
+      pushFallbackSnapshot(prevVal, s, e);
+
+      var ok = false;
+      try {
+        if (typeof document.execCommand === 'function') {
+          ok = document.execCommand('insertText', false, textToInsert);
+        }
+      } catch (err) {
+        ok = false;
+      }
+
+      if (!ok || textarea.value === prevVal) {
+        useFallbackUndo = true;
+        textarea.value = prevVal.slice(0, s) + textToInsert + prevVal.slice(e);
+        textarea.selectionStart = textarea.selectionEnd = s + textToInsert.length;
+        handleInputChange();
+      }
+    }
+
+    function applyFallbackUndo(isRedo) {
+      var sourceStack = isRedo ? redoStack : undoStack;
+      var destStack = isRedo ? undoStack : redoStack;
+      if (sourceStack.length === 0) return false;
+      destStack.push({
+        value: textarea.value,
+        start: textarea.selectionStart,
+        end: textarea.selectionEnd
+      });
+      var snap = sourceStack.pop();
+      textarea.value = snap.value;
+      textarea.selectionStart = snap.start;
+      textarea.selectionEnd = snap.end;
+      lastGoodValue = snap.value;
+      lastGoodSelStart = snap.start;
+      lastGoodSelEnd = snap.end;
+      var matched = matchProtectedIndices(snap.value.split('\n'));
+      if (matched) currentProtectedIndices = matched;
+      render();
+      if (typeof options.onChange === 'function') options.onChange(getComposedCode());
+      return true;
+    }
+
+    function handleInputChange() {
+      var nextVal = textarea.value;
+      var lines = nextVal.split('\n');
+      var matched = matchProtectedIndices(lines);
+
+      if (!matched) {
+        // Revert forbidden modification to read-only or slot line
+        var prevLines = lastGoodValue.split('\n');
+        var badSpec = null;
+        for (var idx in currentProtectedIndices) {
+          if (lines[idx] !== prevLines[idx]) {
+            badSpec = currentProtectedIndices[idx];
+            break;
+          }
+        }
+        textarea.value = lastGoodValue;
+        textarea.selectionStart = lastGoodSelStart;
+        textarea.selectionEnd = lastGoodSelEnd;
+        triggerProtectedFeedback(badSpec);
+        render();
+        return;
+      }
+
+      // Clear error marker for lines whose content changed
+      var oldLines = lastGoodValue.split('\n');
+      if (activeErrors.length > 0) {
+        activeErrors = activeErrors.filter(function (er) {
+          var lIdx = er.line - 1;
+          return lines[lIdx] === oldLines[lIdx];
+        });
+      }
+
+      currentProtectedIndices = matched;
+      pushFallbackSnapshot(lastGoodValue, lastGoodSelStart, lastGoodSelEnd);
+      lastGoodValue = nextVal;
+      lastGoodSelStart = textarea.selectionStart;
+      lastGoodSelEnd = textarea.selectionEnd;
+      repairedLines = {};
+      render();
+
+      if (typeof options.onFirstInteraction === 'function') options.onFirstInteraction();
+      if (typeof options.onChange === 'function') options.onChange(getComposedCode());
+    }
+
+    // Event bindings
+    textarea.addEventListener('beforeinput', function (ev) {
+      if (typeof options.onFirstInteraction === 'function') options.onFirstInteraction();
+      var type = ev.inputType || '';
+      if (type === 'historyUndo' && useFallbackUndo) {
+        ev.preventDefault();
+        applyFallbackUndo(false);
+        return;
+      }
+      if (type === 'historyRedo' && useFallbackUndo) {
+        ev.preventDefault();
+        applyFallbackUndo(true);
+        return;
+      }
+      if (type.indexOf('insert') === 0 || type.indexOf('delete') === 0) {
+        var hit = isPosTouchingProtected(textarea.selectionStart, textarea.selectionEnd, textarea.value, type);
+        if (hit) {
+          ev.preventDefault();
+          triggerProtectedFeedback(hit);
+        }
+      }
+    });
+
+    textarea.addEventListener('input', handleInputChange);
+    textarea.addEventListener('scroll', syncScroll);
+    textarea.addEventListener('focus', function () {
+      shell.classList.add('is-focused');
+      render();
+    });
+    textarea.addEventListener('blur', function () {
+      shell.classList.remove('is-focused');
+    });
+    textarea.addEventListener('click', function () {
+      lastGoodSelStart = textarea.selectionStart;
+      lastGoodSelEnd = textarea.selectionEnd;
+      render();
+    });
+    textarea.addEventListener('keyup', function (ev) {
+      if (ev.key.indexOf('Arrow') === 0 || ev.key === 'Home' || ev.key === 'End') {
+        lastGoodSelStart = textarea.selectionStart;
+        lastGoodSelEnd = textarea.selectionEnd;
+        render();
+      }
+    });
+
+    textarea.addEventListener('keydown', function (ev) {
+      if (typeof options.onFirstInteraction === 'function') options.onFirstInteraction();
+
+      // Esc releases focus for keyboard navigation
+      if (ev.key === 'Escape') {
+        ev.preventDefault();
+        textarea.blur();
+        return;
+      }
+
+      // Undo / Redo fallback handling when needed
+      if ((ev.ctrlKey || ev.metaKey) && !ev.altKey) {
+        var k = ev.key.toLowerCase();
+        if (k === 'z' && !ev.shiftKey && useFallbackUndo) {
+          ev.preventDefault();
+          applyFallbackUndo(false);
+          return;
+        }
+        if ((k === 'y' || (k === 'z' && ev.shiftKey)) && useFallbackUndo) {
+          ev.preventDefault();
+          applyFallbackUndo(true);
+          return;
+        }
+      }
+
+      // Tab inserts 4 spaces
+      if (ev.key === 'Tab') {
+        ev.preventDefault();
+        var hitTab = isPosTouchingProtected(textarea.selectionStart, textarea.selectionEnd, textarea.value, 'insertText');
+        if (hitTab) {
+          triggerProtectedFeedback(hitTab);
+          return;
+        }
+        insertTextPreservingUndo('    ');
+        return;
+      }
+
+      // Enter auto-indents to current line + extra 4 spaces after {
+      if (ev.key === 'Enter') {
+        ev.preventDefault();
+        var hitEnter = isPosTouchingProtected(textarea.selectionStart, textarea.selectionEnd, textarea.value, 'insertLineBreak');
+        if (hitEnter) {
+          triggerProtectedFeedback(hitEnter);
+          return;
+        }
+        var val = textarea.value;
+        var pos = textarea.selectionStart;
+        var lineStart = val.lastIndexOf('\n', pos - 1) + 1;
+        var linePrefix = val.slice(lineStart, pos);
+        var indentMatch = linePrefix.match(/^([ \t]*)/);
+        var indent = indentMatch ? indentMatch[1] : '';
+        var trimmed = linePrefix.replace(/\s+$/, '');
+        if (trimmed.charAt(trimmed.length - 1) === '{') {
+          indent += '    ';
+        }
+        insertTextPreservingUndo('\n' + indent);
+        return;
+      }
+
+      // NOTE: Intentionally do NOT auto-close {, (, [, ", or '
+    });
+
+    gutter.addEventListener('click', function (ev) {
+      var btn = ev.target.closest('[data-err-line]');
+      if (!btn) return;
+      var ln = Number(btn.getAttribute('data-err-line'));
+      for (var i = 0; i < activeErrors.length; i++) {
+        if (activeErrors[i].line === ln) {
+          if (typeof options.onErrorMarkerClick === 'function') {
+            options.onErrorMarkerClick(activeErrors[i]);
+          }
+          break;
+        }
+      }
+    });
+
+    slotOverlay.addEventListener('wheel', function (ev) {
+      textarea.scrollTop += ev.deltaY;
+      syncScroll();
+    }, { passive: true });
+
+    function getComposedCode() {
+      return textarea.value.replace(/\{\{slot:([a-zA-Z0-9_]+)\}\}/g, function (_, id) {
+        return slotValues[id] ? slotValues[id].text : '';
+      });
+    }
+
+    function setLevel(level) {
+      buildProtectedSpecs(level.starterCode, level.readOnlyLines || []);
+      slotValues = {};
+      activeErrors = [];
+      hintLine = null;
+      repairedLines = {};
+      phaseLineRange = null;
+      undoStack = [];
+      redoStack = [];
+      useFallbackUndo = false;
+      textarea.value = level.starterCode;
+      lastGoodValue = level.starterCode;
+      lastGoodSelStart = 0;
+      lastGoodSelEnd = 0;
+      currentProtectedIndices = matchProtectedIndices(level.starterCode.split('\n')) || {};
+      textarea.scrollTop = 0;
+      textarea.scrollLeft = 0;
+      render();
+    }
+
+    function setRawCode(code) {
+      textarea.value = code;
+      lastGoodValue = code;
+      var matched = matchProtectedIndices(code.split('\n'));
+      currentProtectedIndices = matched || {};
+      render();
+    }
+
+    function setSlotValue(slotId, tileObj) {
+      if (tileObj) slotValues[slotId] = tileObj;
+      else delete slotValues[slotId];
+      renderRowSlots();
+    }
+
+    function getSlotValues() {
+      return slotValues;
+    }
+
+    function setErrors(errors, diff) {
+      activeErrors = Array.isArray(errors) ? errors.slice() : [];
+      if (diff) difficulty = diff;
+      render();
+    }
+
+    function setDifficulty(diff) {
+      difficulty = diff;
+      render();
+    }
+
+    function setHintLine(ln) {
+      hintLine = ln || null;
+      render();
+    }
+
+    function setPhaseRange(range) {
+      phaseLineRange = range || null;
+      render();
+    }
+
+    function flashRepaired() {
+      var lines = textarea.value.split('\n');
+      repairedLines = {};
+      for (var i = 1; i <= lines.length; i++) {
+        repairedLines[i] = true;
+      }
+      render();
+    }
+
+    return {
+      setLevel: setLevel,
+      setRawCode: setRawCode,
+      getRawCode: function () { return textarea.value; },
+      getComposedCode: getComposedCode,
+      setSlotValue: setSlotValue,
+      getSlotValues: getSlotValues,
+      setErrors: setErrors,
+      setDifficulty: setDifficulty,
+      setHintLine: setHintLine,
+      setPhaseRange: setPhaseRange,
+      flashRepaired: flashRepaired,
+      getSlotContainer: function () { return slotOverlay; },
+      focus: function () { textarea.focus(); },
+      getTextarea: function () { return textarea; }
+    };
+  }
+
+  /**
+   * Create the Read-Only Highlighted Code View with inline/row slots (for pure DRAG levels).
+   */
+  function createDragCodeView(container, options) {
+    options = options || {};
+    container.innerHTML = '';
+
+    var shell = document.createElement('div');
+    shell.className = 'editor-shell';
+
+    var gutter = document.createElement('div');
+    gutter.className = 'editor-gutter';
+    gutter.setAttribute('aria-hidden', 'true');
+
+    var codeView = document.createElement('div');
+    codeView.className = 'drag-code-view';
+
+    shell.appendChild(gutter);
+    shell.appendChild(codeView);
+    container.appendChild(shell);
+
+    var footerHint = document.createElement('div');
+    footerHint.className = 'editor-esc-hint';
+    footerHint.innerHTML = '<span>Drag a tile into a glowing slot, or click/Tab to select and place!</span><span>DRAG MODE</span>';
+    container.appendChild(footerHint);
+
+    var currentLevel = null;
+    var slotValues = {};
+    var activeErrors = [];
+    var hintLine = null;
+    var repairedAll = false;
+    var difficulty = options.difficulty || 'junior';
+
+    function render() {
+      if (!currentLevel) return;
+      var lines = currentLevel.starterCode.split('\n');
+      var errorByLine = {};
+      for (var e = 0; e < activeErrors.length; e++) {
+        if (!errorByLine[activeErrors[e].line]) errorByLine[activeErrors[e].line] = activeErrors[e];
+      }
+
+      var gutterHtml = '';
+      codeView.innerHTML = '';
+      var blockCommentState = { active: false };
+      var offset = 0;
+
+      for (var i = 0; i < lines.length; i++) {
+        var lineNum = i + 1;
+        var lineText = lines[i];
+        var err = errorByLine[lineNum];
+
+        gutterHtml += '<div class="gutter-row">';
+        if (err) {
+          gutterHtml += '<button type="button" class="gutter-error-btn" data-err-line="' + lineNum + '" aria-label="Explain error on line ' + lineNum + '">!</button>';
+        }
+        gutterHtml += '<span>' + lineNum + '</span></div>';
+
+        var lineEl = document.createElement('div');
+        lineEl.className = 'drag-code-line';
+        if (repairedAll) lineEl.classList.add('is-repaired');
+        else if (hintLine === lineNum) lineEl.classList.add('is-hint');
+        else if (err && difficulty !== 'master') lineEl.classList.add('is-error');
+
+        // Split line on {{slot:id}}
+        var regex = /\{\{slot:([a-zA-Z0-9_]+)\}\}/g;
+        var lastIdx = 0;
+        var m;
+        var hasContent = false;
+        while ((m = regex.exec(lineText)) !== null) {
+          hasContent = true;
+          if (m.index > lastIdx) {
+            var seg = document.createElement('span');
+            seg.innerHTML = highlightLineHtml(lineText.slice(lastIdx, m.index), offset + lastIdx, null, blockCommentState);
+            lineEl.appendChild(seg);
+          }
+          var slotId = m[1];
+          var slotDef = (currentLevel.slots || []).filter(function (s) { return s.id === slotId; })[0];
+          var isRow = slotDef && slotDef.kind === 'row';
+          var placed = slotValues[slotId];
+
+          var slotBtn = document.createElement('button');
+          slotBtn.type = 'button';
+          slotBtn.className = 'drop-slot' + (isRow ? ' drop-slot--row' : '');
+          if (placed) {
+            slotBtn.classList.add('is-filled');
+            if (placed.isWrong) slotBtn.classList.add('is-wrong');
+            slotBtn.textContent = placed.text;
+            slotBtn.setAttribute('aria-label', 'Slot ' + slotId + ' filled with ' + placed.text + '. Click or press Enter to return tile.');
+          } else {
+            slotBtn.textContent = isRow ? '?  Drop header line here' : '?';
+            slotBtn.setAttribute('aria-label', 'Empty slot ' + slotId + '. Drop or place a symbol tile here.');
+          }
+          slotBtn.setAttribute('data-slot-id', slotId);
+          lineEl.appendChild(slotBtn);
+
+          lastIdx = m.index + m[0].length;
+        }
+
+        if (lastIdx < lineText.length) {
+          hasContent = true;
+          var tail = document.createElement('span');
+          tail.innerHTML = highlightLineHtml(lineText.slice(lastIdx), offset + lastIdx, null, blockCommentState);
+          lineEl.appendChild(tail);
+        }
+
+        if (!hasContent) {
+          lineEl.innerHTML = '\u200B';
+        }
+
+        codeView.appendChild(lineEl);
+        offset += lineText.length + 1;
+      }
+
+      gutter.innerHTML = gutterHtml;
+      if (typeof options.onSlotsRendered === 'function') {
+        options.onSlotsRendered(codeView);
+      }
+    }
+
+    gutter.addEventListener('click', function (ev) {
+      var btn = ev.target.closest('[data-err-line]');
+      if (!btn) return;
+      var ln = Number(btn.getAttribute('data-err-line'));
+      for (var i = 0; i < activeErrors.length; i++) {
+        if (activeErrors[i].line === ln) {
+          if (typeof options.onErrorMarkerClick === 'function') {
+            options.onErrorMarkerClick(activeErrors[i]);
+          }
+          break;
+        }
+      }
+    });
+
+    slotOverlay.addEventListener('wheel', function (ev) {
+      textarea.scrollTop += ev.deltaY;
+      syncScroll();
+    }, { passive: true });
+
+    function getComposedCode() {
+      if (!currentLevel) return '';
+      return currentLevel.starterCode.replace(/\{\{slot:([a-zA-Z0-9_]+)\}\}/g, function (_, id) {
+        return slotValues[id] ? slotValues[id].text : '';
+      });
+    }
+
+    return {
+      setLevel: function (lvl) {
+        currentLevel = lvl;
+        slotValues = {};
+        activeErrors = [];
+        hintLine = null;
+        repairedAll = false;
+        render();
+      },
+      getComposedCode: getComposedCode,
+      setSlotValue: function (slotId, tileObj) {
+        if (tileObj) slotValues[slotId] = tileObj;
+        else delete slotValues[slotId];
+        activeErrors = [];
+        render();
+      },
+      getSlotValues: function () { return slotValues; },
+      setErrors: function (errs, diff) {
+        activeErrors = Array.isArray(errs) ? errs.slice() : [];
+        if (diff) difficulty = diff;
+        render();
+      },
+      setDifficulty: function (diff) { difficulty = diff; render(); },
+      setHintLine: function (ln) { hintLine = ln || null; render(); },
+      flashRepaired: function () { repairedAll = true; render(); },
+      getSlotContainer: function () { return codeView; }
+    };
+  }
+
+  root.SyntaxEditor = {
+    createCodeEditor: createCodeEditor,
+    createDragCodeView: createDragCodeView,
+    highlightLineHtml: highlightLineHtml
+  };
+})(typeof window !== 'undefined' ? window : globalThis);

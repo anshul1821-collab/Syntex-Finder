@@ -1,0 +1,669 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Syntax Fixer — an offline browser adventure game teaching basic C syntax to students of Classes 6–8 using an educational syntax checker and simulated output.">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2319233D' stroke='%230D1220' stroke-width='4'/%3E%3Ctext x='32' y='43' text-anchor='middle' font-family='monospace' font-weight='900' font-size='28' fill='%23FFD166'%3E%7B;%7D%3C/text%3E%3C/svg%3E">
+  <title>Syntax Fixer — Code Kingdom C Adventure</title>
+  <link rel="stylesheet" href="css/tokens.css">
+  <link rel="stylesheet" href="css/layout.css">
+  <link rel="stylesheet" href="css/components.css">
+  <link rel="stylesheet" href="css/animations.css">
+  <link rel="stylesheet" href="css/print.css">
+</head>
+<body>
+  <a class="skip-link" href="#screen-stage">Skip to main game</a>
+  <div id="sr-announcer" aria-live="polite" style="position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden;"></div>
+
+  <div class="app-shell">
+    <!-- Animated Lab Background -->
+    <div id="lab-bg" class="lab-bg" aria-hidden="true"></div>
+
+    <!-- LocalStorage Unavailable Fallback Notice -->
+    <div id="storage-notice" class="storage-notice" role="status">
+      <span>Progress won't be saved on this computer (browser storage is unavailable), so your session runs in memory.</span>
+    </div>
+
+    <!-- Presenter Mode Persistent Ribbon -->
+    <div id="presenter-ribbon" class="presenter-ribbon" role="region" aria-label="Presenter Mode Controls">
+      <div class="presenter-ribbon-left">
+        <span class="pill pill--navy">PRESENTER MODE</span>
+        <span>Isolated Demo State (Real student progress untouched)</span>
+      </div>
+      <div class="presenter-ribbon-controls">
+        <label for="presenter-level-select" style="font-size:0.85rem;">Jump to Mission:</label>
+        <select id="presenter-level-select" class="sticker-select" aria-label="Quick level switcher"></select>
+        <button type="button" id="btn-presenter-boss" class="btn btn--sm btn--violet">Jump to Boss (L10)</button>
+        <button type="button" id="btn-presenter-reset" class="btn btn--sm btn--coral">Reset Demo</button>
+        <button type="button" id="btn-presenter-exit" class="btn btn--sm btn--navy">Exit Presenter</button>
+      </div>
+    </div>
+
+    <!-- Toast Notifications Stack -->
+    <div id="toast-stack" class="toast-stack" aria-live="polite"></div>
+
+    <!-- Confetti Canvas -->
+    <canvas id="confetti-canvas" class="confetti-canvas" aria-hidden="true"></canvas>
+
+    <!-- Circuit Shutter Screen Transition -->
+    <div id="shutter-overlay" class="shutter-overlay" aria-hidden="true">
+      <div class="shutter-door shutter-door--left">
+        <span class="pill pill--sky">{ ; }</span>
+      </div>
+      <div class="shutter-door shutter-door--right">
+        <span class="pill pill--mint">OK!</span>
+      </div>
+    </div>
+
+    <!-- Persistent Corner Audio Controls -->
+    <div class="corner-audio-bar no-print" role="group" aria-label="Audio controls">
+      <button type="button" id="btn-audio-mute" class="icon-btn" aria-label="Toggle master mute" title="Master Mute">🔊</button>
+      <button type="button" id="btn-audio-music" class="icon-btn" aria-label="Toggle background music" title="Music">🎵</button>
+      <button type="button" id="btn-audio-sfx" class="icon-btn" aria-label="Toggle sound effects" title="Sound Effects">⚡</button>
+    </div>
+
+    <!-- Main Screen Stage -->
+    <main id="screen-stage" class="screen-stage">
+
+      <!-- 1. ANIMATED TITLE SCREEN -->
+      <section id="screen-title" class="screen is-active" aria-labelledby="title-heading">
+        <div class="title-layout">
+          <div class="title-hero">
+            <div class="title-logo-badge">
+              <span>SYNTAX DETECTIVE ACADEMY</span>
+              <span class="pill pill--mint">C EDITION</span>
+            </div>
+            <h1 id="title-heading" class="game-logo">
+              SYNTAX <span class="game-logo-accent">FIXER</span>
+            </h1>
+            <p class="title-tagline">
+              Team up with Bit the Detective Robot to hunt down rogue semicolons, lost braces, and sneaky typos across the Code Kingdom!
+            </p>
+            <div class="title-actions">
+              <button type="button" id="btn-play-main" class="btn btn--primary btn--lg">
+                ▶ PLAY ADVENTURE
+              </button>
+              <div class="title-secondary-row">
+                <button type="button" id="btn-title-howto" class="btn btn--sky">How to Play</button>
+                <button type="button" id="btn-title-settings" class="btn btn--yellow">Settings</button>
+                <button type="button" id="btn-title-about" class="btn btn--navy">About</button>
+              </div>
+              <div id="title-progress-pill" class="pill pill--navy" style="align-self:flex-start; display:none;"></div>
+            </div>
+          </div>
+
+          <div class="title-stage-card">
+            <!-- Animated flying bug -->
+            <svg class="title-bug-fly" width="54" height="54" viewBox="0 0 60 60" style="position:absolute;top:24px;right:34px;" aria-hidden="true">
+              <ellipse cx="30" cy="34" rx="14" ry="11" fill="#9B5DE5" stroke="#0D1220" stroke-width="3"/>
+              <circle cx="24" cy="31" r="3" fill="#FFD166"/>
+              <circle cx="36" cy="31" r="3" fill="#FFD166"/>
+              <ellipse cx="18" cy="24" rx="8" ry="5" fill="#4CC9F0" fill-opacity="0.7" stroke="#0D1220" stroke-width="2"/>
+              <ellipse cx="42" cy="24" rx="8" ry="5" fill="#4CC9F0" fill-opacity="0.7" stroke="#0D1220" stroke-width="2"/>
+              <path d="M22 22 L16 14 M38 22 L44 14" stroke="#0D1220" stroke-width="2.5" stroke-linecap="round"/>
+            </svg>
+            <div id="title-bit-wrap"></div>
+            <div class="speech-bubble" style="margin-top:12px; cursor:default; max-width:340px;">
+              "Ready to repair the Code Kingdom, partner? Let's catch The Glitch!"
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 2. INTRO STORY SCREEN -->
+      <section id="screen-story" class="screen" aria-labelledby="story-heading">
+        <div class="story-shell">
+          <div class="mission-topbar">
+            <div class="topbar-group">
+              <span class="pill pill--yellow">INTRO BRIEFING</span>
+              <h2 id="story-heading" class="panel-heading" style="margin:0;">Case File #00: The Glitch Strikes!</h2>
+            </div>
+            <button type="button" id="btn-story-skip" class="btn btn--coral btn--sm">Skip Intro →</button>
+          </div>
+
+          <div class="sticker-panel">
+            <div class="story-panel-grid">
+              <div id="story-illustration"></div>
+              <div style="display:flex;flex-direction:column;gap:14px;align-items:center;">
+                <div id="story-bit-wrap"></div>
+                <div id="story-bubble" class="speech-bubble" tabindex="0" role="button" aria-label="Bit story narration. Click to reveal full text."></div>
+                <div id="story-progress-dots" class="pill pill--navy">Panel 1 of 5</div>
+              </div>
+            </div>
+            <div class="modal-actions" style="justify-content:space-between;">
+              <button type="button" id="btn-story-prev" class="btn btn--navy">← Back</button>
+              <button type="button" id="btn-story-next" class="btn btn--primary btn--lg">Next Panel →</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 3. KINGDOM MAP SCREEN -->
+      <section id="screen-map" class="screen" aria-labelledby="map-heading">
+        <div class="map-shell">
+          <div class="mission-topbar">
+            <div class="topbar-group">
+              <h2 id="map-heading" class="panel-heading" style="margin:0;">Code Kingdom Map</h2>
+              <span id="map-rank-pill" class="pill pill--yellow">Rookie</span>
+              <div class="xp-bar-track" aria-label="Rank XP progress">
+                <div id="map-xp-bar" class="xp-bar-fill" style="width:0%"></div>
+              </div>
+              <span id="map-xp-text" class="pill pill--navy">0 XP</span>
+              <span id="map-coins-text" class="pill pill--yellow">🪙 0</span>
+              <span id="map-stars-text" class="pill pill--sky">★ 0 / 30</span>
+              <span id="map-score-text" class="pill pill--mint">Score: 0</span>
+            </div>
+            <div class="topbar-group">
+              <button type="button" id="btn-map-home" class="btn btn--sm btn--navy">Title</button>
+            </div>
+          </div>
+
+          <div class="map-canvas-card">
+            <div id="kingdom-map-svg-wrap"></div>
+          </div>
+
+          <div class="mission-topbar" style="margin-bottom:0;">
+            <div class="topbar-group">
+              <button type="button" id="btn-open-wardrobe" class="btn btn--yellow">🎩 Bit's Wardrobe</button>
+              <button type="button" id="btn-open-achievements" class="btn btn--sky">🏆 Achievements</button>
+              <button type="button" id="btn-open-notes" class="btn btn--mint">📒 Case Notes</button>
+              <button type="button" id="btn-open-howto" class="btn btn--navy">❓ How to Play</button>
+              <button type="button" id="btn-open-settings" class="btn btn--navy">⚙ Settings</button>
+              <button type="button" id="btn-open-certificate" class="btn btn--violet" style="display:none;">📜 Certificate</button>
+            </div>
+            <button type="button" id="btn-map-next-mission" class="btn btn--primary">▶ Play Current Mission</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- 4. FINAL BOSS DRAMATIC INTRO SCREEN (Level 10) -->
+      <section id="screen-boss-intro" class="screen" aria-labelledby="boss-intro-heading">
+        <div class="story-shell">
+          <div class="sticker-panel sticker-panel--boss" style="text-align:center; padding:32px;">
+            <span class="pill pill--coral">FINAL SHOWDOWN — MISSION 10</span>
+            <h2 id="boss-intro-heading" class="game-logo" style="font-size:2.4rem; margin:12px 0;">THE GLITCH AWAKENS!</h2>
+            <p style="max-width:640px; margin:0 auto 20px; color:#E3D8FF;">
+              The Glitch is hiding inside the Royal Castle Mainframe behind <strong>8 syntax bugs</strong> and <strong>3 defensive phases</strong>. Fix every phase to break its shield and restore the entire Code Kingdom!
+            </p>
+            <div style="display:flex; justify-content:center; align-items:center; gap:34px; flex-wrap:wrap; margin:20px 0;">
+              <div id="boss-intro-bit"></div>
+              <div style="font-family:var(--font-display); font-size:2rem; font-weight:900; color:var(--yellow);">VS</div>
+              <div id="boss-intro-glitch"></div>
+            </div>
+            <div id="boss-intro-bubble" class="speech-bubble" style="max-width:540px; margin:12px auto; cursor:default;">
+              "Whoa, those 8 bugs look tough... Wait—we solved 9 missions together! Let's take The Glitch down, partner!"
+            </div>
+            <div style="display:flex; justify-content:center; gap:12px; margin-top:20px; flex-wrap:wrap;">
+              <button type="button" id="btn-boss-intro-back" class="btn btn--navy">← Back to Map</button>
+              <button type="button" id="btn-boss-intro-start" class="btn btn--primary btn--lg">⚔ Begin Boss Battle!</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 5. MISSION SCREEN (Levels 1-9 & Boss Battle Arena for Level 10) -->
+      <section id="screen-mission" class="screen" aria-labelledby="mission-title">
+        <div class="mission-topbar">
+          <div class="topbar-group">
+            <span id="mission-num-pill" class="pill pill--yellow">MISSION 1</span>
+            <h2 id="mission-title" class="panel-heading" style="margin:0; font-size:1.18rem;">The Missing Semicolon</h2>
+            <span id="mission-mode-pill" class="pill pill--sky">EDIT</span>
+          </div>
+          <div class="topbar-group">
+            <span id="hud-checks" class="pill pill--navy">Checks: 0</span>
+            <span id="hud-hints" class="pill pill--navy">Hints: 0/3</span>
+            <span id="hud-xp" class="pill pill--navy">0 XP</span>
+            <span id="hud-coins" class="pill pill--yellow">🪙 0</span>
+            <button type="button" id="btn-mission-menu" class="btn btn--sm btn--coral">☰ Menu</button>
+          </div>
+        </div>
+
+        <!-- Boss Battle HUD (only shown in Level 10) -->
+        <div id="boss-hud" class="boss-banner" style="display:none;" role="region" aria-label="Boss Battle Health">
+          <div class="boss-avatar-wrap">
+            <div id="boss-hud-glitch"></div>
+            <div>
+              <span class="pill pill--coral">FINAL BOSS</span>
+              <div id="boss-phase-title" style="font-family:var(--font-display); font-weight:800; margin-top:4px;">Phase 1: The Glitch's Shield</div>
+            </div>
+          </div>
+          <div class="boss-hp-wrap">
+            <div style="display:flex; justify-content:space-between; font-weight:800; font-size:0.88rem;">
+              <span>THE GLITCH'S CORRUPTION HP</span>
+              <span id="boss-hp-label">8 / 8 Bugs Remaining</span>
+            </div>
+            <div class="boss-phases-row" id="boss-segments-container"></div>
+          </div>
+        </div>
+
+        <div class="mission-grid">
+          <!-- Left Column: Bit + Briefing -->
+          <div class="mission-col-left">
+            <div class="bit-card">
+              <div id="mission-bit-stage" class="bit-stage"></div>
+              <div id="mission-bit-bubble" class="speech-bubble" tabindex="0" role="button" aria-label="Bit speech bubble. Click or press Enter to skip typing."></div>
+            </div>
+            <div class="briefing-card">
+              <div style="display:flex; justify-content:space-between; align-items:center; gap:6px;">
+                <strong id="briefing-district" style="font-family:var(--font-display);">District</strong>
+                <span id="briefing-bug-progress" class="pill pill--mint">0 / 1 fixed</span>
+              </div>
+              <p id="briefing-story" class="briefing-story"></p>
+              <p id="briefing-goal" class="briefing-goal"></p>
+            </div>
+          </div>
+
+          <!-- Center Column: Code Workspace + Actions -->
+          <div class="mission-col-center">
+            <div id="workspace-card" class="workspace-card">
+              <div class="workspace-header">
+                <div class="workspace-title">
+                  <span id="workspace-file-label">mission_01.c</span>
+                </div>
+                <span id="workspace-diff-badge" class="pill pill--navy">Junior Detective</span>
+              </div>
+              <div id="workspace-body" style="flex:1; display:flex; flex-direction:column; min-height:0;"></div>
+            </div>
+
+            <div class="action-row">
+              <div class="action-row-secondary">
+                <button type="button" id="btn-reset-code" class="btn btn--coral">↺ RESET CODE</button>
+                <button type="button" id="btn-hint" class="btn btn--yellow">💡 HINT</button>
+                <button type="button" id="btn-fill-solution" class="btn btn--violet" style="display:none;">⚡ FILL SOLUTION</button>
+              </div>
+              <button type="button" id="btn-check-code" class="btn btn--check-code is-idle-pulse">✓ CHECK CODE</button>
+            </div>
+          </div>
+
+          <!-- Right Column: Symbol Tray + Simulated Terminal -->
+          <div class="mission-col-right">
+            <div id="tray-panel" class="tray-panel" style="display:none;">
+              <div style="display:flex; justify-content:space-between; align-items:center;">
+                <strong style="font-family:var(--font-display);">Symbol Tray</strong>
+                <span style="font-size:0.75rem; color:var(--text-on-dark-muted);">Drag or click to place</span>
+              </div>
+              <div id="tray-grid" class="tray-grid" role="group" aria-label="Symbol tiles"></div>
+            </div>
+
+            <div class="terminal-panel">
+              <div class="terminal-bar">
+                <span class="terminal-title">SIMULATED PROGRAM OUTPUT</span>
+                <button type="button" id="btn-terminal-about" class="terminal-info-btn" aria-label="About the Checker" title="About the Checker">i</button>
+              </div>
+              <pre id="terminal-output" class="terminal-body is-idle">&gt; waiting for a repaired program...</pre>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 6. LEVEL COMPLETE SCREEN -->
+      <section id="screen-complete" class="screen" aria-labelledby="complete-heading">
+        <div class="subscreen-shell" style="max-width:860px;">
+          <div class="sticker-panel" style="text-align:center;">
+            <span id="complete-district-pill" class="pill pill--mint">DISTRICT RESTORED!</span>
+            <h2 id="complete-heading" class="panel-heading" style="font-size:2rem; margin-top:8px;">Mission Repaired!</h2>
+
+            <div style="display:flex; justify-content:center; align-items:center; gap:24px; flex-wrap:wrap; margin:12px 0;">
+              <div id="complete-bit-wrap"></div>
+              <div>
+                <div id="complete-stars-row" class="stars-row" aria-label="Earned stars"></div>
+                <div style="display:flex; justify-content:center; gap:12px; margin-top:12px; flex-wrap:wrap;">
+                  <span class="pill pill--sky" style="font-size:1rem; padding:8px 16px;">+<span id="complete-xp-count">0</span> XP</span>
+                  <span class="pill pill--yellow" style="font-size:1rem; padding:8px 16px;">+<span id="complete-coins-count">0</span> 🪙</span>
+                </div>
+                <div id="complete-replay-note" style="font-size:0.82rem; color:var(--ink-muted); margin-top:6px;"></div>
+              </div>
+            </div>
+
+            <div id="complete-rankup-banner" class="pill pill--violet" style="display:none; font-size:0.95rem; margin-bottom:10px;"></div>
+
+            <div style="display:flex; align-items:center; justify-content:center; gap:12px; margin:8px 0 16px; flex-wrap:wrap;">
+              <strong id="complete-rank-label">Rank: Rookie</strong>
+              <div class="xp-bar-track"><div id="complete-xp-bar" class="xp-bar-fill"></div></div>
+            </div>
+
+            <div class="briefing-goal" style="text-align:left; margin-bottom:12px;">
+              <strong>Why It Works:</strong> <span id="complete-why"></span>
+            </div>
+
+            <div class="sticker-panel sticker-panel--elevated" style="text-align:left; margin-bottom:14px;">
+              <span class="pill pill--yellow">DETECTIVE'S CASE NOTE UNLOCKED</span>
+              <p id="complete-note-text" style="margin:8px 0 0; font-weight:700;"></p>
+            </div>
+
+            <div id="complete-badges-wrap" style="display:none; margin-bottom:14px;">
+              <strong style="display:block; margin-bottom:6px;">New Badges Unlocked!</strong>
+              <div id="complete-badges-list" style="display:flex; justify-content:center; gap:12px; flex-wrap:wrap;"></div>
+            </div>
+
+            <div class="modal-actions" style="justify-content:center;">
+              <button type="button" id="btn-complete-map" class="btn btn--navy">🗺 Kingdom Map</button>
+              <button type="button" id="btn-complete-replay" class="btn btn--yellow">↺ Replay</button>
+              <button type="button" id="btn-complete-next" class="btn btn--primary btn--lg">Next Mission →</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 7. ACHIEVEMENTS & BADGES SCREEN -->
+      <section id="screen-achievements" class="screen" aria-labelledby="ach-heading">
+        <div class="subscreen-shell">
+          <div class="mission-topbar">
+            <div class="topbar-group">
+              <h2 id="ach-heading" class="panel-heading" style="margin:0;">Detective Achievements &amp; Badges</h2>
+              <span id="ach-count-pill" class="pill pill--yellow">0 / 9 Unlocked</span>
+            </div>
+            <button type="button" id="btn-ach-back" class="btn btn--navy">← Back to Map</button>
+          </div>
+          <div id="achievements-grid" class="sticker-grid"></div>
+        </div>
+      </section>
+
+      <!-- 8. CASE NOTES SCREEN -->
+      <section id="screen-notes" class="screen" aria-labelledby="notes-heading">
+        <div class="subscreen-shell">
+          <div class="mission-topbar">
+            <div class="topbar-group">
+              <h2 id="notes-heading" class="panel-heading" style="margin:0;">Detective's Case Notes</h2>
+              <span id="notes-count-pill" class="pill pill--mint">0 / 10 Collected</span>
+            </div>
+            <button type="button" id="btn-notes-back" class="btn btn--navy">← Back to Map</button>
+          </div>
+          <div id="notes-grid" class="sticker-grid"></div>
+        </div>
+      </section>
+
+      <!-- 9. SETTINGS SCREEN -->
+      <section id="screen-settings" class="screen" aria-labelledby="settings-heading">
+        <div class="subscreen-shell" style="max-width:820px;">
+          <div class="mission-topbar">
+            <h2 id="settings-heading" class="panel-heading" style="margin:0;">Lab Settings</h2>
+            <button type="button" id="btn-settings-back" class="btn btn--navy">← Back</button>
+          </div>
+
+          <div class="sticker-panel" style="display:flex; flex-direction:column; gap:18px;">
+            <div>
+              <label for="settings-player-name" style="display:block; font-weight:800; margin-bottom:6px;">Detective Name (shown on Certificate)</label>
+              <input id="settings-player-name" type="text" maxlength="32" class="sticker-input" placeholder="Detective">
+            </div>
+
+            <div>
+              <strong style="display:block; margin-bottom:8px;">Difficulty Mode (changeable anytime)</strong>
+              <div id="settings-difficulty-cards" class="choice-cards"></div>
+            </div>
+
+            <div>
+              <strong style="display:block; margin-bottom:8px;">Audio Settings</strong>
+              <div style="display:flex; gap:10px; flex-wrap:wrap;">
+                <button type="button" id="btn-set-mute" class="btn btn--sm">Master Sound: ON</button>
+                <button type="button" id="btn-set-music" class="btn btn--sm">Music: ON</button>
+                <button type="button" id="btn-set-sfx" class="btn btn--sm">SFX: ON</button>
+              </div>
+            </div>
+
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; padding-top:10px; border-top:2px solid var(--surface-cream-dim);">
+              <div>
+                <strong>Presenter Mode (Demo Shortcut: Ctrl+Shift+D)</strong>
+                <div style="font-size:0.84rem; color:var(--ink-muted);">Unlocks all 10 missions and adds Fill Solution in an isolated demo state.</div>
+              </div>
+              <button type="button" id="btn-settings-presenter" class="btn btn--yellow">Enable Presenter Mode</button>
+            </div>
+
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; padding-top:10px; border-top:2px solid var(--surface-cream-dim);">
+              <button type="button" id="btn-settings-about" class="btn btn--sky">ℹ About the Checker</button>
+              <button type="button" id="btn-settings-reset" class="btn btn--coral">🗑 Reset Progress</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 10. HOW TO PLAY SCREEN -->
+      <section id="screen-howto" class="screen" aria-labelledby="howto-heading">
+        <div class="subscreen-shell" style="max-width:920px;">
+          <div class="mission-topbar">
+            <h2 id="howto-heading" class="panel-heading" style="margin:0;">How to Play Syntax Fixer</h2>
+            <button type="button" id="btn-howto-back" class="btn btn--navy">← Back</button>
+          </div>
+          <div class="sticker-grid">
+            <div class="sticker-panel">
+              <span class="pill pill--mint">MISSION MODES</span>
+              <h3 class="panel-heading" style="margin-top:8px;">Edit, Drag &amp; Mixed</h3>
+              <p><strong>EDIT:</strong> Click inside the code lab and type missing semicolons, brackets, or spelling fixes. Locked lines cannot be changed.</p>
+              <p><strong>DRAG:</strong> Drag symbol tiles from the tray into glowing slots—or click a tile, then click a slot!</p>
+              <p><strong>MIXED:</strong> Combine dragging tiles into slots with typing code repairs.</p>
+            </div>
+            <div class="sticker-panel">
+              <span class="pill pill--sky">KEYBOARD &amp; EDITOR</span>
+              <h3 class="panel-heading" style="margin-top:8px;">Editor Controls</h3>
+              <p><strong>Tab:</strong> Inserts 4 spaces cleanly.</p>
+              <p><strong>Enter:</strong> Auto-indents to match your code block.</p>
+              <p><strong>Esc:</strong> Steps out of the code box so you can Tab to buttons.</p>
+              <p><strong>Ctrl+Z / Ctrl+Y:</strong> Undo and redo changes anytime.</p>
+              <p><strong>Drag Keyboard Mode:</strong> Tab to a tile, Enter to pick up, Arrow keys to pick a slot, Enter to place.</p>
+            </div>
+            <div class="sticker-panel">
+              <span class="pill pill--yellow">STARS, HINTS &amp; CHECKER</span>
+              <h3 class="panel-heading" style="margin-top:8px;">Detective Rules</h3>
+              <p>Press <strong>CHECK CODE</strong> whenever you are ready. There are <strong>no lives</strong> and <strong>no game over</strong>!</p>
+              <p>Need a nudge? Press <strong>HINT</strong> for up to 3 tiers of help.</p>
+              <button type="button" id="btn-howto-about" class="btn btn--sky btn--sm">ℹ About the Checker</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 11. VICTORY SCREEN -->
+      <section id="screen-victory" class="screen" aria-labelledby="victory-heading">
+        <div class="subscreen-shell" style="max-width:880px;">
+          <div class="sticker-panel" style="text-align:center;">
+            <span class="pill pill--mint">THE GLITCH IS BANISHED!</span>
+            <h2 id="victory-heading" class="game-logo" style="font-size:2.4rem; color:var(--ink-outline); text-shadow:none; margin:10px 0;">
+              CODE KINGDOM RESTORED!
+            </h2>
+            <p style="font-weight:700; color:var(--ink-muted); max-width:560px; margin:0 auto 16px;">
+              Every monitor glows, every bridge stands tall, and all 10 districts are humming smoothly again!
+            </p>
+            <div id="victory-bit-wrap" style="margin:10px auto;"></div>
+            <div style="display:flex; justify-content:center; gap:10px; flex-wrap:wrap; margin:14px 0;">
+              <span id="victory-score" class="pill pill--mint" style="font-size:1rem; padding:8px 14px;">Score: 0</span>
+              <span id="victory-stars" class="pill pill--yellow" style="font-size:1rem; padding:8px 14px;">★ 0 / 30</span>
+              <span id="victory-xp" class="pill pill--sky" style="font-size:1rem; padding:8px 14px;">0 XP</span>
+              <span id="victory-rank" class="pill pill--violet" style="font-size:1rem; padding:8px 14px;">Rank</span>
+              <span id="victory-coins" class="pill pill--yellow" style="font-size:1rem; padding:8px 14px;">🪙 0</span>
+              <span id="victory-badges" class="pill pill--coral" style="font-size:1rem; padding:8px 14px;">🏆 0 / 9</span>
+            </div>
+            <div class="modal-actions" style="justify-content:center;">
+              <button type="button" id="btn-victory-cert" class="btn btn--primary btn--lg">📜 View Certificate</button>
+              <button type="button" id="btn-victory-map" class="btn btn--sky">🗺 Back to Map / Replay Any Level</button>
+              <button type="button" id="btn-victory-again" class="btn btn--coral">↺ Play Again (New Game)</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 12. ACHIEVEMENT CERTIFICATE SCREEN -->
+      <section id="screen-certificate" class="screen" aria-labelledby="cert-heading">
+        <div class="subscreen-shell" style="max-width:940px;">
+          <div class="mission-topbar no-print">
+            <div class="topbar-group" style="flex:1;">
+              <label for="cert-name-input" style="font-weight:800;">Detective Name:</label>
+              <input id="cert-name-input" type="text" maxlength="32" class="sticker-input" style="max-width:240px;" placeholder="Type your name...">
+            </div>
+            <div class="topbar-group">
+              <button type="button" id="btn-cert-print" class="btn btn--primary">🖨 Print / Save as PDF</button>
+              <button type="button" id="btn-cert-map" class="btn btn--navy">← Back to Map</button>
+            </div>
+          </div>
+
+          <div class="certificate-paper">
+            <div class="certificate-inner-frame">
+              <span class="pill pill--yellow">OFFICIAL SYNTAX DETECTIVE ACADEMY AWARD</span>
+              <h2 id="cert-heading" style="font-family:var(--font-display); font-size:2.3rem; margin:12px 0 6px; color:#0D1220;">
+                CERTIFICATE OF SYNTAX MASTERY
+              </h2>
+              <p style="font-size:1.05rem; color:#4A5573; margin:0 0 10px;">This proudly certifies that</p>
+              <div id="cert-display-name" style="font-family:var(--font-display); font-size:2.1rem; font-weight:900; color:#1D9BC4; border-bottom:3px solid #0D1220; display:inline-block; padding:4px 36px; margin-bottom:12px;">
+                Detective
+              </div>
+              <p style="font-size:1rem; max-width:600px; margin:8px auto 16px; font-weight:600;">
+                has successfully repaired all 10 C syntax missions, defeated The Glitch, and restored the Code Kingdom!
+              </p>
+
+              <div style="display:flex; justify-content:center; gap:14px; flex-wrap:wrap; margin:14px 0;">
+                <span id="cert-stars-pill" class="pill pill--yellow">★ 0 / 30 Stars</span>
+                <span id="cert-rank-pill" class="pill pill--mint">Rank: Rookie</span>
+                <span id="cert-date-pill" class="pill pill--sky">Date</span>
+              </div>
+
+              <div style="display:flex; justify-content:space-around; align-items:center; margin-top:20px; flex-wrap:wrap; gap:16px;">
+                <div>
+                  <div style="border-top:2px solid #0D1220; padding-top:4px; min-width:190px; font-weight:800;">Syntax Fixer Academy</div>
+                  <div style="font-size:0.78rem; color:#4A5573;">Educational C Syntax Practice</div>
+                </div>
+                <div style="display:flex; align-items:center; gap:10px; border:3px solid #0D1220; border-radius:16px; padding:6px 14px; background:#FFF8EB;">
+                  <div id="cert-bit-stamp"></div>
+                  <div style="text-align:left;">
+                    <div style="font-family:var(--font-display); font-weight:900; font-size:0.86rem;">BIT'S OFFICIAL STAMP</div>
+                    <div style="font-size:0.74rem; color:#4A5573;">Verified Detective</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 13. HIDDEN #selftest ROUTE -->
+      <section id="screen-selftest" class="screen" aria-labelledby="selftest-heading">
+        <div class="selftest-panel">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:14px;">
+            <h2 id="selftest-heading" class="panel-heading" style="margin:0;">Validator Automated Self-Test (#selftest)</h2>
+            <button type="button" id="btn-selftest-exit" class="btn btn--navy btn--sm">← Back to Game</button>
+          </div>
+          <div id="selftest-summary" class="pill pill--mint" style="margin-bottom:12px;">Running...</div>
+          <div style="overflow-x:auto;">
+            <table class="selftest-table">
+              <thead>
+                <tr><th>#</th><th>Level</th><th>Test Case</th><th>Status</th><th>Details</th></tr>
+              </thead>
+              <tbody id="selftest-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- LEVEL 1 SPOTLIGHT TUTORIAL OVERLAY -->
+  <div id="tutorial-overlay" class="tutorial-overlay" role="dialog" aria-modal="true" aria-labelledby="tut-title">
+    <div id="tutorial-spotlight" class="tutorial-spotlight-box"></div>
+    <div id="tutorial-card" class="tutorial-card">
+      <span id="tut-step-pill" class="pill pill--yellow">Step 1 of 3</span>
+      <h3 id="tut-title" class="panel-heading" style="margin-top:8px;">Welcome to the Code Lab!</h3>
+      <p id="tut-body" style="margin:0 0 14px;"></p>
+      <div style="display:flex; justify-content:space-between; gap:8px;">
+        <button type="button" id="btn-tut-skip" class="btn btn--sm btn--coral">Skip</button>
+        <button type="button" id="btn-tut-next" class="btn btn--sm btn--primary">Next →</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: QUICK DIFFICULTY PICKER -->
+  <div id="modal-difficulty" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modal-diff-title">
+    <div class="modal-card modal-card--wide">
+      <div class="modal-header">
+        <h3 id="modal-diff-title" class="panel-heading" style="margin:0;">Choose Your Detective Level</h3>
+        <button type="button" id="btn-diff-skip" class="btn btn--sm btn--navy">Skip (Junior)</button>
+      </div>
+      <p style="margin:0 0 12px; color:var(--ink-muted);">All 10 missions stay the same! Difficulty only adjusts helper markers, hint cost, and score multiplier. You can change it anytime in Settings.</p>
+      <div id="modal-diff-cards" class="choice-cards"></div>
+      <div class="modal-actions">
+        <button type="button" id="btn-diff-confirm" class="btn btn--primary btn--lg">Start Adventure! →</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: BIT'S WARDROBE (COSMETIC SHOP) -->
+  <div id="modal-wardrobe" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modal-wardrobe-title">
+    <div class="modal-card modal-card--wide">
+      <div class="modal-header">
+        <h3 id="modal-wardrobe-title" class="panel-heading" style="margin:0;">Bit's Wardrobe</h3>
+        <div style="display:flex; align-items:center; gap:10px;">
+          <span id="wardrobe-coins-pill" class="pill pill--yellow">🪙 0</span>
+          <button type="button" id="btn-wardrobe-close" class="btn btn--sm btn--coral">✕ Close</button>
+        </div>
+      </div>
+      <div style="display:flex; align-items:center; gap:18px; background:var(--bg-navy); color:var(--text-on-dark); border:3px solid var(--ink-outline); border-radius:16px; padding:12px 18px; margin-bottom:14px; flex-wrap:wrap;">
+        <div id="wardrobe-bit-preview"></div>
+        <div>
+          <strong style="font-family:var(--font-display); font-size:1.1rem;">Live Gear Preview</strong>
+          <p style="margin:4px 0 0; font-size:0.88rem; color:var(--text-on-dark-muted);">Everything you equip appears on Bit across the entire Code Kingdom!</p>
+        </div>
+      </div>
+      <div id="wardrobe-items-grid" class="sticker-grid" style="grid-template-columns:repeat(auto-fill, minmax(210px, 1fr)); gap:12px;"></div>
+    </div>
+  </div>
+
+  <!-- MODAL: ABOUT & ABOUT THE CHECKER -->
+  <div id="modal-about" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modal-about-title">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 id="modal-about-title" class="panel-heading" style="margin:0;">About Syntax Fixer &amp; the Checker</h3>
+        <button type="button" id="btn-about-close" class="btn btn--sm btn--coral">✕ Close</button>
+      </div>
+      <div class="briefing-goal" style="margin-bottom:12px;">
+        "This game checks specific C syntax mistakes using its own educational checker. It does not run a real C compiler. Real compilers like GCC do the real job. Syntax Fixer is a practice tool designed to check the mistakes in each mission."
+      </div>
+      <p style="margin:0 0 8px; font-size:0.92rem;">
+        <strong>Why simulated output?</strong> Each mission focuses on spotting missing semicolons, mismatched braces, headers, and C keywords safely in your browser without needing an internet connection or external tools.
+      </p>
+      <p style="margin:0; font-size:0.88rem; color:var(--ink-muted);">
+        Designed for Classes 6–8 (ages 11–14). Runs 100% offline with procedural Web Audio and inline SVG artwork.
+      </p>
+      <div class="modal-actions">
+        <button type="button" id="btn-about-ok" class="btn btn--primary">Got It!</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: MISSION PAUSE / MENU -->
+  <div id="modal-pause" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modal-pause-title">
+    <div class="modal-card" style="max-width:420px; text-align:center;">
+      <h3 id="modal-pause-title" class="panel-heading" style="margin-top:0;">Mission Paused</h3>
+      <p style="margin:0 0 14px; color:var(--ink-muted);">Your timer is paused while this menu is open.</p>
+      <div style="display:flex; flex-direction:column; gap:10px;">
+        <button type="button" id="btn-pause-resume" class="btn btn--primary">▶ Resume Mission</button>
+        <button type="button" id="btn-pause-restart" class="btn btn--yellow">↺ Restart Mission</button>
+        <button type="button" id="btn-pause-howto" class="btn btn--sky">❓ How to Play</button>
+        <button type="button" id="btn-pause-settings" class="btn btn--navy">⚙ Settings</button>
+        <button type="button" id="btn-pause-map" class="btn btn--coral">🗺 Return to Kingdom Map</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: CUSTOM CONFIRMATION (NO window.confirm) -->
+  <div id="modal-confirm" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modal-confirm-title">
+    <div class="modal-card" style="max-width:440px;">
+      <h3 id="modal-confirm-title" class="panel-heading" style="margin-top:0;">Are you sure?</h3>
+      <p id="modal-confirm-body" style="margin:0 0 12px;"></p>
+      <div class="modal-actions">
+        <button type="button" id="btn-confirm-cancel" class="btn btn--navy">Cancel</button>
+        <button type="button" id="btn-confirm-yes" class="btn btn--coral">Yes, Continue</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Deliberate classic script loading order (zero ES modules, file:// safe) -->
+  <script src="js/state.js"></script>
+  <script src="js/levels.js"></script>
+  <script src="js/validator.js"></script>
+  <script src="js/audio.js"></script>
+  <script src="js/editor.js"></script>
+  <script src="js/dragdrop.js"></script>
+  <script src="js/ui.js"></script>
+  <script src="tests/validator.test.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>

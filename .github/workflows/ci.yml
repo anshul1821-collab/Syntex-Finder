@@ -1,0 +1,62 @@
+name: CI Checks
+
+on:
+  push:
+    branches: [ main, master ]
+  pull_request:
+    branches: [ main, master ]
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Syntax-check all JavaScript files
+        run: |
+          for f in js/*.js tests/*.js; do
+            echo "Checking $f"
+            node --check "$f"
+          done
+
+      - name: Run validator automated self-tests
+        run: node tests/validator.test.js
+
+      - name: Check offline/file:// compliance (no modules, fetch, CDNs, or browser popups)
+        run: |
+          if grep -rnE 'type="module"|\bfetch\(|\bhttps?://|googleapis|\balert\(|\bconfirm\(|\bprompt\(' index.html css/ js/ tests/ \
+            | grep -vF "xmlns='http://www.w3.org/2000/svg'"; then
+            echo "Forbidden offline/CDN/popup pattern detected!"
+            exit 1
+          fi
+          echo "Offline compliance checks passed."
+
+      - name: Verify case-sensitive asset paths in index.html
+        run: |
+          node -e '
+            const fs = require("fs");
+            const path = require("path");
+            const html = fs.readFileSync("index.html", "utf8");
+            const refs = [...html.matchAll(/(?:href|src)="([^"#]+)"/g)]
+              .map(m => m[1])
+              .filter(r => !r.startsWith("data:"));
+            const missing = refs.filter(ref => {
+              let cur = ".";
+              for (const part of ref.split("/")) {
+                if (!fs.readdirSync(cur).includes(part)) return true;
+                cur = path.join(cur, part);
+              }
+              return false;
+            });
+            if (missing.length) {
+              console.error("Missing or miscased asset refs:", missing);
+              process.exit(1);
+            }
+            console.log("Verified", refs.length, "asset references.");
+          '

@@ -1,0 +1,158 @@
+/* ==========================================================================
+   Syntax Fixer — Animations & Motion States
+   ========================================================================== */
+
+@keyframes checkPulse {
+  0%, 100% { box-shadow: 0 5px 0 var(--ink-outline), 0 0 0 0 rgba(46, 229, 157, 0.55); }
+  50% { box-shadow: 0 5px 0 var(--ink-outline), 0 0 0 10px rgba(46, 229, 157, 0); }
+}
+.btn--check-code.is-idle-pulse {
+  animation: checkPulse 2.2s ease-in-out infinite;
+}
+
+/* Bit Idle & Expression Loops */
+@keyframes bitBob {
+  0%, 100% { transform: translateY(0px); }
+  50% { transform: translateY(-5px); }
+}
+@keyframes bitBlink {
+  0%, 46%, 50%, 94%, 100% { transform: scaleY(1); }
+  48%, 96% { transform: scaleY(0.1); }
+}
+@keyframes bitTilt {
+  0%, 100% { transform: rotate(0deg); }
+  50% { transform: rotate(-6deg); }
+}
+@keyframes bitJump {
+  0%, 100% { transform: translateY(0) scale(1); }
+  35% { transform: translateY(-16px) scale(1.06); }
+  65% { transform: translateY(2px) scale(0.96); }
+}
+@keyframes bitWobble {
+  0%, 100% { transform: rotate(0deg); }
+  20% { transform: rotate(-10deg); }
+  40% { transform: rotate(9deg); }
+  60% { transform: rotate(-7deg); }
+  80% { transform: rotate(5deg); }
+}
+@keyframes bitDance {
+  0%, 100% { transform: translateY(0) rotate(0deg); }
+  25% { transform: translateY(-10px) rotate(-8deg); }
+  50% { transform: translateY(0) rotate(0deg); }
+  75% { transform: translateY(-10px) rotate(8deg); }
+}
+@keyframes bitWaveArm {
+  0%, 100% { transform: rotate(0deg); }
+  50% { transform: rotate(-22deg); }
+}
+
+.bit-anim--bob { animation: bitBob 3.1s ease-in-out infinite; }
+.bit-anim--thinking { animation: bitTilt 2.4s ease-in-out infinite; transform-origin: center 75%; }
+.bit-anim--jump { animation: bitJump 0.65s var(--ease-pop) 2; }
+.bit-anim--wobble { animation: bitWobble 0.55s ease-in-out 1; }
+.bit-anim--dance { animation: bitDance 0.9s ease-in-out infinite; }
+.bit-eyes-blink { transform-box: fill-box; transform-origin: center; animation: bitBlink 5.2s ease-in-out infinite; }
+.bit-arm-wave { transform-box: fill-box; transform-origin: 85% 50%; animation: bitWaveArm 1.4s ease-in-out infinite; }
+
+/* Lab Ambient Gears, Floating Symbols & Little Bug */
+@keyframes slowSpin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+@keyframes floatDrift {
+  0%, 100% { transform: translateY(0px) translateX(0px); }
+  50% { transform: translateY(-14px) translateX(8px); }
+}
+@keyframes bugCruise {
+  0% { transform: translate(0px, 0px) rotate(0deg); }
+  25% { transform: translate(28px, -14px) rotate(8deg); }
+  50% { transform: translate(56px, 4px) rotate(-6deg); }
+  75% { transform: translate(22px, 14px) rotate(-10deg); }
+  100% { transform: translate(0px, 0px) rotate(0deg); }
+}
+@keyframes blinkLed {
+  0%, 45%, 100% { opacity: 0.95; }
+  50%, 85% { opacity: 0.25; }
+}
+
+.lab-gear { transform-box: fill-box; transform-origin: center; animation: slowSpin 26s linear infinite; }
+.lab-gear-rev { transform-box: fill-box; transform-origin: center; animation: slowSpin 34s linear infinite reverse; }
+.lab-float { animation: floatDrift 7.5s ease-in-out infinite; }
+.lab-led { animation: blinkLed 2.8s ease-in-out infinite; }
+.title-bug-fly { animation: bugCruise 6s ease-in-out infinite; }
+
+/* Glitch Boss Jitter & Flicker */
+@keyframes glitchJitter {
+  0%, 100% { transform: translate(0, 0) skewX(0deg); }
+  20% { transform: translate(-2px, 1px) skewX(-2deg); }
+  40% { transform: translate(2px, -2px) skewX(2deg); }
+  60% { transform: translate(-1px, 2px) skewX(0deg); }
+  80% { transform: translate(2px, 0px) skewX(-1deg); }
+}
+.glitch-boss-anim {
+  animation: glitchJitter 0.9s steps(2, end) infinite;
+}
+
+/* Error Shake, Slot Snap & Star Pop */
+@keyframes uiShake {
+  0%, 100% { transform: translateX(0); }
+  20% { transform: translateX(-6px); }
+  40% { transform: translateX(6px); }
+  60% { transform: translateX(-4px); }
+  80% { transform: translateX(4px); }
+}
+.anim-shake {
+  animation: uiShake 0.36s ease-in-out;
+}
+
+@keyframes slotPop {
+  0% { transform: scale(0.84); }
+  60% { transform: scale(1.1); }
+  100% { transform: scale(1); }
+}
+.anim-slot-pop {
+  animation: slotPop 0.28s var(--ease-pop);
+}
+
+@keyframes starPop {
+  0% { transform: scale(0) rotate(-35deg); opacity: 0; }
+  65% { transform: scale(1.24) rotate(8deg); opacity: 1; }
+  100% { transform: scale(1) rotate(0deg); opacity: 1; }
+}
+.anim-star-pop {
+  animation: starPop 0.48s var(--ease-pop) both;
+}
+
+@keyframes bossFlash {
+  0% { background: rgba(46, 229, 157, 0.72); }
+  100% { background: rgba(46, 229, 157, 0); }
+}
+.victory-flash-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 235;
+  pointer-events: none;
+  animation: bossFlash 0.8s ease-out forwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .btn--check-code.is-idle-pulse,
+  .bit-anim--bob,
+  .bit-anim--thinking,
+  .bit-anim--jump,
+  .bit-anim--wobble,
+  .bit-anim--dance,
+  .bit-eyes-blink,
+  .bit-arm-wave,
+  .lab-gear,
+  .lab-gear-rev,
+  .lab-float,
+  .lab-led,
+  .title-bug-fly,
+  .glitch-boss-anim,
+  .anim-shake,
+  .anim-slot-pop,
+  .anim-star-pop {
+    animation: none !important;
+  }
+}
