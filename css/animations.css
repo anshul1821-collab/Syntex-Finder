@@ -3,8 +3,8 @@
    ========================================================================== */
 
 @keyframes checkPulse {
-  0%, 100% { box-shadow: 0 6px 0 var(--coral-deep), 0 0 0 0 rgba(255, 138, 91, 0.45); }
-  50% { box-shadow: 0 6px 0 var(--coral-deep), 0 0 0 11px rgba(255, 138, 91, 0); }
+  0%, 100% { box-shadow: 0 6px 0 #4D329E, 0 0 0 0 rgba(124, 92, 224, 0.42); }
+  50% { box-shadow: 0 6px 0 #4D329E, 0 0 0 11px rgba(124, 92, 224, 0); }
 }
 .btn--check-code.is-idle-pulse {
   animation: checkPulse 2.2s ease-in-out infinite;
@@ -134,6 +134,40 @@
   animation: bossFlash 0.8s ease-out forwards;
 }
 
+.pastel-twinkle {
+  animation: twinkleSoft 3.6s ease-in-out infinite;
+}
+
+@keyframes twinkleSoft {
+  0%, 100% { opacity: 0.72; }
+  50% { opacity: 1; }
+}
+
+@keyframes bubblePopIn {
+  0% { opacity: 0; transform: scale(0.92) translateY(6px); }
+  100% { opacity: 1; transform: scale(1) translateY(0); }
+}
+
+.speech-bubble--compact {
+  animation: bubblePopIn 0.36s var(--ease-pop) both;
+}
+
+@keyframes hintSparkle {
+  0%, 100% { transform: scale(1) translateY(-50%); }
+  50% { transform: scale(1.1) translateY(-53%); }
+}
+
+@keyframes cssConfettiPop {
+  0% { opacity: 0; transform: scale(0.75) translateY(8px); }
+  25% { opacity: 1; transform: scale(1.06) translateY(-4px); }
+  100% { opacity: 0; transform: scale(1.18) translateY(-22px); }
+}
+
+@keyframes signSway {
+  0%, 100% { transform: rotate(-0.8deg); }
+  50% { transform: rotate(0.8deg); }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .btn--check-code.is-idle-pulse,
   .bit-anim--bob,
@@ -151,7 +185,14 @@
   .glitch-boss-anim,
   .anim-shake,
   .anim-slot-pop,
-  .anim-star-pop {
+  .anim-star-pop,
+  .pastel-twinkle,
+  .speech-bubble--compact,
+  .wooden-sign-wrap,
+  .feedback-card.is-success::before,
+  .feedback-card.is-success::after,
+  .editor-line-bg.is-error-tint::after,
+  .editor-line-bg.is-hint::after {
     animation: none !important;
   }
 }

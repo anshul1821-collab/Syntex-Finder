@@ -27,10 +27,18 @@
   }
 
   /**
-   * Build Bit the Detective Robot inline SVG (same iconic character, brighter palette + rosy cheeks).
+   * Build Bit the Detective Robot inline SVG (Pastel Code Quest white-and-lavender robot
+   * with purple headphones, glowing antenna, </> chest screen, pointing toward the code).
    * Expressions: neutral, thinking, happy, worried, celebrating
    */
+  var bitSvgCounter = 0;
+
   function buildBitSvg(opts) {
+    bitSvgCounter += 1;
+    var uid = 'b' + bitSvgCounter;
+    var bodyGradId = 'bitBodyGrad_' + uid;
+    var phoneGradId = 'bitPhoneGrad_' + uid;
+    var screenGradId = 'bitScreenGrad_' + uid;
     opts = opts || {};
     var expr = opts.expression || 'neutral';
     var size = opts.size || 108;
@@ -43,123 +51,148 @@
     else if (expr === 'worried') animClass = 'bit-anim--wobble';
     else if (expr === 'celebrating') animClass = 'bit-anim--dance';
 
-    // Friendly default Coral Orange cap (Mint & Golden cosmetics override it!)
-    var capFill = '#FF8A5B';
-    var capTrim = '#E06434';
+    // Default look matches the friendly white-and-lavender headphone robot;
+    // equipped cap cosmetics sit cleanly on top of Bit's head.
+    var capSvg = '';
+    var ink = '#3B2A63';
     if (cosmetics.cap === 'golden_cap') {
-      capFill = '#FFD24C';
-      capTrim = '#D9A112';
+      capSvg = '<path d="M35 37 C35 21, 85 21, 85 37 Z" fill="#FFC93C" stroke="' + ink + '" stroke-width="2.6"/>' +
+        '<path d="M27 37 Q60 32 95 38 Q92 43 60 40 Q29 42 27 37 Z" fill="#FF9F1C" stroke="' + ink + '" stroke-width="2.2"/>' +
+        '<circle cx="60" cy="28" r="3.4" fill="#FFF9F2" stroke="' + ink + '" stroke-width="1.6"/>';
     } else if (cosmetics.cap === 'mint_cap') {
-      capFill = '#39D996';
-      capTrim = '#1BAE71';
+      capSvg = '<path d="M35 37 C35 21, 85 21, 85 37 Z" fill="#7ED6A5" stroke="' + ink + '" stroke-width="2.6"/>' +
+        '<path d="M27 37 Q60 32 95 38 Q92 43 60 40 Q29 42 27 37 Z" fill="#248F59" stroke="' + ink + '" stroke-width="2.2"/>' +
+        '<circle cx="60" cy="28" r="3.4" fill="#FFF9F2" stroke="' + ink + '" stroke-width="1.6"/>';
     }
 
-    // Antenna glow
+    // Glowing antenna bulb
     var hasRainbow = cosmetics.antenna === 'rainbow_antenna';
-    var antennaColor = hasRainbow ? '#FF9EC7' : (expr === 'worried' ? '#FF9EC7' : '#FFD24C');
+    var antennaColor = hasRainbow ? '#FF9EC7' : (expr === 'worried' ? '#FF8EA8' : '#FFC93C');
     var rainbowRing = hasRainbow
-      ? '<circle cx="60" cy="14" r="11" fill="none" stroke="#39D996" stroke-width="2.6" stroke-dasharray="5 3"/>' +
-        '<circle cx="60" cy="14" r="14.5" fill="none" stroke="#C7B8FF" stroke-width="2.2" opacity="0.9"/>'
-      : '';
+      ? '<circle cx="48" cy="14" r="10.5" fill="none" stroke="#7ED6A5" stroke-width="2.5" stroke-dasharray="5 3"/>' +
+        '<circle cx="48" cy="14" r="14" fill="none" stroke="#B79DF7" stroke-width="2" opacity="0.9"/>'
+      : '<circle cx="48" cy="14" r="10.5" fill="#FFC93C" opacity="0.28"/>';
 
-    var ink = '#2B2338';
     var eyesSvg = '';
     var mouthSvg = '';
     var browsSvg = '';
-    var cheeksSvg = '<circle cx="38" cy="66" r="4.2" fill="#FF9EC7" opacity="0.58"/>' +
-                    '<circle cx="82" cy="66" r="4.2" fill="#FF9EC7" opacity="0.58"/>';
+    var cheeksSvg = '<ellipse cx="39" cy="67" rx="4.6" ry="2.8" fill="#FFB8CE" opacity="0.72"/>' +
+                    '<ellipse cx="81" cy="67" rx="4.6" ry="2.8" fill="#FFB8CE" opacity="0.72"/>';
 
     if (expr === 'happy' || expr === 'celebrating') {
       eyesSvg = expr === 'celebrating'
-        ? '<polygon points="44,49 46,54 51,54 47,57 48,62 44,59 40,62 41,57 37,54 42,54" fill="#FFD24C"/>' +
-          '<polygon points="76,49 78,54 83,54 79,57 80,62 76,59 72,62 73,57 69,54 74,54" fill="#FFD24C"/>'
-        : '<path d="M38 58 Q44 49 50 58" fill="none" stroke="#39D996" stroke-width="3.6" stroke-linecap="round"/>' +
-          '<path d="M70 58 Q76 49 82 58" fill="none" stroke="#39D996" stroke-width="3.6" stroke-linecap="round"/>';
+        ? '<polygon points="45,49 47,54 52,54 48,57 49,62 45,59 41,62 42,57 38,54 43,54" fill="#FFC93C"/>' +
+          '<polygon points="75,49 77,54 82,54 78,57 79,62 75,59 71,62 72,57 68,54 73,54" fill="#FFC93C"/>'
+        : '<path d="M39 59 Q45 50 51 59" fill="none" stroke="#7ED6A5" stroke-width="3.6" stroke-linecap="round"/>' +
+          '<path d="M69 59 Q75 50 81 59" fill="none" stroke="#7ED6A5" stroke-width="3.6" stroke-linecap="round"/>';
       mouthSvg = expr === 'celebrating'
-        ? '<path d="M48 67 Q60 79 72 67 Z" fill="#FFD24C" stroke="' + ink + '" stroke-width="2"/>'
-        : '<path d="M48 68 Q60 77 72 68" fill="none" stroke="#39D996" stroke-width="3.2" stroke-linecap="round"/>';
+        ? '<path d="M50 67 Q60 77 70 67 Z" fill="#FFC93C" stroke="#FFFFFF" stroke-width="1.2"/>'
+        : '<path d="M50 66 Q60 75 70 66" fill="none" stroke="#7ED6A5" stroke-width="3" stroke-linecap="round"/>';
     } else if (expr === 'worried') {
       eyesSvg = '<g class="bit-eyes-blink">' +
-        '<circle cx="44" cy="57" r="5.5" fill="#FF9EC7"/>' +
-        '<circle cx="76" cy="57" r="5.5" fill="#FF9EC7"/>' +
-        '<circle cx="44" cy="57" r="2.2" fill="' + ink + '"/>' +
-        '<circle cx="76" cy="57" r="2.2" fill="' + ink + '"/>' +
+        '<circle cx="45" cy="57" r="5.2" fill="#FFD1D9"/>' +
+        '<circle cx="75" cy="57" r="5.2" fill="#FFD1D9"/>' +
+        '<circle cx="45" cy="57" r="2.2" fill="' + ink + '"/>' +
+        '<circle cx="75" cy="57" r="2.2" fill="' + ink + '"/>' +
         '</g>';
-      browsSvg = '<path d="M37 49 L49 46" stroke="#FFFBF2" stroke-width="2.5" stroke-linecap="round"/>' +
-        '<path d="M83 49 L71 46" stroke="#FFFBF2" stroke-width="2.5" stroke-linecap="round"/>';
-      mouthSvg = '<path d="M48 70 Q54 66 60 70 Q66 74 72 70" fill="none" stroke="#FF9EC7" stroke-width="2.8" stroke-linecap="round"/>';
+      browsSvg = '<path d="M38 49 L50 47" stroke="#FFF9F2" stroke-width="2.4" stroke-linecap="round"/>' +
+        '<path d="M82 49 L70 47" stroke="#FFF9F2" stroke-width="2.4" stroke-linecap="round"/>';
+      mouthSvg = '<path d="M50 69 Q55 65 60 69 Q65 73 70 69" fill="none" stroke="#FFD1D9" stroke-width="2.6" stroke-linecap="round"/>';
     } else if (expr === 'thinking') {
       eyesSvg = '<g class="bit-eyes-blink">' +
-        '<circle cx="44" cy="56" r="5" fill="#FFD24C"/>' +
-        '<circle cx="76" cy="56" r="5" fill="#FFD24C"/>' +
-        '<circle cx="45" cy="54" r="2" fill="#FFFFFF"/>' +
-        '<circle cx="77" cy="54" r="2" fill="#FFFFFF"/>' +
+        '<circle cx="45" cy="56" r="4.9" fill="#FFC93C"/>' +
+        '<circle cx="75" cy="56" r="4.9" fill="#FFC93C"/>' +
+        '<circle cx="46.5" cy="54.2" r="1.9" fill="#FFFFFF"/>' +
+        '<circle cx="76.5" cy="54.2" r="1.9" fill="#FFFFFF"/>' +
         '</g>';
-      browsSvg = '<path d="M38 48 L50 47" stroke="#FFFBF2" stroke-width="2.5" stroke-linecap="round"/>' +
-        '<path d="M70 46 Q76 42 82 46" fill="none" stroke="#FFFBF2" stroke-width="2.5" stroke-linecap="round"/>';
-      mouthSvg = '<path d="M51 70 L67 68" fill="none" stroke="#FFD24C" stroke-width="2.8" stroke-linecap="round"/>';
+      browsSvg = '<path d="M39 48 L50 47" stroke="#FFF9F2" stroke-width="2.4" stroke-linecap="round"/>' +
+        '<path d="M69 46 Q75 42 81 46" fill="none" stroke="#FFF9F2" stroke-width="2.4" stroke-linecap="round"/>';
+      mouthSvg = '<path d="M52 69 L68 67" fill="none" stroke="#FFC93C" stroke-width="2.8" stroke-linecap="round"/>';
     } else {
       eyesSvg = '<g class="bit-eyes-blink">' +
-        '<circle cx="44" cy="57" r="5.2" fill="#74D2F7"/>' +
-        '<circle cx="76" cy="57" r="5.2" fill="#74D2F7"/>' +
-        '<circle cx="46" cy="55" r="2" fill="#FFFFFF"/>' +
-        '<circle cx="78" cy="55" r="2" fill="#FFFFFF"/>' +
+        '<path d="M39 58 Q45 51 51 58" fill="none" stroke="#8CE8FF" stroke-width="3.6" stroke-linecap="round"/>' +
+        '<path d="M69 58 Q75 51 81 58" fill="none" stroke="#8CE8FF" stroke-width="3.6" stroke-linecap="round"/>' +
         '</g>';
-      mouthSvg = '<path d="M50 69 Q60 76 70 69" fill="none" stroke="#39D996" stroke-width="3" stroke-linecap="round"/>';
+      mouthSvg = '<path d="M51 66 Q60 74 69 66" fill="none" stroke="#A6EEFF" stroke-width="3" stroke-linecap="round"/>';
     }
 
     var glassesSvg = cosmetics.glasses === 'round_glasses'
-      ? '<circle cx="44" cy="57" r="9.5" fill="none" stroke="#FFD24C" stroke-width="2.8"/>' +
-        '<circle cx="76" cy="57" r="9.5" fill="none" stroke="#FFD24C" stroke-width="2.8"/>' +
-        '<line x1="53.5" y1="57" x2="66.5" y2="57" stroke="#FFD24C" stroke-width="2.8"/>'
+      ? '<circle cx="45" cy="57" r="9.5" fill="none" stroke="#FFC93C" stroke-width="2.8"/>' +
+        '<circle cx="75" cy="57" r="9.5" fill="none" stroke="#FFC93C" stroke-width="2.8"/>' +
+        '<line x1="54.5" y1="57" x2="65.5" y2="57" stroke="#FFC93C" stroke-width="2.8"/>'
       : '';
 
     var scarfSvg = cosmetics.scarf === 'star_scarf'
-      ? '<path d="M36 82 Q60 90 84 82 L86 90 Q60 97 34 90 Z" fill="#FF9EC7" stroke="' + ink + '" stroke-width="2.4"/>' +
-        '<path d="M68 86 L76 86 L79 102 L67 100 Z" fill="#FF9EC7" stroke="' + ink + '" stroke-width="2.4"/>' +
-        '<polygon points="73,90 74.5,93 77.5,93 75,95 76,98 73,96 70,98 71,95 68.5,93 71.5,93" fill="#FFD24C"/>'
+      ? '<path d="M36 82 Q60 90 84 82 L86 90 Q60 97 34 90 Z" fill="#FFB8CE" stroke="' + ink + '" stroke-width="2.2"/>' +
+        '<path d="M69 86 L77 86 L80 102 L68 100 Z" fill="#FFB8CE" stroke="' + ink + '" stroke-width="2.2"/>' +
+        '<polygon points="74,90 75.5,93 78.5,93 76,95 77,98 74,96 71,98 72,95 69.5,93 72.5,93" fill="#FFC93C"/>'
       : '';
 
     var armClass = waving ? 'bit-arm-wave' : '';
 
     return (
-      '<svg class="bit-svg ' + animClass + '" width="' + size + '" height="' + size + '" viewBox="0 0 120 120" role="img" aria-label="Bit the Syntax Detective Robot looking ' + esc(expr) + '">' +
-        // Antenna
-        '<line x1="60" y1="28" x2="60" y2="16" stroke="' + ink + '" stroke-width="4" stroke-linecap="round"/>' +
+      '<svg class="bit-svg ' + animClass + '" width="' + size + '" height="' + size + '" viewBox="0 0 126 120" role="img" aria-label="Bit the Syntax Detective Robot looking ' + esc(expr) + '">' +
+        '<defs>' +
+          '<linearGradient id="' + bodyGradId + '" x1="0%" y1="0%" x2="0%" y2="100%">' +
+            '<stop offset="0%" stop-color="#FFFFFF"/>' +
+            '<stop offset="100%" stop-color="#E7DFFF"/>' +
+          '</linearGradient>' +
+          '<linearGradient id="' + phoneGradId + '" x1="0%" y1="0%" x2="100%" y2="100%">' +
+            '<stop offset="0%" stop-color="#9B7DF0"/>' +
+            '<stop offset="100%" stop-color="#6B4CD1"/>' +
+          '</linearGradient>' +
+          '<linearGradient id="' + screenGradId + '" x1="0%" y1="0%" x2="0%" y2="100%">' +
+            '<stop offset="0%" stop-color="#4A3878"/>' +
+            '<stop offset="100%" stop-color="#2D204D"/>' +
+          '</linearGradient>' +
+        '</defs>' +
+        // Antenna tilted slightly like reference
+        '<line x1="51" y1="33" x2="48" y2="16" stroke="' + ink + '" stroke-width="3.6" stroke-linecap="round"/>' +
         rainbowRing +
-        '<circle cx="60" cy="14" r="6.2" fill="' + antennaColor + '" stroke="' + ink + '" stroke-width="2.4"/>' +
-        // Ear Bolts
-        '<rect x="20" y="52" width="8" height="16" rx="4" fill="#FFD24C" stroke="' + ink + '" stroke-width="2.4"/>' +
-        '<rect x="92" y="52" width="8" height="16" rx="4" fill="#FFD24C" stroke="' + ink + '" stroke-width="2.4"/>' +
-        // Body chassis
-        '<rect x="36" y="84" width="48" height="28" rx="13" fill="#FFFFFF" stroke="' + ink + '" stroke-width="2.8"/>' +
-        '<rect x="48" y="92" width="24" height="12" rx="6" fill="#C7B8FF" stroke="' + ink + '" stroke-width="2"/>' +
-        '<circle cx="55" cy="98" r="2.6" fill="#39D996"/>' +
-        '<circle cx="65" cy="98" r="2.6" fill="#FF8A5B"/>' +
-        // Magnifying-glass Arm
-        '<g class="' + armClass + '">' +
-          '<path d="M36 93 Q21 90 18 76" fill="none" stroke="#FFFFFF" stroke-width="7" stroke-linecap="round"/>' +
-          '<path d="M36 93 Q21 90 18 76" fill="none" stroke="' + ink + '" stroke-width="2.5" stroke-linecap="round"/>' +
-          '<line x1="18" y1="76" x2="14" y2="66" stroke="' + ink + '" stroke-width="3.5" stroke-linecap="round"/>' +
-          '<circle cx="12" cy="58" r="9" fill="#74D2F7" fill-opacity="0.45" stroke="' + ink + '" stroke-width="2.6"/>' +
-          '<path d="M8 55 Q11 52 14 54" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round"/>' +
+        '<circle cx="48" cy="14" r="6" fill="' + antennaColor + '" stroke="#D98007" stroke-width="2"/>' +
+        '<circle cx="46" cy="12" r="2" fill="#FFFDF5" opacity="0.9"/>' +
+        // Cute side energy rays
+        '<g opacity="0.85" stroke="#FFC93C" stroke-width="2.6" stroke-linecap="round">' +
+          '<line x1="94" y1="22" x2="102" y2="17"/>' +
+          '<line x1="98" y1="31" x2="108" y2="29"/>' +
         '</g>' +
-        // Right Arm
-        '<path d="M84 93 Q96 96 95 106" fill="none" stroke="#FFFFFF" stroke-width="7" stroke-linecap="round"/>' +
-        '<path d="M84 93 Q96 96 95 106" fill="none" stroke="' + ink + '" stroke-width="2.5" stroke-linecap="round"/>' +
-        // Head
-        '<rect x="27" y="34" width="66" height="50" rx="19" fill="#FFFFFF" stroke="' + ink + '" stroke-width="2.8"/>' +
-        // Soft Dark-Plum Face Screen (keeps eye expressions glowing & super readable)
-        '<rect x="33" y="42" width="54" height="36" rx="13" fill="#3B3054" stroke="' + ink + '" stroke-width="2.4"/>' +
+        // Little rounded feet / base shadow
+        '<ellipse cx="60" cy="114" rx="28" ry="5" fill="rgba(91,63,140,0.16)"/>' +
+        '<rect x="42" y="104" width="14" height="10" rx="5" fill="#D8CCFA" stroke="' + ink + '" stroke-width="2.2"/>' +
+        '<rect x="64" y="104" width="14" height="10" rx="5" fill="#D8CCFA" stroke="' + ink + '" stroke-width="2.2"/>' +
+        // Left resting arm
+        '<path d="M38 89 Q26 95 29 106" fill="none" stroke="' + ink + '" stroke-width="10" stroke-linecap="round"/>' +
+        '<path d="M38 89 Q26 95 29 106" fill="none" stroke="url(#' + bodyGradId + ')" stroke-width="5.5" stroke-linecap="round"/>' +
+        '<circle cx="30" cy="107" r="5" fill="#E7DFFF" stroke="' + ink + '" stroke-width="2.2"/>' +
+        // Pointing / waving right arm aiming toward the code!
+        '<g class="' + armClass + '">' +
+          '<path d="M82 90 Q98 84 111 71" fill="none" stroke="' + ink + '" stroke-width="10" stroke-linecap="round"/>' +
+          '<path d="M82 90 Q98 84 111 71" fill="none" stroke="url(#' + bodyGradId + ')" stroke-width="5.5" stroke-linecap="round"/>' +
+          '<circle cx="112" cy="70" r="5.5" fill="#FFFFFF" stroke="' + ink + '" stroke-width="2.2"/>' +
+          '<path d="M114 67 L120 62" stroke="' + ink + '" stroke-width="3.6" stroke-linecap="round"/>' +
+          '<path d="M114 67 L120 62" stroke="#FFFFFF" stroke-width="1.6" stroke-linecap="round"/>' +
+        '</g>' +
+        // Rounded Body chassis with </> badge
+        '<rect x="37" y="81" width="46" height="27" rx="14" fill="url(#' + bodyGradId + ')" stroke="' + ink + '" stroke-width="2.6"/>' +
+        '<rect x="47" y="87" width="26" height="15" rx="6" fill="#6E4ED6" stroke="' + ink + '" stroke-width="2"/>' +
+        '<text x="60" y="98.5" text-anchor="middle" font-family="monospace" font-weight="900" font-size="10.5" fill="#FFFFFF">&lt;/&gt;</text>' +
+        // Headphones earcups
+        '<rect x="17" y="48" width="12" height="24" rx="6" fill="url(#' + phoneGradId + ')" stroke="' + ink + '" stroke-width="2.4"/>' +
+        '<rect x="91" y="48" width="12" height="24" rx="6" fill="url(#' + phoneGradId + ')" stroke="' + ink + '" stroke-width="2.4"/>' +
+        '<rect x="20" y="54" width="3" height="12" rx="1.5" fill="#C9B8FF" opacity="0.7"/>' +
+        '<rect x="97" y="54" width="3" height="12" rx="1.5" fill="#C9B8FF" opacity="0.7"/>' +
+        // Rounded white-and-lavender Head
+        '<rect x="27" y="34" width="66" height="50" rx="22" fill="url(#' + bodyGradId + ')" stroke="' + ink + '" stroke-width="2.6"/>' +
+        // Gloss highlight on top of head
+        '<path d="M41 40 Q60 36 78 40" fill="none" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round" opacity="0.85"/>' +
+        // Dark indigo rounded face screen
+        '<rect x="34" y="43" width="52" height="34" rx="14" fill="url(#' + screenGradId + ')" stroke="' + ink + '" stroke-width="2.2"/>' +
         cheeksSvg +
         browsSvg +
         eyesSvg +
         mouthSvg +
         glassesSvg +
-        // Detective Cap
-        '<path d="M34 38 C34 22, 86 22, 86 38 Z" fill="' + capFill + '" stroke="' + ink + '" stroke-width="2.8"/>' +
-        '<path d="M26 38 Q60 33 96 39 Q94 44 60 41 Q28 43 26 38 Z" fill="' + capTrim + '" stroke="' + ink + '" stroke-width="2.4"/>' +
-        '<circle cx="60" cy="29" r="3.6" fill="#FFFBF2" stroke="' + ink + '" stroke-width="1.8"/>' +
+        capSvg +
         scarfSvg +
       '</svg>'
     );
@@ -285,60 +318,113 @@
   }
 
   /**
-   * Build Star SVG (golden or soft empty).
+   * Build Star SVG (glossy sunny yellow-orange or soft empty).
    */
   function buildStarSvg(filled, large, delayMs) {
     var cls = 'star-icon' + (large ? ' star-icon--lg' : '') + (filled && delayMs !== undefined ? ' anim-star-pop' : '');
     var style = (filled && delayMs !== undefined) ? ' style="animation-delay:' + delayMs + 'ms"' : '';
-    var fill = filled ? '#FFD24C' : '#EFE8DA';
-    var stroke = filled ? '#D9A112' : '#D5CBB8';
+    var fill = filled ? '#FFC93C' : '#F2E8DE';
+    var stroke = filled ? '#D98007' : '#D5C3E8';
+    var shine = filled
+      ? '<polygon points="20,7 23,14 31,15 24,18 20,14 16,18 9,15 17,14" fill="#FFF3A8" opacity="0.72"/>'
+      : '';
     return (
       '<svg class="' + cls + '"' + style + ' viewBox="0 0 40 40" aria-hidden="true">' +
         '<polygon points="20,3 25,14 37,15 28,23 30,35 20,29 10,35 12,23 3,15 15,14" fill="' + fill + '" stroke="' + stroke + '" stroke-width="2.6" stroke-linejoin="round"/>' +
+        shine +
       '</svg>'
     );
   }
 
   /**
-   * Bright Sunlit Decorative Background SVG (warm cream, peach, pink, yellow, lavender, tiny sky accent)
+   * Pastel Code Quest Decorative Background SVG:
+   * Peach-to-cream sky, soft pink/lavender clouds, distant castle silhouettes,
+   * rolling pastel hills, twinkling sparkles and tiny stars (pointer-events: none).
    */
   function renderLabBackground(container) {
     if (!container) return;
     container.innerHTML =
       '<svg width="100%" height="100%" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true">' +
         '<defs>' +
-          '<pattern id="sunnyDots" width="38" height="38" patternUnits="userSpaceOnUse">' +
-            '<circle cx="6" cy="6" r="2" fill="#F0D4B4" opacity="0.55"/>' +
-          '</pattern>' +
+          '<linearGradient id="pastelSky" x1="0%" y1="0%" x2="0%" y2="100%">' +
+            '<stop offset="0%" stop-color="#FFE8D6"/>' +
+            '<stop offset="32%" stop-color="#FDE3F0"/>' +
+            '<stop offset="68%" stop-color="#EFE7FF"/>' +
+            '<stop offset="100%" stop-color="#FFF6EC"/>' +
+          '</linearGradient>' +
+          '<linearGradient id="hillBack" x1="0%" y1="0%" x2="0%" y2="100%">' +
+            '<stop offset="0%" stop-color="#E5DAFF"/>' +
+            '<stop offset="100%" stop-color="#D7EEDC"/>' +
+          '</linearGradient>' +
+          '<linearGradient id="hillMid" x1="0%" y1="0%" x2="0%" y2="100%">' +
+            '<stop offset="0%" stop-color="#D8F0CC"/>' +
+            '<stop offset="100%" stop-color="#F7EFA8"/>' +
+          '</linearGradient>' +
+          '<linearGradient id="hillFront" x1="0%" y1="0%" x2="0%" y2="100%">' +
+            '<stop offset="0%" stop-color="#FBE8B8"/>' +
+            '<stop offset="100%" stop-color="#FFF6EC"/>' +
+          '</linearGradient>' +
         '</defs>' +
-        // Warm cream base
-        '<rect width="1440" height="900" fill="#FFF6E9"/>' +
-        '<rect width="1440" height="900" fill="url(#sunnyDots)"/>' +
-        // Soft decorative corner shapes (warm balanced pastel — NOT blue dominant!)
-        '<circle cx="110" cy="95" r="190" fill="#FFE6CC" opacity="0.72"/>' +
-        '<circle cx="1360" cy="140" r="175" fill="#FFE2EF" opacity="0.75"/>' +
-        '<circle cx="1330" cy="810" r="215" fill="#DCF8EA" opacity="0.72"/>' +
-        '<circle cx="120" cy="820" r="195" fill="#EDE6FF" opacity="0.72"/>' +
-        '<circle cx="760" cy="70" r="95" fill="#E3F5FE" opacity="0.65"/>' +
-        // Subtle sunlit wavy meadow ribbon along bottom edge
-        '<path d="M0 845 Q360 795 720 845 T1440 830 L1440 900 L0 900 Z" fill="#FFE9D4" opacity="0.65"/>' +
-        // Gentle edge spinning pastel gears
-        '<g class="lab-gear" opacity="0.32">' +
-          '<circle cx="78" cy="735" r="54" fill="none" stroke="#FFD24C" stroke-width="14" stroke-dasharray="16 12"/>' +
-          '<circle cx="78" cy="735" r="26" fill="none" stroke="#FF8A5B" stroke-width="7"/>' +
+        // Peach-pink-lavender sky
+        '<rect width="1440" height="900" fill="url(#pastelSky)"/>' +
+        // Soft fluffy clouds
+        '<g fill="#FFFFFF" opacity="0.72">' +
+          '<ellipse cx="185" cy="185" rx="74" ry="26"/><ellipse cx="235" cy="172" rx="46" ry="26"/><ellipse cx="145" cy="192" rx="40" ry="19"/>' +
+          '<ellipse cx="1220" cy="160" rx="82" ry="28"/><ellipse cx="1165" cy="148" rx="44" ry="24"/><ellipse cx="1272" cy="166" rx="46" ry="20"/>' +
+          '<ellipse cx="720" cy="128" rx="68" ry="22"/><ellipse cx="762" cy="118" rx="42" ry="22"/>' +
+          '<ellipse cx="1010" cy="245" rx="58" ry="19"/><ellipse cx="445" cy="238" rx="54" ry="18"/>' +
         '</g>' +
-        '<g class="lab-gear-rev" opacity="0.28">' +
-          '<circle cx="1362" cy="215" r="62" fill="none" stroke="#C7B8FF" stroke-width="14" stroke-dasharray="18 12"/>' +
-          '<circle cx="1362" cy="215" r="28" fill="none" stroke="#FF9EC7" stroke-width="7"/>' +
+        // Left distant pastel castle silhouette
+        '<g transform="translate(52,320)" opacity="0.58">' +
+          '<rect x="12" y="128" width="110" height="190" rx="4" fill="#D5C8F5"/>' +
+          '<rect x="0" y="92" width="38" height="226" rx="4" fill="#C9B9EE"/>' +
+          '<polygon points="-5,92 19,44 43,92" fill="#B5A1E8"/>' +
+          '<rect x="96" y="106" width="38" height="212" rx="4" fill="#C9B9EE"/>' +
+          '<polygon points="91,106 115,62 139,106" fill="#B5A1E8"/>' +
+          '<rect x="48" y="66" width="38" height="252" rx="4" fill="#CFC0F2"/>' +
+          '<polygon points="43,66 67,16 91,66" fill="#BFA8EE"/>' +
+          '<line x1="67" y1="16" x2="67" y2="0" stroke="#9F85DE" stroke-width="3"/>' +
+          '<polygon points="67,0 84,6 67,12" fill="#FFB8CE"/>' +
+          '<rect x="61" y="98" width="12" height="22" rx="6" fill="#FFFFFF" opacity="0.65"/>' +
+          '<rect x="14" y="122" width="10" height="18" rx="5" fill="#FFFFFF" opacity="0.6"/>' +
+          '<rect x="110" y="138" width="10" height="18" rx="5" fill="#FFFFFF" opacity="0.6"/>' +
         '</g>' +
-        // Small playful floating code charms around the margins
-        '<g class="lab-float" opacity="0.34" font-family="monospace" font-weight="900" font-size="36">' +
-          '<text x="72" y="210" fill="#FF8A5B">;</text>' +
-          '<text x="1310" y="420" fill="#39D996">{ }</text>' +
-          '<text x="58" y="495" fill="#C7B8FF">( )</text>' +
-          '<text x="1285" y="715" fill="#FFD24C">★</text>' +
-          '<text x="190" y="835" fill="#FF9EC7">♥</text>' +
-          '<text x="1210" y="105" fill="#74D2F7">✦</text>' +
+        // Right distant pastel castle tower silhouette
+        '<g transform="translate(1258,365)" opacity="0.56">' +
+          '<rect x="16" y="120" width="90" height="180" rx="4" fill="#D7C9F6"/>' +
+          '<rect x="38" y="64" width="44" height="236" rx="4" fill="#CBB8F0"/>' +
+          '<polygon points="30,64 60,12 90,64" fill="#B49AE6"/>' +
+          '<line x1="60" y1="12" x2="60" y2="-6" stroke="#9F85DE" stroke-width="3"/>' +
+          '<polygon points="60,-6 78,1 60,8" fill="#FFC93C"/>' +
+          '<rect x="0" y="156" width="34" height="144" rx="4" fill="#CBB8F0"/>' +
+          '<polygon points="-5,156 17,124 39,156" fill="#F2B8D4"/>' +
+          '<rect x="53" y="92" width="14" height="24" rx="7" fill="#FFFFFF" opacity="0.65"/>' +
+        '</g>' +
+        // Layered rolling pastel hills
+        '<path d="M0 605 Q290 500 590 590 T1180 560 T1440 545 L1440 900 L0 900 Z" fill="url(#hillBack)" opacity="0.72"/>' +
+        '<path d="M0 650 Q380 575 740 675 T1440 625 L1440 900 L0 900 Z" fill="url(#hillMid)" opacity="0.82"/>' +
+        '<path d="M0 735 Q420 695 860 760 T1440 718 L1440 900 L0 900 Z" fill="url(#hillFront)" opacity="0.9"/>' +
+        // Soft pastel meadow bushes & tiny blossoms
+        '<g opacity="0.78">' +
+          '<circle cx="48" cy="672" r="34" fill="#B9E3BA"/>' +
+          '<circle cx="94" cy="688" r="24" fill="#C9EBC9"/>' +
+          '<circle cx="1378" cy="662" r="38" fill="#B9E3BA"/>' +
+          '<circle cx="1330" cy="680" r="26" fill="#C9EBC9"/>' +
+          '<circle cx="290" cy="790" r="5" fill="#FF9EC7"/>' +
+          '<circle cx="310" cy="804" r="4" fill="#FFC93C"/>' +
+          '<circle cx="1115" cy="780" r="5" fill="#FF9EC7"/>' +
+          '<circle cx="1136" cy="798" r="4" fill="#FFC93C"/>' +
+        '</g>' +
+        // Twinkling sparkles & stars
+        '<g class="pastel-twinkle">' +
+          '<path d="M268 250 L272 260 L282 264 L272 268 L268 278 L264 268 L254 264 L264 260 Z" fill="#FFC93C" opacity="0.85"/>' +
+          '<path d="M1140 285 L1143 293 L1151 296 L1143 299 L1140 307 L1137 299 L1129 296 L1137 293 Z" fill="#FF9EC7" opacity="0.8"/>' +
+          '<path d="M405 142 L408 148 L414 151 L408 154 L405 160 L402 154 L396 151 L402 148 Z" fill="#FFFFFF" opacity="0.9"/>' +
+          '<path d="M980 155 L983 161 L989 164 L983 167 L980 173 L977 167 L971 164 L977 161 Z" fill="#FFC93C" opacity="0.82"/>' +
+          '<circle cx="145" cy="300" r="4" fill="#FFFFFF" opacity="0.85"/>' +
+          '<circle cx="1310" cy="242" r="4.5" fill="#FFFFFF" opacity="0.85"/>' +
+          '<circle cx="525" cy="196" r="3.5" fill="#B79DF7" opacity="0.65"/>' +
+          '<circle cx="888" cy="190" r="3.5" fill="#FFC93C" opacity="0.72"/>' +
         '</g>' +
       '</svg>';
   }

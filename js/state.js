@@ -159,6 +159,7 @@
       coins: 0,
       totalScore: 0,
       noHintStreak: 0,
+      noHintLevelIds: [],
       lastNoHintLevelId: null,
       levels: createDefaultLevelsMap(),
       badges: [],
@@ -215,6 +216,16 @@
     }
     if (typeof raw.lastNoHintLevelId === 'number' && raw.lastNoHintLevelId >= 1 && raw.lastNoHintLevelId <= 10) {
       state.lastNoHintLevelId = Math.floor(raw.lastNoHintLevelId);
+    }
+    if (Array.isArray(raw.noHintLevelIds)) {
+      raw.noHintLevelIds.forEach(function (n) {
+        var num = Number(n);
+        if (num >= 1 && num <= 10 && Math.floor(num) === num && state.noHintLevelIds.indexOf(num) === -1) {
+          state.noHintLevelIds.push(num);
+        }
+      });
+    } else if (state.lastNoHintLevelId !== null) {
+      state.noHintLevelIds.push(state.lastNoHintLevelId);
     }
 
     // Levels 1..10 field-by-field validation
@@ -568,12 +579,15 @@
     st.coins += coinsGained;
 
     if ((Number(hintsUsed) || 0) === 0) {
-      if (st.lastNoHintLevelId !== levelObj.id) {
-        st.noHintStreak += 1;
+      if (!Array.isArray(st.noHintLevelIds)) st.noHintLevelIds = [];
+      if (st.noHintLevelIds.indexOf(levelObj.id) === -1) {
+        st.noHintLevelIds.push(levelObj.id);
+        st.noHintStreak = st.noHintLevelIds.length;
         st.lastNoHintLevelId = levelObj.id;
       }
     } else {
       st.noHintStreak = 0;
+      st.noHintLevelIds = [];
       st.lastNoHintLevelId = null;
     }
 

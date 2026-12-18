@@ -367,6 +367,39 @@
         'Phase 3 lines do not match retrun 0; on line 20: ' + JSON.stringify(p3.lines));
     });
 
+    record('L1: #include<stdio.h> without space passes', 1, function () {
+      var code = levelsMod.getLevelById(1).canonicalCode.replace('#include <stdio.h>', '#include<stdio.h>');
+      var res = validate(1, code);
+      assert(res.passed, '#include<stdio.h> should pass: ' + JSON.stringify(res.errors));
+    });
+
+    record('L5: Valid return(0); passes', 5, function () {
+      var code = levelsMod.getLevelById(5).canonicalCode.replace('return 0;', 'return(0);');
+      var res = validate(5, code);
+      assert(res.passed, 'return(0); should pass: ' + JSON.stringify(res.errors));
+    });
+
+    record('L6: Colon distractor reports MISSING_SEMI instead of MISPLACED_BRACE', 6, function () {
+      var code = substituteSlots(levelsMod.getLevelById(6).starterCode, { s1: ':', s2: ';', s3: ';' });
+      var res = validate(6, code);
+      assert(!res.passed && res.errors[0].code === 'MISSING_SEMI',
+        'Expected MISSING_SEMI for colon, got ' + JSON.stringify(res.errors));
+    });
+
+    record('L6: Comma distractor reports MISSING_SEMI instead of MISPLACED_BRACE', 6, function () {
+      var code = substituteSlots(levelsMod.getLevelById(6).starterCode, { s1: ',', s2: ';', s3: ';' });
+      var res = validate(6, code);
+      assert(!res.passed && res.errors[0].code === 'MISSING_SEMI',
+        'Expected MISSING_SEMI for comma, got ' + JSON.stringify(res.errors));
+    });
+
+    record('L8: Stray semicolon after if (...) fails with MISSING_SEMI', 8, function () {
+      var code = levelsMod.getLevelById(8).canonicalCode.replace('>= 50) {', '>= 50); {');
+      var res = validate(8, code);
+      assert(!res.passed && res.errors.some(function (e) { return e.code === 'MISSING_SEMI'; }),
+        'Expected stray semicolon error on if(...); {, got ' + JSON.stringify(res.errors));
+    });
+
     record('Unclosed string yields UNCLOSED_STRING without cascading garbage', 1, function () {
       var broken = '#include <stdio.h>\nint main() {\n    printf("Hello, Kingdom!\\n);\n    return 0;\n}';
       var res = validate(1, broken);

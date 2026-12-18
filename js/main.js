@@ -68,6 +68,13 @@
   var typewriterBubbleEl = null;
   var terminalTimer = null;
   var completeTransitionTimer = null;
+  var counterTimers = [];
+
+  function clearCounterTimers() {
+    while (counterTimers.length > 0) {
+      root.clearInterval(counterTimers.pop());
+    }
+  }
   var confirmCallback = null;
 
   function escapeHtml(str) {
@@ -309,6 +316,7 @@
   function navigateTo(screenName, skipShutter) {
     if (screenName !== 'complete') {
       clearCompleteTransition();
+      clearCounterTimers();
     }
     if (screenName === currentScreen && screenName !== 'mission') {
       refreshScreenData(screenName);
@@ -868,8 +876,8 @@
         setMissionBit('happy', 'Nice hit! Keep going!', 'success');
         showFeedbackCard(true, 'Direct hit on The Glitch!', topMsgs || 'Keep repairing the remaining clues!', false);
       } else {
-        setMissionBit('worried', 'Almost! Check the yellow line.', 'error');
-        showFeedbackCard(false, 'Not quite yet — try again!', topMsgs || 'Look closely at the highlighted yellow line!', false);
+        setMissionBit('worried', 'Almost! Check the highlighted line.', 'error');
+        showFeedbackCard(false, 'Not quite yet — try again!', topMsgs || 'Look closely at the marked line!', false);
       }
     }
   }
@@ -1002,9 +1010,12 @@
       el.textContent = String(Math.round((targetVal * step) / steps));
       if (step >= steps) {
         root.clearInterval(tId);
+        var idx = counterTimers.indexOf(tId);
+        if (idx !== -1) counterTimers.splice(idx, 1);
         el.textContent = String(targetVal);
       }
     }, 24);
+    counterTimers.push(tId);
   }
 
   function showLevelCompleteScreen(reward) {

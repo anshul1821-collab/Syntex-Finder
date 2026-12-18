@@ -105,7 +105,8 @@ Syntax_Finder_A2/
 │   ├── layout.css             # Responsive grids (1920x1080, 1366x768, 768px)
 │   ├── components.css         # Sticker UI, editor shell, slots, terminal & modals
 │   ├── animations.css         # Keyframes & prefers-reduced-motion overrides
-│   └── print.css              # Single-page landscape certificate print rules
+│   ├── print.css              # Single-page landscape certificate print rules
+│   └── theme-polish.css       # Pastel Code Quest visual theme overrides
 ├── js/
 │   ├── state.js               # Persistence, scoring, ranks, badges, shop & Presenter Mode
 │   ├── levels.js              # 10 mission specs (Node-compatible, zero DOM)
@@ -132,7 +133,7 @@ Syntax_Finder_A2/
 GitHub Actions (`.github/workflows/ci.yml`) automatically runs `node --check`, `node tests/validator.test.js`, offline/no-CDN compliance checks, and case-sensitive asset reference verification on every push and pull request.
 
 ### Current Verification Status
-- `node tests/validator.test.js`: **115 / 115 checks passing**
+- `node tests/validator.test.js`: **120 / 120 checks passing**
 - `node --check` on all JavaScript files: **Passing**
 - Offline / no-CDN / no-popup static checks & case-sensitive asset references: **Passing**
 - Live interactive browser QA walkthrough: **Pending manual run** in Chrome, Edge, or Firefox (see [PROGRESS.md](PROGRESS.md)).

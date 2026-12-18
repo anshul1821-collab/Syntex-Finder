@@ -7,7 +7,7 @@
   <meta name="description"
     content="Syntax Fixer — an offline browser adventure game teaching basic C syntax to students of Classes 6–8 using an educational syntax checker and simulated output.">
   <link rel="icon" type="image/svg+xml"
-    href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23FFD24C' stroke='%232B2338' stroke-width='4'/%3E%3Ctext x='32' y='43' text-anchor='middle' font-family='monospace' font-weight='900' font-size='28' fill='%232B2338'%3E%7B;%7D%3C/text%3E%3C/svg%3E">
+    href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='18' fill='%237C5CE0' stroke='%234D329E' stroke-width='4'/%3E%3Ctext x='32' y='42' text-anchor='middle' font-family='monospace' font-weight='900' font-size='26' fill='%23FFFFFF'%3E%3C/%3E%3C/text%3E%3C/svg%3E">
   <title>Syntax Fixer — Code Kingdom C Adventure</title>
   <link rel="stylesheet" href="css/tokens.css">
   <link rel="stylesheet" href="css/layout.css">
@@ -227,20 +227,39 @@
 
       <!-- 5. MISSION SCREEN (Levels 1-9 & Boss Battle Arena for Level 10) -->
       <section id="screen-mission" class="screen" aria-labelledby="mission-title">
-        <div class="mission-topbar mission-topbar--puzzle">
-          <div class="topbar-group">
-            <span id="mission-num-pill" class="pill pill--yellow">MISSION 1</span>
-            <h2 id="mission-title" class="panel-heading" style="margin:0; font-size:1.22rem;">The Missing Semicolon</h2>
+        <div class="mission-topbar mission-topbar--puzzle mission-topbar--quest">
+          <div class="quest-brand" aria-hidden="true">
+            <span class="quest-logo-tile">&lt;/&gt;</span>
+            <span class="quest-brand-text">
+              <strong class="quest-brand-name">Syntax Fixer</strong>
+              <span class="quest-brand-tag">Find &bull; Fix &bull; Learn</span>
+            </span>
+          </div>
+          <span class="quest-topbar-divider" aria-hidden="true"></span>
+          <div class="topbar-group quest-mission-pill">
+            <svg class="quest-pin-icon" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M12 2 C7.8 2 4.5 5.2 4.5 9.3 C4.5 14.6 12 22 12 22 C12 22 19.5 14.6 19.5 9.3 C19.5 5.2 16.2 2 12 2 Z" fill="#FF8B5E" stroke="#3B2A63" stroke-width="1.6"/>
+              <circle cx="12" cy="9.2" r="3.2" fill="#FFF9F2" stroke="#3B2A63" stroke-width="1.4"/>
+            </svg>
+            <div class="quest-mission-meta">
+              <span id="mission-num-pill" class="pill pill--yellow">MISSION 1</span>
+              <h2 id="mission-title" class="panel-heading" style="margin:0; font-size:1.1rem;">The Missing Semicolon</h2>
+            </div>
             <span id="mission-mode-pill" hidden>EDIT</span>
           </div>
           <div class="topbar-group topbar-puzzle-right">
-            <div class="mini-progress-wrap" aria-label="Mission progress">
+            <div class="mini-progress-wrap quest-level-pill" aria-label="Mission progress">
               <span id="top-progress-text" class="mini-progress-label">1 / 10</span>
               <div class="mini-progress-track">
                 <div id="top-progress-fill" class="mini-progress-fill" style="width:10%"></div>
               </div>
             </div>
-            <button type="button" id="btn-mission-menu" class="btn btn--sm btn--coral">☰ Menu</button>
+            <button type="button" id="btn-mission-menu" class="btn btn--sm btn--gear" aria-label="Open mission menu and settings" title="Menu &amp; Settings">
+              <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="3.2"/>
+                <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.01a1.65 1.65 0 0 0 .99-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51h.01a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.01a1.65 1.65 0 0 0 1.51.99H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+              </svg>
+            </button>
           </div>
         </div>
 
@@ -263,30 +282,37 @@
           </div>
         </div>
 
-        <div class="mission-grid mission-grid--puzzle">
-          <!-- Left Section: Compact Bit + Single Instruction Card -->
-          <div class="mission-col-left">
-            <div class="bit-card bit-card--compact">
-              <div id="mission-bit-stage" class="bit-stage bit-stage--compact"></div>
-              <div id="mission-bit-bubble" class="speech-bubble speech-bubble--compact" tabindex="0" role="button"
-                aria-label="Bit speech bubble. Click or press Enter to skip typing."></div>
+        <div class="mission-grid mission-grid--puzzle mission-grid--quest">
+          <!-- Left Section: Speech Bubble + Floating Bit + XP Coin Badge -->
+          <div class="mission-col-left mission-col-left--quest">
+            <div class="bit-card bit-card--compact bit-card--quest">
+              <div class="quest-bubble-wrap">
+                <span class="quest-bubble-bulb" aria-hidden="true">💡</span>
+                <div id="mission-bit-bubble" class="speech-bubble speech-bubble--compact speech-bubble--quest" tabindex="0" role="button"
+                  aria-label="Bit speech bubble. Click or press Enter to skip typing."></div>
+              </div>
+              <div id="mission-bit-stage" class="bit-stage bit-stage--compact bit-stage--quest"></div>
             </div>
-            <div class="briefing-card briefing-card--single">
-              <div class="puzzle-progress-row">
-                <strong id="briefing-district" class="puzzle-district-label">District</strong>
-                <span id="briefing-bug-progress" class="pill pill--mint">0 / 1 fixed</span>
-              </div>
-              <div class="mini-progress-track mini-progress-track--card" aria-hidden="true">
-                <div id="mission-progress-fill" class="mini-progress-fill mini-progress-fill--mint" style="width:0%"></div>
-              </div>
-              <p id="briefing-story" class="briefing-story" hidden></p>
-              <p id="briefing-goal" class="briefing-goal"></p>
+            <div class="quest-xp-badge" aria-label="Total experience points">
+              <span class="quest-xp-coin" aria-hidden="true">XP</span>
+              <span id="hud-xp" class="quest-xp-value">0 XP</span>
             </div>
           </div>
 
           <!-- Center/Main Puzzle Column -->
-          <div class="mission-col-center">
-            <div id="workspace-card" class="workspace-card workspace-card--puzzle">
+          <div class="mission-col-center mission-col-center--quest">
+            <div id="workspace-card" class="workspace-card workspace-card--puzzle workspace-card--quest">
+              <div class="workspace-header quest-editor-bar" aria-hidden="true">
+                <div class="workspace-title quest-editor-title">
+                  <span class="quest-term-icon">&gt;_</span>
+                  <span>Fix the Code</span>
+                </div>
+                <div class="quest-traffic-dots">
+                  <span class="quest-dot quest-dot--red"></span>
+                  <span class="quest-dot quest-dot--yellow"></span>
+                  <span class="quest-dot quest-dot--green"></span>
+                </div>
+              </div>
               <!-- Hidden legacy metadata hooks kept for JS compatibility -->
               <span id="workspace-file-label" hidden>mission_01.c</span>
               <span id="workspace-diff-badge" hidden>Junior Detective</span>
@@ -302,8 +328,60 @@
               <div id="tray-grid" class="tray-grid" role="group" aria-label="Symbol tiles"></div>
             </div>
 
+            <div class="action-row action-row--puzzle action-row--quest">
+              <div class="action-row-secondary">
+                <button type="button" id="btn-hint" class="btn btn--yellow btn--puzzle-hint btn--quest-hint">
+                  <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" fill="#FFF9F2" stroke="#3B2A63" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M9 18h6M10 22h4M12 2a7 7 0 0 0-4 12.74V16a1 1 0 0 0 1 1h6a1 1 0 0 0 1-1v-1.26A7 7 0 0 0 12 2z"/>
+                  </svg>
+                  <span>Hint</span>
+                </button>
+                <button type="button" id="btn-fill-solution" class="btn btn--violet btn--sm" style="display:none;">⚡ Fill
+                  Solution</button>
+              </div>
+              <button type="button" id="btn-check-code" class="btn btn--check-code btn--quest-check is-idle-pulse">
+                <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round">
+                  <polyline points="20 6 9 17 4 12"/>
+                </svg>
+                <span>Check Answer</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Right Section: Wooden Sign + Your Progress + Post-Check Feedback Card -->
+          <div class="mission-col-right mission-col-right--quest">
+            <div class="wooden-sign-wrap" aria-hidden="true">
+              <div class="wooden-sign-ropes">
+                <span class="wooden-rope"></span>
+                <span class="wooden-rope"></span>
+              </div>
+              <div class="wooden-sign-board">
+                <span class="wooden-nail wooden-nail--l"></span>
+                <span class="wooden-nail wooden-nail--r"></span>
+                <span class="wooden-sign-text">Complete the mission to earn <span class="wooden-star">★</span> Stars!</span>
+              </div>
+            </div>
+
+            <div class="briefing-card briefing-card--single progress-card--quest">
+              <div class="progress-card-heading" aria-hidden="true">Your Progress</div>
+              <div class="puzzle-progress-row">
+                <strong id="briefing-district" class="puzzle-district-label">District</strong>
+                <span id="briefing-bug-progress" class="pill pill--mint">0 / 1 fixed</span>
+              </div>
+              <div class="progress-bar-star-row">
+                <div class="mini-progress-track mini-progress-track--card" aria-hidden="true">
+                  <div id="mission-progress-fill" class="mini-progress-fill mini-progress-fill--mint" style="width:0%"></div>
+                </div>
+                <svg class="progress-end-star" width="26" height="26" viewBox="0 0 40 40" aria-hidden="true">
+                  <polygon points="20,3 25,14 37,15 28,23 30,35 20,29 10,35 12,23 3,15 15,14" fill="#FFC93C" stroke="#D98007" stroke-width="2.6" stroke-linejoin="round"/>
+                </svg>
+              </div>
+              <p id="briefing-story" class="briefing-story" hidden></p>
+              <p id="briefing-goal" class="briefing-goal"></p>
+            </div>
+
             <!-- Compact Post-Check Feedback Card (replaces permanent terminal panel) -->
-            <div id="feedback-card" class="feedback-card" role="status" aria-live="polite">
+            <div id="feedback-card" class="feedback-card feedback-card--quest" role="status" aria-live="polite">
               <div class="feedback-card-head">
                 <span id="feedback-badge" class="pill pill--yellow">Clue</span>
                 <strong id="feedback-title" class="feedback-title">Let's check your puzzle!</strong>
@@ -316,15 +394,6 @@
                 <pre id="terminal-output" class="terminal-body is-idle">&gt; waiting for a repaired program...</pre>
               </div>
             </div>
-
-            <div class="action-row action-row--puzzle">
-              <div class="action-row-secondary">
-                <button type="button" id="btn-hint" class="btn btn--yellow btn--puzzle-hint">💡 Hint</button>
-                <button type="button" id="btn-fill-solution" class="btn btn--violet btn--sm" style="display:none;">⚡ Fill
-                  Solution</button>
-              </div>
-              <button type="button" id="btn-check-code" class="btn btn--check-code is-idle-pulse">✓ Check Answer</button>
-            </div>
           </div>
         </div>
       </section>
@@ -332,8 +401,14 @@
       <!-- 6. LEVEL COMPLETE SCREEN -->
       <section id="screen-complete" class="screen" aria-labelledby="complete-heading">
         <div class="subscreen-shell" style="max-width:860px;">
-          <div class="sticker-panel"
-            style="text-align:center; background:linear-gradient(180deg, #E8FFF4 0%, #FFFFFF 42%); border:3px solid var(--mint);">
+          <div class="sticker-panel complete-card-quest"
+            style="text-align:center;">
+            <div class="complete-crown-star" aria-hidden="true">
+              <svg width="64" height="64" viewBox="0 0 40 40">
+                <polygon points="20,2 25.2,13.6 38,14.8 28.4,23.2 31.2,35.8 20,29.2 8.8,35.8 11.6,23.2 2,14.8 14.8,13.6" fill="#FFC93C" stroke="#D98007" stroke-width="2.4" stroke-linejoin="round"/>
+                <polygon points="20,7 23,14 31,15 24,18 20,14 16,18 9,15 17,14" fill="#FFF3A8" opacity="0.75"/>
+              </svg>
+            </div>
             <span id="complete-district-pill" class="pill pill--mint">DISTRICT RESTORED!</span>
             <h2 id="complete-heading" class="panel-heading" style="font-size:2rem; margin-top:8px;">Mission Repaired!
             </h2>
@@ -475,7 +550,7 @@
             <div class="sticker-panel">
               <span class="pill pill--mint">MISSION MODES</span>
               <h3 class="panel-heading" style="margin-top:8px;">Edit, Drag &amp; Mixed</h3>
-              <p><strong>EDIT:</strong> Click inside the code lab and type missing semicolons, brackets, or spelling
+              <p><strong>EDIT:</strong> Click inside the code card and type missing semicolons, brackets, or spelling
                 fixes. Locked lines cannot be changed.</p>
               <p><strong>DRAG:</strong> Drag symbol tiles from the tray into glowing slots—or click a tile, then click a
                 slot!</p>
@@ -494,7 +569,7 @@
             <div class="sticker-panel">
               <span class="pill pill--yellow">STARS, HINTS &amp; CHECKER</span>
               <h3 class="panel-heading" style="margin-top:8px;">Detective Rules</h3>
-              <p>Press <strong>CHECK CODE</strong> whenever you are ready. There are <strong>no lives</strong> and
+              <p>Press <strong>Check Answer</strong> whenever you are ready. There are <strong>no lives</strong> and
                 <strong>no game over</strong>!</p>
               <p>Need a nudge? Press <strong>HINT</strong> for up to 3 tiers of help.</p>
               <button type="button" id="btn-howto-about" class="btn btn--sky btn--sm">ℹ About the Checker</button>
@@ -712,7 +787,6 @@
       <div class="menu-stats-row" aria-label="Current mission stats">
         <span id="hud-checks" class="pill pill--navy">Checks: 0</span>
         <span id="hud-hints" class="pill pill--navy">Hints: 0/3</span>
-        <span id="hud-xp" class="pill pill--sky">0 XP</span>
         <span id="hud-coins" class="pill pill--yellow">🪙 0</span>
       </div>
       <div style="display:flex; flex-direction:column; gap:10px; margin-top:14px;">

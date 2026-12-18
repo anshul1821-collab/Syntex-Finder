@@ -440,7 +440,13 @@
   }
 
   function normalizePreproc(val) {
-    return val.replace(/^#\s+/, '#').replace(/\s+/g, ' ').replace(/<\s+/g, '<').replace(/\s+>/g, '>').trim();
+    return val
+      .replace(/^#\s+/, '#')
+      .replace(/\s+/g, ' ')
+      .replace(/^(#include)</, '$1 <')
+      .replace(/<\s+/g, '<')
+      .replace(/\s+>/g, '>')
+      .trim();
   }
 
   function isValidStdioHeader(normVal) {
@@ -746,7 +752,7 @@
         case 5:
           if (bugId === 'mainTypo') return hasValidMainDecl() && !hasIdent('mian');
           if (bugId === 'semiPrintf') return callHasSemi('printf', '"Starting the engine!\\n"');
-          if (bugId === 'returnTypo') return !hasIdent('retun') && sequenceHasSemi(['return', '0']);
+          if (bugId === 'returnTypo') return !hasIdent('retun') && (sequenceHasSemi(['return', '0']) || sequenceHasSemi(['return', '(', '0', ')']));
           break;
         case 6:
           if (bugId === 'semiAge') return sequenceHasSemi(['int', 'age', '=', '12']);
@@ -786,7 +792,7 @@
           if (bugId === 'ifClose') return hasValidIfElseAttachment(false);
           if (bugId === 'semiTotal') return sequenceHasSemi(['int', 'total', '=', '0']);
           if (bugId === 'semiUpdate') return sequenceHasSemi(['total', '=', 'total', '+', 'i', '*', '10']);
-          if (bugId === 'retKw') return !hasIdent('retrun') && sequenceHasSemi(['return', '0']);
+          if (bugId === 'retKw') return !hasIdent('retrun') && (sequenceHasSemi(['return', '0']) || sequenceHasSemi(['return', '(', '0', ')']));
           break;
       }
       return false;
@@ -1033,6 +1039,19 @@
               message: pickMessage('MISSING_SEMI', 'A for(...) header needs two semicolons inside ().')
             });
           }
+          if (
+            (poppedParen.kind === 'ifHeader' || poppedParen.kind === 'forHeader' || poppedParen.kind === 'whileHeader') &&
+            stmtTokens[s + 1] && stmtTokens[s + 1].value === ';' &&
+            stmtTokens[s + 2] && stmtTokens[s + 2].value === '{'
+          ) {
+            var hdrLabel = poppedParen.kind.replace('Header', '');
+            errors.push({
+              line: stmtTokens[s + 1].line,
+              col: stmtTokens[s + 1].col,
+              code: 'MISSING_SEMI',
+              message: 'Remove the extra semicolon ; right after ' + hdrLabel + '(...) so its { } block stays attached!'
+            });
+          }
         }
         prevWasRBrace = false;
         continue;
@@ -1199,6 +1218,29 @@
 
       // Never demand ; after `void ringBell()` / `int main()` even if missing `{`
       if (cur.value === ')' && cur.parenGroupKind === 'funcHeader') continue;
+
+      var afterNxt = stmtTokens[i + 2];
+      var isWrongEndPunct = (
+        nxt.value === ':' ||
+        (nxt.value === ',' && afterNxt && (
+          afterNxt.value === '}' ||
+          afterNxt.value === 'int' ||
+          afterNxt.value === 'void' ||
+          afterNxt.value === 'return' ||
+          afterNxt.value === 'printf' ||
+          afterNxt.value === 'for' ||
+          afterNxt.value === 'if'
+        ))
+      );
+      if (isWrongEndPunct) {
+        errors.push({
+          line: cur.line,
+          col: nxt.col,
+          code: 'MISSING_SEMI',
+          message: 'Use a semicolon ; instead of ' + nxt.value + ' at the end of this statement!'
+        });
+        continue;
+      }
 
       var startsNextOrCloses = (
         nxt.value === '}' ||

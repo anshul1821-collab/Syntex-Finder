@@ -1,96 +1,110 @@
 /* ==========================================================================
-   Syntax Fixer — Bright Sunny Design System Tokens
-   Cheerful, playful, balanced multi-colour palette (no dark IDE, no blue dominance)
+   Syntax Fixer — Pastel Code Quest Design System Tokens
+   Candy-soft, rounded, glossy, kid-friendly palette with WCAG AA+ contrast
    ========================================================================== */
 
 :root {
-  /* Core Bright Surfaces */
-  --bg-canvas: #FFF6E9;        /* Warm sunlit cream backdrop */
-  --bg-peach: #FFE8D6;         /* Soft peach accent surface */
-  --bg-lavender-soft: #F3EEFF; /* Soft lavender secondary section */
-  --bg-sky-soft: #E8F7FE;      /* Light sky accent */
-  --bg-pink-soft: #FFF0F6;     /* Gentle pink accent */
-  --bg-mint-soft: #E6FBF2;     /* Cheerful mint success surface */
+  /* Reference Sky & Surface Gradient Tokens */
+  --bg-peach-top: #FFE8D6;
+  --bg-cream-bot: #FFF6EC;
+  --bg-sky-pink: #FCE2F0;
+  --bg-sky-lavender: #ECE3FF;
+  --bg-canvas: #FFF6EC;
+  --bg-peach: #FFE8D6;
+  --bg-lavender-soft: #F2ECFF;
+  --bg-sky-soft: #EEF4FF;
+  --bg-pink-soft: #FFF0F4;
+  --bg-mint-soft: #E8FBF1;
 
   --surface-white: #FFFFFF;
-  --surface-cream: #FFFBF2;
-  --surface-cream-dim: #FFEEDB;
+  --card-white: rgba(255, 255, 255, 0.86);
+  --surface-cream: #FFF9F2;
+  --surface-cream-dim: #F5E8DC;
+  --border-lavender: #CDBDF5;
+  --border-lavender-soft: rgba(205, 189, 245, 0.72);
 
-  /* Friendly Warm Ink (replaces cold navy/black) */
-  --ink-outline: #2B2338;
-  --ink-body: #2F2740;
-  --ink-muted: #5F5670;
-  --ink-soft-border: rgba(43, 35, 56, 0.14);
+  /* Deep Indigo Ink (never pure black) */
+  --ink-outline: #3B2A63;
+  --ink-body: #3B2A63;
+  --ink-muted: #615188;
+  --ink-soft-border: rgba(59, 42, 99, 0.14);
 
-  /* Balanced Playful Accents (each paired with dark #2B2338 text for WCAG AA+) */
-  --yellow: #FFD24C;
-  --yellow-hover: #FFDF7D;
-  --yellow-deep: #D9A112;
+  /* Pastel Code Quest Core Accents */
+  --purple: #7C5CE0;
+  --purple-hover: #8B6EE8;
+  --purple-deep: #5B3F8C;
+  --purple-shadow: #4D329E;
 
-  --coral: #FF8A5B;
-  --coral-hover: #FFA27B;
-  --coral-deep: #D85A2B;
+  --yellow: #FFC93C;
+  --yellow-hover: #FFD563;
+  --yellow-orange: #FF9F1C;
+  --yellow-deep: #D98007;
 
-  --mint: #39D996;
-  --mint-hover: #62E5AF;
-  --mint-deep: #1BAE71;
+  --coral: #FF8B5E;
+  --coral-hover: #FFA480;
+  --coral-deep: #D65B2D;
 
-  --lavender: #C7B8FF;
-  --lavender-hover: #D9CEFF;
-  --lavender-deep: #9079E8;
+  --mint: #7ED6A5;
+  --mint-hover: #96E0B7;
+  --mint-deep: #248F59;
 
-  --sky: #74D2F7;
-  --sky-hover: #9BE0FA;
-  --sky-deep: #3DA3CE;
+  --lavender: #D8CCFA;
+  --lavender-hover: #E5DCFD;
+  --lavender-deep: #7C5CE0;
 
-  --pink: #FF9EC7;
-  --pink-hover: #FFB8D6;
-  --pink-deep: #DE689B;
+  --sky: #A6D8FF;
+  --sky-hover: #BCE2FF;
+  --sky-deep: #3C7EC4;
 
-  /* Light, Friendly Code Syntax Colors (high contrast on #FFFDF8 cream surface) */
-  --editor-bg: #FFFDF8;
-  --editor-gutter-bg: #FFF2E0;
-  --editor-line-active: rgba(255, 210, 76, 0.18);
-  --editor-line-locked: rgba(199, 184, 255, 0.16);
-  --editor-line-hint: rgba(255, 210, 76, 0.32);
-  --editor-line-error: rgba(255, 158, 199, 0.28);
-  --editor-line-fixed: rgba(57, 217, 150, 0.26);
+  --pink: #FFD1D9;
+  --pink-hover: #FFE0E6;
+  --pink-deep: #D65C7A;
+  --heart-red: #FF5C7A; /* Token defined per palette; hearts/lives UI skipped (no feature) */
 
-  --syn-plain: #2F2740;
-  --syn-keyword: #B8256E;
-  --syn-preproc: #6439B8;
-  --syn-string: #0B784B;
-  --syn-format: #A84A05;
-  --syn-number: #B83A14;
-  --syn-comment: #6D6184;
-  --syn-brace: #097387;
-  --syn-paren: #752CE0;
-  --syn-op: #BA451A;
-  --syn-ident: #33294A;
-  --syn-func: #6828B8;
+  /* Warm Cream Code Editor Surface & High-Contrast Syntax Colors */
+  --editor-bg: #FFF9F2;
+  --editor-gutter-bg: #FFF9F2;
+  --editor-line-active: rgba(255, 209, 217, 0.42);
+  --editor-line-locked: rgba(205, 189, 245, 0.18);
+  --editor-line-hint: #FFD1D9;
+  --editor-line-error: #FFD1D9;
+  --editor-line-fixed: rgba(126, 214, 165, 0.34);
+
+  --syn-plain: #3B2A63;
+  --syn-keyword: #3B2A63;
+  --syn-preproc: #5D36B8;
+  --syn-string: #136B41;
+  --syn-format: #9C4200;
+  --syn-number: #9A4300;
+  --syn-comment: #685985;
+  --syn-brace: #4C3480;
+  --syn-paren: #5B3F8C;
+  --syn-op: #9E3F58;
+  --syn-ident: #3B2A63;
+  --syn-func: #4D2C9E;
 
   /* Back-compat semantic aliases used in inline styles */
   --bg-navy: #FFFFFF;
-  --bg-navy-elevated: #FFF3E0;
-  --bg-navy-soft: #FFE4C4;
-  --bg-navy-deep: #F3EEFF;
-  --text-on-dark: #2B2338;
-  --text-on-dark-muted: #5F5670;
-  --violet: #C7B8FF;
-  --violet-hover: #D9CEFF;
-  --violet-deep: #9079E8;
-  --surface-card: #FFFFFF;
+  --bg-navy-elevated: #FFF3E6;
+  --bg-navy-soft: #F2ECFF;
+  --bg-navy-deep: #ECE3FF;
+  --text-on-dark: #3B2A63;
+  --text-on-dark-muted: #615188;
+  --violet: #D8CCFA;
+  --violet-hover: #E5DCFD;
+  --violet-deep: #7C5CE0;
+  --surface-card: rgba(255, 255, 255, 0.88);
 
-  /* Typography */
-  --font-display: 'Segoe UI Rounded', 'Arial Rounded MT Bold', 'Trebuchet MS', 'Nunito', system-ui, sans-serif;
-  --font-body: 'Segoe UI', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
-  --font-code: 'Cascadia Mono', 'Fira Code', 'Consolas', 'Liberation Mono', 'Courier New', monospace;
+  /* Offline-safe Rounded UI & Code Font Stacks (no external CDN URLs) */
+  --font-display: 'Baloo 2', 'Nunito', 'Segoe UI Rounded', 'Arial Rounded MT Bold', 'Trebuchet MS', system-ui, sans-serif;
+  --font-body: 'Nunito', 'Segoe UI', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-code: 'JetBrains Mono', 'Fira Code', 'Cascadia Mono', 'Consolas', 'Liberation Mono', monospace;
 
-  --text-xs: 0.78rem;
-  --text-sm: 0.92rem;
+  --text-xs: 0.85rem;
+  --text-sm: 0.96rem;
   --text-base: 1rem;
   --text-md: 1.125rem;
-  --text-lg: 1.35rem;
+  --text-lg: 1.3rem;
   --text-xl: 1.75rem;
   --text-2xl: 2.35rem;
   --text-3xl: 3.1rem;
@@ -105,33 +119,33 @@
   --sp-8: 32px;
   --sp-10: 40px;
 
-  /* Friendly Rounded Radii & Soft Playful Shadows */
-  --radius-sm: 12px;
-  --radius-md: 16px;
-  --radius-lg: 20px;
+  /* Rounded Candy-Soft Radii & Offset Shadows */
+  --radius-sm: 14px;
+  --radius-md: 18px;
+  --radius-lg: 22px;
   --radius-xl: 26px;
   --radius-pill: 999px;
 
   --outline-w: 2.5px;
   --outline-thin: 2px;
-  --shadow-card: 0 8px 0 rgba(43, 35, 56, 0.08), 0 14px 28px rgba(120, 82, 58, 0.09);
-  --shadow-card-sm: 0 4px 0 rgba(43, 35, 56, 0.08), 0 8px 16px rgba(120, 82, 58, 0.07);
-  --shadow-sticker: 0 5px 0 rgba(43, 35, 56, 0.16);
-  --shadow-sticker-sm: 0 3px 0 rgba(43, 35, 56, 0.14);
-  --shadow-sticker-lg: 0 8px 0 rgba(43, 35, 56, 0.16);
+  --shadow-card: 0 8px 0 rgba(91, 63, 140, 0.10), 0 18px 34px rgba(91, 63, 140, 0.11);
+  --shadow-card-sm: 0 5px 0 rgba(91, 63, 140, 0.08), 0 10px 22px rgba(91, 63, 140, 0.09);
+  --shadow-sticker: 0 5px 0 rgba(77, 50, 158, 0.24);
+  --shadow-sticker-sm: 0 3px 0 rgba(77, 50, 158, 0.18);
+  --shadow-sticker-lg: 0 8px 0 rgba(77, 50, 158, 0.24);
 
   /* Motion */
-  --dur-fast: 140ms;
-  --dur-med: 260ms;
+  --dur-fast: 160ms;
+  --dur-med: 280ms;
   --dur-shutter: 360ms;
   --ease-pop: cubic-bezier(0.34, 1.56, 0.64, 1);
   --ease-smooth: cubic-bezier(0.22, 1, 0.36, 1);
 
-  /* Focus Ring */
-  --focus-ring: 3px solid var(--coral-deep);
+  /* Accessible Rounded Focus Ring */
+  --focus-ring: 3px solid var(--purple);
   --focus-offset: 3px;
 
-  /* Code Editor Metrics (shared identically between textarea, pre & gutter) */
+  /* Code Editor Metrics (shared identically with js/editor.js!) */
   --code-font-size: 16px;
   --code-line-height: 34px;
   --code-pad-y: 14px;

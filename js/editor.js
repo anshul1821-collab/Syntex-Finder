@@ -68,14 +68,43 @@
     var depth = 0;
     var pos = checkIdx;
 
-    // Simple scan skipping strings and line comments
+    // Scan skipping strings, char literals, and // or /* */ comments
+    var nonCode = {};
+    var si = 0;
+    while (si < text.length) {
+      var sc = text.charAt(si);
+      if (sc === '/' && text.charAt(si + 1) === '/') {
+        while (si < text.length && text.charAt(si) !== '\n') { nonCode[si] = true; si++; }
+      } else if (sc === '/' && text.charAt(si + 1) === '*') {
+        nonCode[si] = true; nonCode[si + 1] = true; si += 2;
+        while (si < text.length && !(text.charAt(si) === '*' && text.charAt(si + 1) === '/')) { nonCode[si] = true; si++; }
+        if (si < text.length) { nonCode[si] = true; nonCode[si + 1] = true; si += 2; }
+      } else if (sc === '"' || sc === '\'') {
+        var q = sc;
+        nonCode[si] = true; si++;
+        while (si < text.length && text.charAt(si) !== '\n') {
+          nonCode[si] = true;
+          if (text.charAt(si) === '\\' && si + 1 < text.length) {
+            si++; nonCode[si] = true; si++; continue;
+          }
+          if (text.charAt(si) === q) { si++; break; }
+          si++;
+        }
+      } else {
+        si++;
+      }
+    }
+    if (nonCode[checkIdx]) return null;
+
     while (pos >= 0 && pos < text.length) {
-      var c = text.charAt(pos);
-      if (c === ch) depth++;
-      else if (c === target) {
-        depth--;
-        if (depth === 0) {
-          return { a: checkIdx, b: pos };
+      if (!nonCode[pos]) {
+        var c = text.charAt(pos);
+        if (c === ch) depth++;
+        else if (c === target) {
+          depth--;
+          if (depth === 0) {
+            return { a: checkIdx, b: pos };
+          }
         }
       }
       pos += dir;
@@ -391,12 +420,29 @@
       }
     }
 
+    function updateRowSlotPositions() {
+      var btns = slotOverlay.querySelectorAll('.code-row-slot');
+      var lines = textarea.value.split('\n');
+      var rowBySlotId = {};
+      for (var i = 0; i < lines.length; i++) {
+        var m = lines[i].match(/^\s*\{\{slot:([a-zA-Z0-9_]+)\}\}\s*$/);
+        if (m) rowBySlotId[m[1]] = i;
+      }
+      for (var b = 0; b < btns.length; b++) {
+        var sid = btns[b].getAttribute('data-slot-id');
+        if (Object.prototype.hasOwnProperty.call(rowBySlotId, sid)) {
+          var topPx = CODE_PAD_Y + rowBySlotId[sid] * CODE_LINE_HEIGHT - textarea.scrollTop;
+          btns[b].style.top = (topPx + 3) + 'px';
+        }
+      }
+    }
+
     function syncScroll() {
       pre.scrollTop = textarea.scrollTop;
       pre.scrollLeft = textarea.scrollLeft;
       gutter.scrollTop = textarea.scrollTop;
       lineBgLayer.style.transform = 'translateY(' + (-textarea.scrollTop) + 'px)';
-      renderRowSlots();
+      updateRowSlotPositions();
     }
 
     function renderRowSlots() {
