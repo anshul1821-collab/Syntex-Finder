@@ -231,7 +231,7 @@
       ],
       whyItWorks: 'Curly braces { and } group all statements belonging to a function together. Whenever you open a block with {, you must eventually pair it with a closing }.',
       detectiveNote: 'Opening { and closing } braces always come in pairs.',
-      expectedOutput: 'Ding-dong!\nBridge repaired!'
+      expectedOutput: 'Bridge repaired!\nDing-dong!'
     },
 
     {
@@ -800,8 +800,8 @@
       isBoss: true,
       phases: [
         { id: 1, name: "Phase 1: The Glitch's Shield", lines: [1, 3], bugIds: ['hdr', 'main'] },
-        { id: 2, name: "Phase 2: The Glitch's Loop-Trap", lines: [9, 17], bugIds: ['forParen', 'loopClose', 'ifClose'] },
-        { id: 3, name: "Phase 3: The Glitch's Core", lines: [5, 10, 19], bugIds: ['semiTotal', 'semiUpdate', 'retKw'] }
+        { id: 2, name: "Phase 2: The Glitch's Loop-Trap", lines: [9, 12, 16], bugIds: ['forParen', 'loopClose', 'ifClose'] },
+        { id: 3, name: "Phase 3: The Glitch's Core", lines: [5, 10, 20], bugIds: ['semiTotal', 'semiUpdate', 'retKw'] }
       ],
       starterCode: [
         '{{slot:header}}',

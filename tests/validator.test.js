@@ -330,6 +330,43 @@
       assert(sameSet(res.bugsFixed, ['semiTotal', 'semiUpdate', 'retKw']), 'Expected Phase 3 fixed, got ' + res.bugsFixed.join(','));
     });
 
+    record('L10: Fixing ifClose alone out of order credits ifClose independently', 10, function () {
+      var code = substituteSlots(
+        levelsMod.getLevelById(10).starterCode.replace('else {', '} else {'),
+        { header: '', loopClose: '' }
+      );
+      var res = validate(10, code);
+      assert(!res.passed, 'Should not pass with 7 bugs remaining');
+      assert(sameSet(res.bugsFixed, ['ifClose']), 'Expected [ifClose], got ' + res.bugsFixed.join(','));
+      assert(res.bugsRemaining.length === 7, 'Expected 7 remaining, got ' + res.bugsRemaining.length);
+    });
+
+    record('L10: Fixing 7 of 8 bugs leaving only loopClose reports exactly [loopClose]', 10, function () {
+      var code = levelsMod.getLevelById(10).canonicalCode.replace('    }\n\n    if', '\n    if');
+      var res = validate(10, code);
+      assert(!res.passed, 'Should not pass without loopClose');
+      assert(sameSet(res.bugsRemaining, ['loopClose']), 'Expected [loopClose], got ' + res.bugsRemaining.join(','));
+    });
+
+    record('L3: expectedOutput matches true C execution order (main prints before ringBell)', 3, function () {
+      var lvl3 = levelsMod.getLevelById(3);
+      assert(lvl3.expectedOutput === 'Bridge repaired!\nDing-dong!',
+        'Unexpected L3 output: ' + JSON.stringify(lvl3.expectedOutput));
+    });
+
+    record('L4: Non-stdio header #include <math.h> yields BAD_HEADER_NAME', 4, function () {
+      var res = validate(4, substituteSlots(levelsMod.getLevelById(4).starterCode, { header: '#include <math.h>' }));
+      assert(!res.passed && res.errors[0].code === 'BAD_HEADER_NAME', 'Expected BAD_HEADER_NAME, got ' + JSON.stringify(res.errors));
+    });
+
+    record('L10: Phase 3 lines accurately include line 20 (retrun 0;)', 10, function () {
+      var lvl10 = levelsMod.getLevelById(10);
+      var starterLines = lvl10.starterCode.split('\n');
+      var p3 = lvl10.phases[2];
+      assert(p3.lines.indexOf(20) !== -1 && starterLines[19].indexOf('retrun') !== -1,
+        'Phase 3 lines do not match retrun 0; on line 20: ' + JSON.stringify(p3.lines));
+    });
+
     record('Unclosed string yields UNCLOSED_STRING without cascading garbage', 1, function () {
       var broken = '#include <stdio.h>\nint main() {\n    printf("Hello, Kingdom!\\n);\n    return 0;\n}';
       var res = validate(1, broken);

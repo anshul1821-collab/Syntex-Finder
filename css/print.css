@@ -15,7 +15,7 @@
 
   html, body {
     background: #FFFFFF !important;
-    color: #0D1220 !important;
+    color: #2B2338 !important;
     margin: 0 !important;
     padding: 0 !important;
   }
@@ -53,13 +53,14 @@
     width: 100% !important;
     margin: 0 !important;
     padding: 18px !important;
-    background: #FFFDF7 !important;
-    border: 6px solid #0D1220 !important;
+    background: #FFFDF8 !important;
+    border: 6px solid #FFD24C !important;
     page-break-inside: avoid;
     break-inside: avoid;
   }
 
   .certificate-inner-frame {
     padding: 20px !important;
+    border-color: #FF8A5B !important;
   }
 }

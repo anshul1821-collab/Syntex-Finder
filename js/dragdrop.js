@@ -286,127 +286,152 @@
       clearHoverGlows();
     }
 
+    function onTrayPointerDown(ev) {
+      var btn = ev.target.closest('[data-tile-id]');
+      if (!btn || btn.disabled) return;
+      // Ignore non-primary or keyboard-generated events
+      if (ev.pointerType === 'mouse' && ev.button !== 0) return;
+      beginPointerInteraction(ev, 'tray', btn.getAttribute('data-tile-id'), null, btn);
+    }
+
+    function onTrayKeyDown(ev) {
+      var btn = ev.target.closest('[data-tile-id]');
+      if (!btn || btn.disabled) return;
+      var tid = btn.getAttribute('data-tile-id');
+
+      if (ev.key === 'Enter' || ev.key === ' ') {
+        ev.preventDefault();
+        if (selectedTileId === tid) {
+          selectedTileId = null;
+        } else {
+          selectedTileId = tid;
+          if (root.SyntaxAudio) root.SyntaxAudio.playSfx('pickup');
+          // Mark first slot ready for keyboard placement
+          var slots = getAllSlotElements();
+          if (slots.length > 0) {
+            kbdSlotIdx = -1;
+            slots.forEach(function (s) { s.classList.remove('is-keyboard-target'); });
+            slots[0].classList.add('is-keyboard-target');
+          }
+        }
+        renderTray();
+        var newBtn = trayEl.querySelector('[data-tile-id="' + tid + '"]');
+        if (newBtn) newBtn.focus();
+        return;
+      }
+
+      if (selectedTileId && (ev.key === 'ArrowRight' || ev.key === 'ArrowDown' || ev.key === 'ArrowLeft' || ev.key === 'ArrowUp')) {
+        ev.preventDefault();
+        var allSlots = getAllSlotElements();
+        if (allSlots.length > 0) {
+          if (kbdSlotIdx === -1) {
+            kbdSlotIdx = (ev.key === 'ArrowLeft' || ev.key === 'ArrowUp') ? allSlots.length - 1 : 0;
+          } else {
+            var dir = (ev.key === 'ArrowRight' || ev.key === 'ArrowDown') ? 1 : -1;
+            kbdSlotIdx = (kbdSlotIdx + dir + allSlots.length) % allSlots.length;
+          }
+          allSlots.forEach(function (s) { s.classList.remove('is-keyboard-target'); });
+          allSlots[kbdSlotIdx].classList.add('is-keyboard-target');
+          allSlots[kbdSlotIdx].focus();
+        }
+        return;
+      }
+
+      if (ev.key === 'Escape' && selectedTileId) {
+        ev.preventDefault();
+        selectedTileId = null;
+        getAllSlotElements().forEach(function (s) { s.classList.remove('is-keyboard-target'); });
+        renderTray();
+      }
+    }
+
+    function onWorkspacePointerDown(ev) {
+      var slotEl = ev.target.closest('[data-slot-id]');
+      if (!slotEl || !activeEditor) return;
+      var slotId = slotEl.getAttribute('data-slot-id');
+      var placed = activeEditor.getSlotValues()[slotId];
+      if (placed) {
+        beginPointerInteraction(ev, 'slot', placed.tileId, slotId, slotEl);
+      } else if (selectedTileId) {
+        // Empty slot tapped while a tray tile is selected
+        ev.preventDefault();
+        placeTileInSlot(selectedTileId, slotId);
+      }
+    }
+
+    function onWorkspaceKeyDown(ev) {
+      var slotEl = ev.target.closest('[data-slot-id]');
+      if (!slotEl || !activeEditor) return;
+      var slotId = slotEl.getAttribute('data-slot-id');
+      var allSlots = getAllSlotElements();
+
+      if (ev.key === 'ArrowRight' || ev.key === 'ArrowDown' || ev.key === 'ArrowLeft' || ev.key === 'ArrowUp') {
+        if (allSlots.length > 0) {
+          ev.preventDefault();
+          var idx = allSlots.indexOf(slotEl);
+          var step = (ev.key === 'ArrowRight' || ev.key === 'ArrowDown') ? 1 : -1;
+          var nextIdx = (idx + step + allSlots.length) % allSlots.length;
+          allSlots.forEach(function (s) { s.classList.remove('is-keyboard-target'); });
+          allSlots[nextIdx].classList.add('is-keyboard-target');
+          allSlots[nextIdx].focus();
+        }
+        return;
+      }
+
+      if (ev.key === 'Enter' || ev.key === ' ') {
+        ev.preventDefault();
+        if (selectedTileId) {
+          placeTileInSlot(selectedTileId, slotId);
+          var updatedSlot = workspaceEl.querySelector('[data-slot-id="' + slotId + '"]');
+          if (updatedSlot) updatedSlot.focus();
+        } else {
+          removeTileFromSlot(slotId);
+        }
+        return;
+      }
+
+      if (ev.key === 'Escape' && selectedTileId) {
+        ev.preventDefault();
+        selectedTileId = null;
+        allSlots.forEach(function (s) { s.classList.remove('is-keyboard-target'); });
+        renderTray();
+      }
+    }
+
     // Event Delegation on Tray
     if (trayEl) {
-      trayEl.addEventListener('pointerdown', function (ev) {
-        var btn = ev.target.closest('[data-tile-id]');
-        if (!btn || btn.disabled) return;
-        // Ignore non-primary or keyboard-generated events
-        if (ev.pointerType === 'mouse' && ev.button !== 0) return;
-        beginPointerInteraction(ev, 'tray', btn.getAttribute('data-tile-id'), null, btn);
-      });
-
-      trayEl.addEventListener('keydown', function (ev) {
-        var btn = ev.target.closest('[data-tile-id]');
-        if (!btn || btn.disabled) return;
-        var tid = btn.getAttribute('data-tile-id');
-
-        if (ev.key === 'Enter' || ev.key === ' ') {
-          ev.preventDefault();
-          if (selectedTileId === tid) {
-            selectedTileId = null;
-          } else {
-            selectedTileId = tid;
-            if (root.SyntaxAudio) root.SyntaxAudio.playSfx('pickup');
-            // Mark first slot ready for keyboard placement
-            var slots = getAllSlotElements();
-            if (slots.length > 0) {
-              kbdSlotIdx = -1;
-              slots.forEach(function (s) { s.classList.remove('is-keyboard-target'); });
-              slots[0].classList.add('is-keyboard-target');
-            }
-          }
-          renderTray();
-          var newBtn = trayEl.querySelector('[data-tile-id="' + tid + '"]');
-          if (newBtn) newBtn.focus();
-          return;
-        }
-
-        if (selectedTileId && (ev.key === 'ArrowRight' || ev.key === 'ArrowDown' || ev.key === 'ArrowLeft' || ev.key === 'ArrowUp')) {
-          ev.preventDefault();
-          var allSlots = getAllSlotElements();
-          if (allSlots.length > 0) {
-            if (kbdSlotIdx === -1) {
-              kbdSlotIdx = (ev.key === 'ArrowLeft' || ev.key === 'ArrowUp') ? allSlots.length - 1 : 0;
-            } else {
-              var dir = (ev.key === 'ArrowRight' || ev.key === 'ArrowDown') ? 1 : -1;
-              kbdSlotIdx = (kbdSlotIdx + dir + allSlots.length) % allSlots.length;
-            }
-            allSlots.forEach(function (s) { s.classList.remove('is-keyboard-target'); });
-            allSlots[kbdSlotIdx].classList.add('is-keyboard-target');
-            allSlots[kbdSlotIdx].focus();
-          }
-          return;
-        }
-
-        if (ev.key === 'Escape' && selectedTileId) {
-          ev.preventDefault();
-          selectedTileId = null;
-          getAllSlotElements().forEach(function (s) { s.classList.remove('is-keyboard-target'); });
-          renderTray();
-        }
-      });
+      trayEl.addEventListener('pointerdown', onTrayPointerDown);
+      trayEl.addEventListener('keydown', onTrayKeyDown);
     }
 
     // Event Delegation on Workspace Slots
     if (workspaceEl) {
-      workspaceEl.addEventListener('pointerdown', function (ev) {
-        var slotEl = ev.target.closest('[data-slot-id]');
-        if (!slotEl || !activeEditor) return;
-        var slotId = slotEl.getAttribute('data-slot-id');
-        var placed = activeEditor.getSlotValues()[slotId];
-        if (placed) {
-          beginPointerInteraction(ev, 'slot', placed.tileId, slotId, slotEl);
-        } else if (selectedTileId) {
-          // Empty slot tapped while a tray tile is selected
-          ev.preventDefault();
-          placeTileInSlot(selectedTileId, slotId);
-        }
-      });
-
-      workspaceEl.addEventListener('keydown', function (ev) {
-        var slotEl = ev.target.closest('[data-slot-id]');
-        if (!slotEl || !activeEditor) return;
-        var slotId = slotEl.getAttribute('data-slot-id');
-        var allSlots = getAllSlotElements();
-
-        if (ev.key === 'ArrowRight' || ev.key === 'ArrowDown' || ev.key === 'ArrowLeft' || ev.key === 'ArrowUp') {
-          if (allSlots.length > 0) {
-            ev.preventDefault();
-            var idx = allSlots.indexOf(slotEl);
-            var step = (ev.key === 'ArrowRight' || ev.key === 'ArrowDown') ? 1 : -1;
-            var nextIdx = (idx + step + allSlots.length) % allSlots.length;
-            allSlots.forEach(function (s) { s.classList.remove('is-keyboard-target'); });
-            allSlots[nextIdx].classList.add('is-keyboard-target');
-            allSlots[nextIdx].focus();
-          }
-          return;
-        }
-
-        if (ev.key === 'Enter' || ev.key === ' ') {
-          ev.preventDefault();
-          if (selectedTileId) {
-            placeTileInSlot(selectedTileId, slotId);
-            var updatedSlot = workspaceEl.querySelector('[data-slot-id="' + slotId + '"]');
-            if (updatedSlot) updatedSlot.focus();
-          } else {
-            removeTileFromSlot(slotId);
-          }
-          return;
-        }
-
-        if (ev.key === 'Escape' && selectedTileId) {
-          ev.preventDefault();
-          selectedTileId = null;
-          allSlots.forEach(function (s) { s.classList.remove('is-keyboard-target'); });
-          renderTray();
-        }
-      });
+      workspaceEl.addEventListener('pointerdown', onWorkspacePointerDown);
+      workspaceEl.addEventListener('keydown', onWorkspaceKeyDown);
     }
 
     document.addEventListener('pointermove', onPointerMove);
     document.addEventListener('pointerup', onPointerUp);
     document.addEventListener('pointercancel', onPointerCancel);
+
+    function destroy() {
+      if (trayEl) {
+        trayEl.removeEventListener('pointerdown', onTrayPointerDown);
+        trayEl.removeEventListener('keydown', onTrayKeyDown);
+      }
+      if (workspaceEl) {
+        workspaceEl.removeEventListener('pointerdown', onWorkspacePointerDown);
+        workspaceEl.removeEventListener('keydown', onWorkspaceKeyDown);
+      }
+      document.removeEventListener('pointermove', onPointerMove);
+      document.removeEventListener('pointerup', onPointerUp);
+      document.removeEventListener('pointercancel', onPointerCancel);
+      if (dragState && dragState.ghost && dragState.ghost.parentNode) {
+        dragState.ghost.parentNode.removeChild(dragState.ghost);
+      }
+      dragState = null;
+      selectedTileId = null;
+    }
 
     function setLevel(lvl, editorRef) {
       level = lvl;
@@ -451,7 +476,8 @@
     return {
       setLevel: setLevel,
       renderTray: renderTray,
-      fillCanonicalSlots: fillCanonicalSlots
+      fillCanonicalSlots: fillCanonicalSlots,
+      destroy: destroy
     };
   }
 

@@ -1,5 +1,5 @@
 /* ==========================================================================
-   Syntax Fixer — Global Reset & Responsive Screen Layout
+   Syntax Fixer — Global Reset & Clean Responsive Layouts
    ========================================================================== */
 
 *, *::before, *::after {
@@ -10,11 +10,11 @@ html, body {
   margin: 0;
   padding: 0;
   min-height: 100%;
-  background-color: var(--bg-navy-deep);
-  color: var(--text-on-dark);
+  background-color: var(--bg-canvas);
+  color: var(--ink-body);
   font-family: var(--font-body);
   font-size: 16px;
-  line-height: 1.45;
+  line-height: 1.48;
   overflow-x: hidden;
   -webkit-font-smoothing: antialiased;
 }
@@ -32,7 +32,7 @@ textarea:focus-visible {
   outline-offset: var(--focus-offset);
 }
 
-/* Skip link for keyboard navigation */
+/* Skip link */
 .skip-link {
   position: absolute;
   left: -9999px;
@@ -58,14 +58,14 @@ textarea:focus-visible {
   isolation: isolate;
 }
 
-/* Lab Ambient Background Layer */
+/* Bright Playful Ambient Background Layer */
 .lab-bg {
   position: fixed;
   inset: 0;
   z-index: -1;
   pointer-events: none;
   overflow: hidden;
-  background-color: var(--bg-navy-deep);
+  background-color: var(--bg-canvas);
 }
 
 /* Presenter Mode Persistent Ribbon */
@@ -74,10 +74,10 @@ textarea:focus-visible {
   align-items: center;
   justify-content: space-between;
   gap: var(--sp-3);
-  padding: 5px var(--sp-4);
+  padding: 6px var(--sp-4);
   background: var(--yellow);
   color: var(--ink-outline);
-  border-bottom: var(--outline-w) solid var(--ink-outline);
+  border-bottom: 3px solid var(--yellow-deep);
   font-family: var(--font-display);
   font-weight: 800;
   font-size: var(--text-sm);
@@ -87,11 +87,7 @@ textarea:focus-visible {
   display: flex;
   flex-wrap: wrap;
 }
-.presenter-ribbon-left {
-  display: flex;
-  align-items: center;
-  gap: var(--sp-2);
-}
+.presenter-ribbon-left,
 .presenter-ribbon-controls {
   display: flex;
   align-items: center;
@@ -105,13 +101,12 @@ textarea:focus-visible {
   display: flex;
   flex-direction: column;
   width: 100%;
-  max-width: 1520px;
+  max-width: 1480px;
   margin: 0 auto;
-  padding: var(--sp-3) var(--sp-4) var(--sp-4);
+  padding: var(--sp-4) var(--sp-5) var(--sp-5);
   position: relative;
 }
 
-/* Screen switching */
 .screen {
   display: none;
   flex: 1;
@@ -121,18 +116,18 @@ textarea:focus-visible {
   display: flex;
 }
 
-/* Top HUD Bar */
+/* Clean Top Bar */
 .mission-topbar {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: var(--sp-3);
   padding: var(--sp-2) var(--sp-4);
-  margin-bottom: var(--sp-3);
-  background: var(--bg-navy);
-  border: var(--outline-w) solid var(--ink-outline);
-  border-radius: var(--radius-lg);
-  box-shadow: var(--shadow-sticker-sm);
+  margin-bottom: var(--sp-4);
+  background: var(--surface-white);
+  border: var(--outline-thin) solid var(--ink-soft-border);
+  border-radius: var(--radius-xl);
+  box-shadow: var(--shadow-card-sm);
   flex-wrap: wrap;
 }
 
@@ -143,30 +138,18 @@ textarea:focus-visible {
   flex-wrap: wrap;
 }
 
-/* Mission 3-Column Desktop Grid (1366x768 & 1920x1080) */
+/* Gameplay 3-Column Desktop Grid */
 .mission-grid {
   flex: 1;
   display: grid;
-  grid-template-columns: 270px minmax(470px, 1fr) 325px;
+  grid-template-columns: 270px minmax(470px, 1fr) 315px;
   gap: var(--sp-4);
   align-items: stretch;
   min-height: 0;
 }
 
-.mission-col-left {
-  display: flex;
-  flex-direction: column;
-  gap: var(--sp-3);
-  min-width: 0;
-}
-
-.mission-col-center {
-  display: flex;
-  flex-direction: column;
-  gap: var(--sp-3);
-  min-width: 0;
-}
-
+.mission-col-left,
+.mission-col-center,
 .mission-col-right {
   display: flex;
   flex-direction: column;
@@ -174,7 +157,7 @@ textarea:focus-visible {
   min-width: 0;
 }
 
-/* Action Row below editor */
+/* Action Row */
 .action-row {
   display: flex;
   align-items: center;
@@ -190,46 +173,45 @@ textarea:focus-visible {
   flex-wrap: wrap;
 }
 
-/* Corner Audio Controls (Always Reachable) */
+/* Persistent Corner Audio Controls */
 .corner-audio-bar {
   position: fixed;
-  right: 14px;
-  bottom: 14px;
+  right: 16px;
+  bottom: 16px;
   z-index: 65;
   display: flex;
   align-items: center;
   gap: 6px;
-  padding: 5px 8px;
-  background: var(--bg-navy-elevated);
-  border: var(--outline-w) solid var(--ink-outline);
+  padding: 6px 10px;
+  background: var(--surface-white);
+  border: var(--outline-thin) solid var(--ink-soft-border);
   border-radius: var(--radius-pill);
-  box-shadow: var(--shadow-sticker-sm);
+  box-shadow: var(--shadow-card-sm);
 }
 
-/* Title Screen Layout */
+/* Home / Title Screen — Clean, Bright, Uncluttered */
 .title-layout {
   flex: 1;
   display: grid;
-  grid-template-columns: 1.15fr 0.85fr;
-  gap: var(--sp-6);
+  grid-template-columns: 1.08fr 0.92fr;
+  gap: var(--sp-8);
   align-items: center;
-  padding: var(--sp-4) var(--sp-4);
-  min-height: calc(100vh - 70px);
+  padding: var(--sp-6) var(--sp-5);
+  min-height: calc(100vh - 80px);
 }
 
-/* Story Panel Layout */
+/* Story & Subscreens */
 .story-shell,
 .subscreen-shell {
   flex: 1;
   display: flex;
   flex-direction: column;
-  max-width: 1080px;
+  max-width: 1060px;
   width: 100%;
   margin: 0 auto;
   gap: var(--sp-4);
 }
 
-/* Map Screen */
 .map-shell {
   flex: 1;
   display: flex;
@@ -237,38 +219,37 @@ textarea:focus-visible {
   gap: var(--sp-3);
 }
 
-/* Collection Grids (Badges, Case Notes) */
 .sticker-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
   gap: var(--sp-4);
 }
 
-/* LocalStorage fallback banner */
+/* Storage Notice Banner */
 .storage-notice {
   display: none;
   align-items: center;
   justify-content: center;
   gap: var(--sp-2);
-  padding: 6px var(--sp-4);
-  background: var(--coral);
+  padding: 8px var(--sp-4);
+  background: var(--pink);
   color: var(--ink-outline);
-  font-weight: 700;
+  font-weight: 800;
   font-size: var(--text-sm);
-  border-bottom: var(--outline-thin) solid var(--ink-outline);
+  border-bottom: 2px solid var(--pink-deep);
   text-align: center;
 }
 .storage-notice.is-visible {
   display: flex;
 }
 
-/* Compact adjustments for 1366x768 */
+/* 1366x768 Desktop Fit */
 @media (max-width: 1420px) {
   .screen-stage {
-    padding: var(--sp-2) var(--sp-3) var(--sp-3);
+    padding: var(--sp-3) var(--sp-3) var(--sp-4);
   }
   .mission-grid {
-    grid-template-columns: 248px minmax(440px, 1fr) 296px;
+    grid-template-columns: 248px minmax(440px, 1fr) 290px;
     gap: var(--sp-3);
   }
 }
@@ -291,22 +272,35 @@ textarea:focus-visible {
   .title-layout {
     grid-template-columns: 1fr;
     text-align: center;
-    gap: var(--sp-4);
-    padding-bottom: 64px;
+    gap: var(--sp-5);
+    padding-bottom: 72px;
+  }
+  .title-hero {
+    align-items: center;
+  }
+  .title-logo-badge {
+    align-self: center !important;
+  }
+  .title-actions {
+    align-items: center;
+    width: 100%;
+  }
+  .title-secondary-row {
+    justify-content: center;
   }
 }
 
 @media (max-width: 780px) {
   .screen-stage {
     padding: var(--sp-2);
-    padding-bottom: 68px;
+    padding-bottom: 72px;
   }
   .mission-col-left,
   .mission-col-right {
     grid-template-columns: 1fr;
   }
   .mission-topbar {
-    padding: var(--sp-2);
+    padding: var(--sp-2) var(--sp-3);
   }
   .action-row {
     flex-direction: column;
@@ -316,7 +310,7 @@ textarea:focus-visible {
     justify-content: space-between;
   }
   .corner-audio-bar {
-    right: 8px;
-    bottom: 8px;
+    right: 10px;
+    bottom: 10px;
   }
 }

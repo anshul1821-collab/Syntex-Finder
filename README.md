@@ -132,7 +132,7 @@ Syntax_Finder_A2/
 GitHub Actions (`.github/workflows/ci.yml`) automatically runs `node --check`, `node tests/validator.test.js`, offline/no-CDN compliance checks, and case-sensitive asset reference verification on every push and pull request.
 
 ### Current Verification Status
-- `node tests/validator.test.js`: **110 / 110 checks passing**
+- `node tests/validator.test.js`: **115 / 115 checks passing**
 - `node --check` on all JavaScript files: **Passing**
 - Offline / no-CDN / no-popup static checks & case-sensitive asset references: **Passing**
 - Live interactive browser QA walkthrough: **Pending manual run** in Chrome, Edge, or Firefox (see [PROGRESS.md](PROGRESS.md)).

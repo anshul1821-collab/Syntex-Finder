@@ -704,13 +704,14 @@
       return false;
     }
 
-    function hasValidIfElseAttachment() {
+    function hasValidIfElseAttachment(requireMainDepth) {
       var foundElse = false;
       for (var i = 0; i < stmtTokens.length; i++) {
         if (stmtTokens[i].value === 'else') {
           foundElse = true;
           var tk = stmtTokens[i];
-          if (!(tk.validElseAttachment && tk.depth === 1 && tk.parentKind === 'main')) {
+          if (!tk.validElseAttachment) return false;
+          if (requireMainDepth && !(tk.depth === 1 && tk.parentKind === 'main')) {
             return false;
           }
         }
@@ -761,7 +762,7 @@
           }
           break;
         case 8:
-          if (bugId === 'ifClose') return hasBalancedBraces() && hasValidIfElseAttachment();
+          if (bugId === 'ifClose') return hasBalancedBraces() && hasValidIfElseAttachment(true);
           break;
         case 9:
           if (bugId === 'header') return hasValidHeader();
@@ -782,7 +783,7 @@
               hasAnchorAt('"Castle %d: %d points\\n"', 2, 'for') &&
               hasAnchorAt('if', 1, 'main');
           }
-          if (bugId === 'ifClose') return hasValidIfElseAttachment();
+          if (bugId === 'ifClose') return hasValidIfElseAttachment(false);
           if (bugId === 'semiTotal') return sequenceHasSemi(['int', 'total', '=', '0']);
           if (bugId === 'semiUpdate') return sequenceHasSemi(['total', '=', 'total', '+', 'i', '*', '10']);
           if (bugId === 'retKw') return !hasIdent('retrun') && sequenceHasSemi(['return', '0']);
@@ -923,7 +924,7 @@
             code: 'BAD_HEADER_NAME',
             message: 'That\'s a real header, but printf lives in stdio.h.'
           });
-        } else if (/^#include\s*<\s*studio\.h\s*>$/.test(norm) || /^#include\s*<\s*st[a-z]*\.h\s*>$/.test(norm)) {
+        } else if (/^#include\s*<\s*studio\.h\s*>$/.test(norm) || /^#include\s*<\s*[a-z_][a-z0-9_]*\.h\s*>$/.test(norm)) {
           headerErrorEmitted = true;
           errors.push({
             line: tok.line,

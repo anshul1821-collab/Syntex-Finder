@@ -159,6 +159,7 @@
       coins: 0,
       totalScore: 0,
       noHintStreak: 0,
+      lastNoHintLevelId: null,
       levels: createDefaultLevelsMap(),
       badges: [],
       caseNotes: [],
@@ -211,6 +212,9 @@
     }
     if (typeof raw.noHintStreak === 'number' && isFinite(raw.noHintStreak) && raw.noHintStreak >= 0) {
       state.noHintStreak = Math.floor(raw.noHintStreak);
+    }
+    if (typeof raw.lastNoHintLevelId === 'number' && raw.lastNoHintLevelId >= 1 && raw.lastNoHintLevelId <= 10) {
+      state.lastNoHintLevelId = Math.floor(raw.lastNoHintLevelId);
     }
 
     // Levels 1..10 field-by-field validation
@@ -453,11 +457,11 @@
   }
 
   function resetRealProgress() {
-    realState = createDefaultState();
     if (presenterActive) {
       demoState = createDefaultState();
       return demoState;
     }
+    realState = createDefaultState();
     try {
       root.localStorage.removeItem(STORAGE_KEY);
       storageAvailable = true;
@@ -564,9 +568,13 @@
     st.coins += coinsGained;
 
     if ((Number(hintsUsed) || 0) === 0) {
-      st.noHintStreak += 1;
+      if (st.lastNoHintLevelId !== levelObj.id) {
+        st.noHintStreak += 1;
+        st.lastNoHintLevelId = levelObj.id;
+      }
     } else {
       st.noHintStreak = 0;
+      st.lastNoHintLevelId = null;
     }
 
     if (st.caseNotes.indexOf(levelObj.id) === -1) {

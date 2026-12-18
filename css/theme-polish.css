@@ -1,0 +1,714 @@
+/* ==========================================================
+   SYNTAX FIXER — PLAYFUL PUZZLE GAMEPLAY UI
+   Bright, compact, child-friendly puzzle layout (NOT an IDE).
+   Preserves all existing IDs, logic, validation & interactions.
+   ========================================================== */
+
+:root {
+  --bg-canvas: #FFF6E9;
+  --surface-white: #FFFFFF;
+  --surface-cream: #FFFDF8;
+  --ink-body: #2F2740;
+  --ink-outline: #2B2338;
+  --coral: #FF8A5B;
+  --coral-deep: #D85A2B;
+  --yellow: #FFD24C;
+  --yellow-deep: #D9A112;
+  --mint: #39D996;
+  --mint-deep: #1BAE71;
+  --lavender: #C7B8FF;
+  --lavender-deep: #9079E8;
+  --pink: #FF9EC7;
+}
+
+body {
+  background: #FFF6E9;
+  color: #2F2740;
+}
+
+.app-shell {
+  background: transparent;
+}
+
+.screen {
+  animation: screenEnter 240ms ease-out;
+}
+
+@keyframes screenEnter {
+  from { opacity: 0; transform: translateY(5px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* ---------- SHARED LIGHT STICKER STYLING ---------- */
+
+.sticker-panel--dark,
+.pill--navy {
+  background: #F1ECFF;
+  color: #2F2740;
+  border-color: #D4C7FF;
+}
+
+.btn--navy {
+  background: #F1ECFF;
+  color: #2F2740;
+  border-color: #C7B8FF;
+  box-shadow: 0 4px 0 #B4A2F2;
+}
+.btn--navy:hover:not(:disabled) {
+  background: #E8E0FF;
+}
+
+.btn--sky {
+  background: #E1F5FE;
+  color: #2B2338;
+  border-color: #9ADCF5;
+  box-shadow: 0 4px 0 #9ADCF5;
+}
+
+.sticker-panel,
+.choice-card,
+.map-canvas-card {
+  background: #FFFFFF;
+  color: #2F2740;
+  border-color: #F0DCC5;
+  border-radius: 24px;
+  box-shadow: 0 6px 0 rgba(90, 65, 45, 0.08),
+              0 12px 26px rgba(90, 65, 45, 0.06);
+}
+
+.sticker-panel--boss {
+  background: #FFF0F6;
+  border-color: #F18BB5;
+}
+
+.panel-heading {
+  color: #2B2338;
+}
+
+/* ---------- TOP BAR (SIMPLIFIED FOR PUZZLE PLAY) ---------- */
+
+.mission-topbar {
+  background: #FFFFFF;
+  border: 2px solid #F2DFC8;
+  border-radius: 20px;
+  padding: 10px 16px;
+  box-shadow: 0 4px 0 rgba(90, 65, 45, 0.06);
+}
+
+.mission-topbar--puzzle {
+  max-width: 1080px;
+  width: 100%;
+  margin: 0 auto 14px;
+}
+
+.topbar-puzzle-right {
+  gap: 12px;
+}
+
+.mini-progress-wrap {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.mini-progress-label {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 0.85rem;
+  color: #5F5670;
+  white-space: nowrap;
+}
+
+.mini-progress-track {
+  width: 110px;
+  height: 12px;
+  background: #FFEEDB;
+  border: 2px solid rgba(217, 161, 18, 0.4);
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+.mini-progress-track--card {
+  width: 100%;
+  height: 10px;
+  background: #FFFFFF;
+  border-color: rgba(144, 121, 232, 0.35);
+}
+
+.mini-progress-fill {
+  height: 100%;
+  background: linear-gradient(90deg, #FFD24C, #FF8A5B, #39D996);
+  border-radius: 999px;
+  transition: width 320ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.mini-progress-fill--mint {
+  background: linear-gradient(90deg, #FFD24C, #39D996);
+}
+
+/* ---------- 2-COLUMN CENTERED PUZZLE LAYOUT ---------- */
+
+.mission-grid--puzzle {
+  max-width: 1080px;
+  width: 100%;
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: 280px minmax(0, 1fr);
+  gap: 18px;
+  align-items: start;
+}
+
+/* ---------- LEFT SECTION: COMPACT BIT + SINGLE INSTRUCTION CARD ---------- */
+
+.bit-card--compact {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 10px;
+  background: #FFF0F6;
+  border: 2px solid #F5C3D8;
+  border-radius: 22px;
+  padding: 10px 12px;
+  box-shadow: 0 4px 0 rgba(222, 104, 155, 0.16);
+}
+
+.bit-stage--compact {
+  width: 76px;
+  height: 76px;
+  min-height: 76px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  background: radial-gradient(circle, #FFFFFF 45%, #FFE4B5 100%);
+  border: 2px solid #FFFFFF;
+}
+
+.speech-bubble--compact {
+  min-height: 0;
+  padding: 9px 11px;
+  font-size: 0.86rem;
+  border-radius: 16px;
+  box-shadow: 0 2px 0 rgba(43, 35, 56, 0.08);
+}
+
+/* Remove vertical top pointer triangle on side-by-side compact bubble */
+.speech-bubble--compact::before,
+.speech-bubble--compact::after {
+  display: none;
+}
+
+.briefing-card--single {
+  flex: 0 0 auto;
+  background: #F1ECFF;
+  border: 2px solid #D4C7FF;
+  border-radius: 22px;
+  padding: 14px;
+  gap: 10px;
+  box-shadow: 0 4px 0 rgba(144, 121, 232, 0.18);
+}
+
+.puzzle-progress-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.puzzle-district-label {
+  font-family: var(--font-display);
+  font-size: 0.92rem;
+  color: #3D315C;
+}
+
+.briefing-goal {
+  background: #FFFFFF;
+  border: 2px solid #FFD24C;
+  border-radius: 14px;
+  padding: 10px 12px;
+  font-size: 0.94rem;
+  line-height: 1.45;
+  font-weight: 700;
+  color: #2F2740;
+}
+
+/* ---------- HIDE ALL IDE CHROME ---------- */
+
+.workspace-header,
+.editor-gutter,
+.editor-esc-hint {
+  display: none !important;
+}
+
+/* ---------- COMPACT ROUNDED WHITE PUZZLE CARD ---------- */
+
+.workspace-card--puzzle {
+  flex: 0 0 auto;
+  min-height: 0;
+  background: #FFFFFF;
+  border: 3px solid #FFE08A;
+  border-radius: 26px;
+  padding: 10px;
+  box-shadow: 0 8px 0 rgba(217, 161, 18, 0.18),
+              0 16px 32px rgba(90, 65, 45, 0.08);
+}
+
+.editor-shell {
+  background: #FFF9EF;
+  border-radius: 18px;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.editor-shell.is-focused {
+  box-shadow: inset 0 0 0 3px rgba(255, 138, 91, 0.32);
+}
+
+.editor-viewport {
+  background: #FFF9EF;
+  border-radius: 18px;
+}
+
+.editor-line-bg-layer {
+  padding-top: var(--code-pad-y);
+  padding-left: 10px;
+  padding-right: 10px;
+}
+
+/* Visually separated rounded code strips with exact 34px line pitch */
+.editor-line-bg {
+  box-sizing: border-box;
+  height: var(--code-line-height);
+  border-top: 2px solid transparent;
+  border-bottom: 2px solid transparent;
+  border-left: 4px solid transparent;
+  border-right: 2px solid transparent;
+  background-clip: padding-box;
+  background-color: #FFFFFF;
+  border-radius: 12px;
+}
+
+.editor-line-bg:nth-child(even) {
+  background-color: #FFFDF8;
+}
+
+.editor-line-bg.is-locked {
+  background-color: #F4F0FF;
+}
+
+.editor-line-bg.is-active {
+  background-color: #FFF4CC;
+  border-left-color: #FFD24C;
+}
+
+/* Soft yellow highlight for incorrect / hint line */
+.editor-line-bg.is-error-tint,
+.editor-line-bg.is-hint {
+  background-color: #FFF0A6 !important;
+  border-left-color: #E5A910 !important;
+}
+
+.editor-line-bg.is-phase {
+  background-color: #EEE8FF;
+  border-left-color: #9079E8;
+}
+
+.editor-line-bg.is-repaired {
+  background-color: #CFF7E4 !important;
+  border-left-color: #1BAE71 !important;
+}
+
+.editor-pre,
+.editor-textarea {
+  font-size: 16px;
+  line-height: var(--code-line-height);
+  padding: var(--code-pad-y) var(--code-pad-x);
+}
+
+.editor-textarea {
+  min-height: 0;
+  caret-color: #D85A2B;
+}
+
+.code-line-wrap.has-squiggle {
+  text-decoration: underline wavy #E5A910;
+  text-decoration-thickness: 2.5px;
+  text-underline-offset: 4px;
+}
+
+/* Pure DRAG levels: separated rounded white puzzle strips */
+.drag-code-view {
+  background: #FFF9EF;
+  border-radius: 18px;
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.drag-code-line {
+  background: #FFFFFF;
+  border-radius: 12px;
+  min-height: 36px;
+  padding: 4px 12px;
+  border: 2px solid transparent;
+  box-shadow: 0 2px 0 rgba(90, 65, 45, 0.05);
+}
+
+.drag-code-line.is-error,
+.drag-code-line.is-hint {
+  background: #FFF0A6;
+  border-color: #E5A910;
+}
+
+.drag-code-line.is-repaired {
+  background: #CFF7E4;
+  border-color: #1BAE71;
+}
+
+/* Missing Syntax Slots — Visually Obvious & Playful */
+.drop-slot,
+.code-row-slot {
+  height: 28px;
+  background: #FFF0B8;
+  color: #B44318;
+  border: 2.5px dashed #E06434;
+  border-radius: 12px;
+  font-weight: 900;
+}
+
+.code-row-slot {
+  left: 16px;
+  right: 16px;
+}
+
+.drop-slot.is-hover,
+.code-row-slot.is-hover {
+  background: #DDF9EC;
+  border-color: #1BAE71;
+}
+
+.drop-slot.is-filled,
+.code-row-slot.is-filled {
+  background: #C9F5E1;
+  color: #106946;
+  border: 2px solid #1BAE71;
+  box-shadow: 0 2px 0 #1BAE71;
+}
+
+.drop-slot.is-wrong,
+.code-row-slot.is-wrong {
+  background: #FFE0EC;
+  color: #7D264C;
+  border: 2px solid #DE689B;
+  box-shadow: 0 2px 0 #DE689B;
+}
+
+/* ---------- SYMBOL TRAY (BELOW PUZZLE CARD) ---------- */
+
+.tray-panel--puzzle {
+  background: #FFFFFF;
+  border: 2.5px solid #FFE08A;
+  border-radius: 22px;
+  padding: 12px 16px;
+  box-shadow: 0 5px 0 rgba(217, 161, 18, 0.14);
+}
+
+.tray-tile {
+  background: #FFD966;
+  color: #2B2338;
+  border: 2px solid #D9A112;
+  border-radius: 14px;
+  padding: 8px 16px;
+  min-width: 52px;
+  min-height: 44px;
+  font-size: 16px;
+  box-shadow: 0 4px 0 #D9A112;
+}
+
+.tray-tile:hover:not(:disabled) {
+  background: #FFE48A;
+}
+
+.tray-tile.is-selected {
+  background: #8CEAC2;
+  border-color: #1BAE71;
+  box-shadow: 0 4px 0 #1BAE71;
+}
+
+/* ---------- COMPACT POST-CHECK FEEDBACK CARD ---------- */
+
+.feedback-card {
+  display: none;
+  flex-direction: column;
+  gap: 8px;
+  padding: 14px 16px;
+  border-radius: 22px;
+  background: #FFFFFF;
+  border: 2.5px solid #FFD24C;
+  box-shadow: 0 5px 0 rgba(90, 65, 45, 0.08);
+  animation: screenEnter 220ms ease-out;
+}
+
+.feedback-card.is-visible {
+  display: flex;
+}
+
+.feedback-card.is-success {
+  background: #E8FFF4;
+  border-color: #39D996;
+  box-shadow: 0 5px 0 rgba(27, 174, 113, 0.22);
+}
+
+.feedback-card.is-error {
+  background: #FFF6DC;
+  border-color: #FF9EC7;
+  box-shadow: 0 5px 0 rgba(222, 104, 155, 0.22);
+}
+
+.feedback-card-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.feedback-title {
+  font-family: var(--font-display);
+  font-size: 1rem;
+  color: #2B2338;
+  flex: 1;
+}
+
+.feedback-text {
+  margin: 0;
+  font-size: 0.92rem;
+  font-weight: 600;
+  color: #3F3552;
+  line-height: 1.4;
+}
+
+.feedback-output-wrap {
+  display: none;
+  flex-direction: column;
+  gap: 4px;
+  padding: 10px 12px;
+  background: #FFFFFF;
+  border: 2px solid #9BE5C4;
+  border-radius: 14px;
+}
+
+.feedback-output-wrap.is-visible {
+  display: flex;
+}
+
+.terminal-title {
+  font-size: 0.72rem;
+  color: #137A50;
+  letter-spacing: 0.04em;
+}
+
+.terminal-body {
+  padding: 0;
+  margin: 0;
+  background: transparent !important;
+  color: #0E7A4D;
+  font-size: 14px;
+  font-weight: 800;
+  line-height: 1.45;
+  white-space: pre-wrap;
+}
+
+/* ---------- SIMPLIFIED ACTION ROW ---------- */
+
+.action-row--puzzle {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 2px;
+}
+
+.btn--puzzle-hint {
+  padding: 13px 22px;
+  font-size: 1rem;
+  border-radius: 16px;
+}
+
+.btn--check-code {
+  background: #FF8A5B;
+  border: 3px solid #D85A2B;
+  color: #2B2338;
+  border-radius: 18px;
+  padding: 14px 34px;
+  font-size: 1.15rem;
+  font-weight: 900;
+  box-shadow: 0 6px 0 #D85A2B;
+  min-width: 220px;
+}
+
+.btn--check-code:hover:not(:disabled) {
+  background: #FF9F78;
+}
+
+/* ---------- MENU STATS ROW ---------- */
+
+.menu-stats-row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  padding: 10px;
+  background: #FFF6E9;
+  border-radius: 16px;
+  border: 2px solid #F2DFC8;
+}
+
+/* ---------- BOSS BANNER ---------- */
+
+.boss-banner {
+  max-width: 1080px;
+  width: 100%;
+  margin: 0 auto 14px;
+  background: linear-gradient(100deg, #FFF0F6, #F1ECFF);
+  border: 3px solid #F18BB5;
+  border-radius: 22px;
+  padding: 10px 16px;
+}
+
+.boss-seg {
+  background: #FF8A5B;
+  border-color: #D85A2B;
+}
+
+.boss-seg.is-broken {
+  background: #DDF9EC;
+  border-color: #1BAE71;
+}
+
+/* ---------- TITLE, MAP & MODALS ---------- */
+
+.title-stage-card {
+  background: linear-gradient(180deg, #FFFFFF, #FFF0D9);
+  border: 3px solid #FFD24C;
+  box-shadow: 0 9px 0 rgba(217, 161, 18, 0.2);
+}
+
+.game-logo { color: #E05A2B; }
+.game-logo-accent { color: #1BAE71; }
+.title-tagline { color: #5F5670; }
+.title-logo-badge { background: #EDE7FF; border-color: #C7B8FF; }
+
+.map-canvas-card {
+  background: #FFFFFF;
+  border: 3px solid #FFD24C;
+  border-radius: 26px;
+}
+
+.xp-bar-track {
+  background: #FFF0D9;
+  border-color: #E9C96C;
+}
+
+.xp-bar-fill {
+  background: linear-gradient(90deg, #FFD24C, #FF8A5B, #39D996);
+}
+
+.modal-backdrop {
+  background: rgba(43, 35, 56, 0.42);
+  backdrop-filter: blur(3px);
+}
+
+.modal-card {
+  background: #FFFFFF;
+  color: #2F2740;
+  border: 3px solid #FFD24C;
+  border-radius: 26px;
+  box-shadow: 0 16px 40px rgba(43, 35, 56, 0.18);
+}
+
+.tutorial-card {
+  background: #FFFFFF;
+  border: 3px solid #FF8A5B;
+  border-radius: 22px;
+}
+
+.sticker-input,
+.sticker-select {
+  background: #FFFFFF;
+  color: #2F2740;
+  border-color: #C7B8FF;
+  border-radius: 12px;
+}
+
+.certificate-paper {
+  background: #FFFDF8;
+  border-color: #FFD24C;
+}
+
+.certificate-inner-frame {
+  border-color: #FF8A5B;
+}
+
+/* ---------- RESPONSIVE (TABLETS & SMALL LAPTOPS) ---------- */
+
+@media (max-width: 960px) {
+  .mission-grid--puzzle {
+    grid-template-columns: 1fr;
+    max-width: 720px;
+  }
+
+  .mission-col-left {
+    display: grid;
+    grid-template-columns: 240px 1fr;
+    gap: 12px;
+    align-items: stretch;
+  }
+}
+
+@media (max-width: 720px) {
+  .mission-col-left {
+    grid-template-columns: 1fr;
+  }
+
+  .mission-topbar--puzzle {
+    align-items: center;
+    gap: 8px;
+  }
+
+  .mini-progress-track {
+    width: 72px;
+  }
+
+  .action-row--puzzle {
+    flex-direction: column-reverse;
+    align-items: stretch;
+  }
+
+  .action-row-secondary {
+    width: 100%;
+    justify-content: stretch;
+  }
+
+  .action-row-secondary .btn {
+    flex: 1;
+  }
+
+  .btn--check-code {
+    width: 100%;
+  }
+
+  .title-stage-card {
+    min-height: 280px;
+  }
+
+  .map-svg {
+    min-height: 260px;
+  }
+}
+
+/* ---------- REDUCED MOTION ---------- */
+
+@media (prefers-reduced-motion: reduce) {
+  .screen,
+  .feedback-card {
+    animation: none;
+  }
+}

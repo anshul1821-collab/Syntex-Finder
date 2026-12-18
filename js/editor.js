@@ -6,8 +6,8 @@
 (function (root) {
   'use strict';
 
-  var CODE_LINE_HEIGHT = 28;
-  var CODE_PAD_Y = 12;
+  var CODE_LINE_HEIGHT = 34;
+  var CODE_PAD_Y = 14;
 
   var C_KEYWORDS = {
     'int': true, 'return': true, 'for': true, 'if': true,
@@ -296,7 +296,7 @@
     var difficulty = options.difficulty || 'junior';
     var hintLine = null;
     var repairedLines = {};
-    var phaseLineRange = null; // [startLine, endLine] 1-indexed
+    var phaseLineSet = null; // { lineNum: true } 1-indexed
 
     var lastGoodValue = '';
     var lastGoodSelStart = 0;
@@ -420,11 +420,11 @@
           btn.textContent = placed.text + '   (click or drag to remove)';
           btn.setAttribute('aria-label', 'Slot ' + slotId + ' filled with ' + placed.text + '. Press Enter to remove or drop another tile.');
         } else {
-          btn.textContent = '?  Drop symbol tile here';
+          btn.textContent = '?  Drop piece here';
           btn.setAttribute('aria-label', 'Empty symbol slot ' + slotId + '. Select a tile from the tray and press Enter to place.');
         }
         btn.setAttribute('data-slot-id', slotId);
-        btn.style.top = topPx + 'px';
+        btn.style.top = (topPx + 3) + 'px';
         slotOverlay.appendChild(btn);
       }
       if (typeof options.onSlotsRendered === 'function') {
@@ -432,9 +432,16 @@
       }
     }
 
+    function syncCompactHeight(lineCount) {
+      var targetH = Math.max(120, Math.min(410, lineCount * CODE_LINE_HEIGHT + CODE_PAD_Y * 2 + 4));
+      textarea.style.height = targetH + 'px';
+      shell.style.height = targetH + 'px';
+    }
+
     function render() {
       var val = textarea.value;
       var lines = val.split('\n');
+      syncCompactHeight(lines.length);
       var activeLine = getLineIndexFromPos(val, textarea.selectionStart);
       var matchPair = findMatchingBracketPair(val, textarea.selectionStart);
 
@@ -463,7 +470,7 @@
         var err = errorByLine[lineNum];
         var isHint = hintLine === lineNum;
         var isRepaired = Boolean(repairedLines[lineNum]);
-        var isPhase = phaseLineRange && lineNum >= phaseLineRange[0] && lineNum <= phaseLineRange[1];
+        var isPhase = Boolean(phaseLineSet && phaseLineSet[lineNum]);
 
         // Gutter
         var gCls = 'gutter-row';
@@ -736,7 +743,7 @@
       activeErrors = [];
       hintLine = null;
       repairedLines = {};
-      phaseLineRange = null;
+      phaseLineSet = null;
       undoStack = [];
       redoStack = [];
       useFallbackUndo = false;
@@ -784,8 +791,15 @@
       render();
     }
 
-    function setPhaseRange(range) {
-      phaseLineRange = range || null;
+    function setPhaseRange(linesList) {
+      if (!linesList || linesList.length === 0) {
+        phaseLineSet = null;
+      } else {
+        phaseLineSet = {};
+        for (var p = 0; p < linesList.length; p++) {
+          phaseLineSet[linesList[p]] = true;
+        }
+      }
       render();
     }
 
@@ -948,11 +962,6 @@
         }
       }
     });
-
-    slotOverlay.addEventListener('wheel', function (ev) {
-      textarea.scrollTop += ev.deltaY;
-      syncScroll();
-    }, { passive: true });
 
     function getComposedCode() {
       if (!currentLevel) return '';

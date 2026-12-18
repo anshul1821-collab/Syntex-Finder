@@ -33,8 +33,8 @@
     },
     {
       targetId: 'btn-check-code',
-      title: 'Step 3: Check Your Fix',
-      text: 'Press CHECK CODE! Remember: there are no lives and no game over.'
+      title: 'Step 3: Check Your Answer',
+      text: 'Press Check Answer! There are no lives and no game over.'
     }
   ];
 
@@ -67,7 +67,23 @@
   var typewriterTargetText = '';
   var typewriterBubbleEl = null;
   var terminalTimer = null;
+  var completeTransitionTimer = null;
   var confirmCallback = null;
+
+  function escapeHtml(str) {
+    return String(str || '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+
+  function clearCompleteTransition() {
+    if (completeTransitionTimer) {
+      root.clearTimeout(completeTransitionTimer);
+      completeTransitionTimer = null;
+    }
+  }
 
   function $(id) {
     return document.getElementById(id);
@@ -151,7 +167,7 @@
     if (stage) {
       stage.innerHTML = UI.buildBitSvg({
         expression: expression || 'neutral',
-        size: 106,
+        size: 72,
         cosmetics: State.getState().equippedCosmetics
       });
     }
@@ -172,7 +188,7 @@
     var term = $('terminal-output');
     if (!term) return;
     term.classList.remove('is-idle');
-    var full = '> Check passed! Simulated output:\n\n' + text;
+    var full = text;
     if (prefersReduced()) {
       term.textContent = full;
       return;
@@ -189,12 +205,52 @@
     }, 15);
   }
 
+  function updateMissionProgressBars(fixedCount, totalCount) {
+    var topText = $('top-progress-text');
+    var topFill = $('top-progress-fill');
+    var cardFill = $('mission-progress-fill');
+    if (currentLevel) {
+      if (topText) topText.textContent = currentLevel.id + ' / 10';
+      if (topFill) topFill.style.width = Math.round((currentLevel.id / 10) * 100) + '%';
+    }
+    if (cardFill) {
+      var pct = totalCount > 0 ? Math.round((fixedCount / totalCount) * 100) : 0;
+      cardFill.style.width = pct + '%';
+    }
+  }
+
+  function hideFeedbackCard() {
+    var card = $('feedback-card');
+    var outWrap = $('feedback-output-wrap');
+    if (card) card.classList.remove('is-visible', 'is-success', 'is-error');
+    if (outWrap) outWrap.classList.remove('is-visible');
+  }
+
+  function showFeedbackCard(isSuccess, titleText, msgText, showOutput) {
+    var card = $('feedback-card');
+    var badge = $('feedback-badge');
+    var title = $('feedback-title');
+    var body = $('feedback-text');
+    var outWrap = $('feedback-output-wrap');
+    if (!card) return;
+    card.classList.remove('is-success', 'is-error');
+    card.classList.add('is-visible', isSuccess ? 'is-success' : 'is-error');
+    if (badge) {
+      badge.className = 'pill ' + (isSuccess ? 'pill--mint' : 'pill--yellow');
+      badge.textContent = isSuccess ? 'Nice Job!' : 'Helpful Hint';
+    }
+    if (title) title.textContent = titleText;
+    if (body) body.textContent = msgText;
+    if (outWrap) outWrap.classList.toggle('is-visible', Boolean(showOutput));
+  }
+
   function resetTerminalOutput() {
     stopTerminalTyping();
     var term = $('terminal-output');
     if (!term) return;
     term.classList.add('is-idle');
-    term.textContent = '> waiting for a repaired program...';
+    term.textContent = '';
+    hideFeedbackCard();
   }
 
   // =========================================================================
@@ -251,6 +307,9 @@
   }
 
   function navigateTo(screenName, skipShutter) {
+    if (screenName !== 'complete') {
+      clearCompleteTransition();
+    }
     if (screenName === currentScreen && screenName !== 'mission') {
       refreshScreenData(screenName);
       return;
@@ -594,6 +653,7 @@
   }
 
   function loadMissionScreen(lvl) {
+    clearCompleteTransition();
     currentLevel = lvl;
     checksUsed = 0;
     failedChecks = 0;
@@ -616,6 +676,7 @@
     $('briefing-story').textContent = lvl.story;
     $('briefing-goal').textContent = lvl.instructions;
     $('briefing-bug-progress').textContent = '0 / ' + lvl.bugs.length + ' fixed';
+    updateMissionProgressBars(0, lvl.bugs.length);
 
     // Boss HUD visibility
     var bossHud = $('boss-hud');
@@ -666,6 +727,10 @@
     }
     activeEditor.setLevel(lvl);
 
+    // Clean up prior drag manager listeners before wiring a fresh instance
+    if (dragManager && typeof dragManager.destroy === 'function') {
+      dragManager.destroy();
+    }
     // Wire Drag & Drop manager
     dragManager = DragDropMod.createDragDropManager({
       trayEl: $('tray-grid'),
@@ -694,9 +759,9 @@
     initMissionTimerLoop();
 
     if (lvl.isBoss) {
-      setMissionBit('thinking', 'Phase 1 first: drag #include <stdio.h> into the top slot and fix int man()!', 'neutral');
+      setMissionBit('thinking', 'Phase 1 first! Add the header piece and fix int man().', 'neutral');
     } else {
-      setMissionBit('neutral', lvl.instructions, 'neutral');
+      setMissionBit('neutral', 'Spot the clue and tap Check Answer!', 'neutral');
     }
 
     // Level 1 coach-mark tutorial (shown once)
@@ -728,6 +793,7 @@
 
     lastBugsRemaining = result.bugsRemaining.slice();
     $('briefing-bug-progress').textContent = result.bugsFixed.length + ' / ' + currentLevel.bugs.length + ' fixed';
+    updateMissionProgressBars(result.bugsFixed.length, currentLevel.bugs.length);
 
     var madeBossProgress = false;
     if (currentLevel.isBoss) {
@@ -761,11 +827,13 @@
         document.body.appendChild(flash);
         root.setTimeout(function () { if (flash.parentNode) flash.parentNode.removeChild(flash); }, 900);
         confetti.burst(100, false);
-        setMissionBit('celebrating', 'YES! All 8 bugs squashed—The Glitch is banished forever!', 'success');
+        setMissionBit('celebrating', 'Woohoo! You defeated The Glitch!', 'success');
+        showFeedbackCard(true, 'The Glitch is defeated!', 'All 8 bugs are fixed. Output shown below (simulated):', true);
       } else {
         Audio.playSfx('complete');
         confetti.burst(reward.stars === 3 ? 70 : 35, false);
-        setMissionBit('happy', 'Awesome detective work! ' + currentLevel.whyItWorks, 'success');
+        setMissionBit('happy', 'Awesome! You fixed it!', 'success');
+        showFeedbackCard(true, 'Great job, detective!', currentLevel.whyItWorks, true);
       }
 
       if (reward.newlyUnlockedBadges.length > 0) {
@@ -776,13 +844,15 @@
         });
       }
 
-      root.setTimeout(function () {
+      clearCompleteTransition();
+      completeTransitionTimer = root.setTimeout(function () {
+        completeTransitionTimer = null;
         showLevelCompleteScreen(reward);
       }, currentLevel.isBoss ? 1450 : 1200);
     } else {
       failedChecks += 1;
       activeEditor.setErrors(result.errors, st.difficulty);
-      if (diffCfg.spotlightAfterFail && result.errors[0]) {
+      if (result.errors[0]) {
         activeEditor.setHintLine(result.errors[0].line);
       }
 
@@ -790,14 +860,16 @@
         Audio.playSfx('incorrect');
       }
 
-      // Surface top 1-2 most important errors in Bit's bubble
+      // Surface top 1-2 most important errors in Bit's bubble + compact Feedback Card
       var topMsgs = result.errors.slice(0, 2).map(function (e) {
-        return 'Line ' + e.line + ': ' + e.message;
+        return e.message;
       }).join(' ');
       if (madeBossProgress) {
-        setMissionBit('happy', 'Direct hit on The Glitch! Next clue — ' + (topMsgs || 'keep repairing!'), 'success');
+        setMissionBit('happy', 'Nice hit! Keep going!', 'success');
+        showFeedbackCard(true, 'Direct hit on The Glitch!', topMsgs || 'Keep repairing the remaining clues!', false);
       } else {
-        setMissionBit('worried', topMsgs || 'Check the highlighted lines carefully!', 'error');
+        setMissionBit('worried', 'Almost! Check the yellow line.', 'error');
+        showFeedbackCard(false, 'Not quite yet — try again!', topMsgs || 'Look closely at the highlighted yellow line!', false);
       }
     }
   }
@@ -845,6 +917,7 @@
   function handleResetCode() {
     if (!currentLevel) return;
     Audio.playSfx('click');
+    closeModal('modal-pause');
     loadMissionScreen(currentLevel);
   }
 
@@ -860,7 +933,7 @@
       activeEditor.setRawCode(currentLevel.canonicalCode);
       dragManager.fillCanonicalSlots();
     }
-    setMissionBit('happy', 'Canonical solution filled! Press CHECK CODE to demonstrate validation.', 'success');
+    setMissionBit('happy', 'Puzzle filled! Tap Check Answer to test it.', 'success');
   }
 
   // =========================================================================
@@ -1171,10 +1244,10 @@
     tbody.innerHTML = results.map(function (r, idx) {
       return '<tr class="' + (r.passed ? 'selftest-pass' : 'selftest-fail') + '">' +
         '<td>' + (idx + 1) + '</td>' +
-        '<td>' + r.levelId + '</td>' +
-        '<td>' + r.name + '</td>' +
+        '<td>' + escapeHtml(r.levelId) + '</td>' +
+        '<td>' + escapeHtml(r.name) + '</td>' +
         '<td>' + (r.passed ? 'PASS' : 'FAIL') + '</td>' +
-        '<td>' + r.details + '</td>' +
+        '<td>' + escapeHtml(r.details) + '</td>' +
       '</tr>';
     }).join('');
   }
