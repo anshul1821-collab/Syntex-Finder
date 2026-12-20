@@ -437,6 +437,9 @@
       level = lvl;
       activeEditor = editorRef;
       selectedTileId = null;
+      if (dragState && dragState.ghost && dragState.ghost.parentNode) {
+        dragState.ghost.parentNode.removeChild(dragState.ghost);
+      }
       dragState = null;
       tiles = (lvl && lvl.tray ? lvl.tray : []).map(function (txt, idx) {
         return {

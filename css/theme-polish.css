@@ -628,7 +628,7 @@ textarea:focus-visible {
 
 .editor-gutter {
   display: block !important;
-  width: 56px;
+  width: 64px;
   background: #FFF9F2;
   border-right: 0;
   color: #6B617C;
@@ -736,21 +736,23 @@ textarea:focus-visible {
   text-underline-offset: 4px;
 }
 
-/* Pure DRAG Levels: cohesive cream body matching code card */
+/* Pure DRAG Levels: cohesive cream body with exact 34px line pitch synced to .editor-gutter */
 .drag-code-view {
   background: #FFF9F2;
   border-radius: 0;
-  padding: 14px 16px;
+  padding: var(--code-pad-y) 16px;
   display: flex;
   flex-direction: column;
-  gap: 5px;
+  gap: 0;
 }
 
 .drag-code-line {
+  box-sizing: border-box;
   background: rgba(255, 255, 255, 0.72);
   border-radius: 11px;
-  min-height: 36px;
-  padding: 4px 12px;
+  height: var(--code-line-height);
+  min-height: var(--code-line-height);
+  padding: 0 12px;
   border: 2px solid transparent;
 }
 
@@ -766,7 +768,15 @@ textarea:focus-visible {
 }
 
 /* Slots & Symbol Tray */
-.drop-slot,
+.drop-slot {
+  height: 26px;
+  background: #FFF0C4;
+  color: #7B4A00;
+  border: 2.5px dashed #D98007;
+  border-radius: 10px;
+  font-weight: 900;
+}
+
 .code-row-slot {
   height: 28px;
   background: #FFF0C4;
@@ -1132,6 +1142,10 @@ textarea:focus-visible {
 }
 
 /* ---------- LEVEL COMPLETE CARD ("Correct! Great job!" + Glowing Star) ---------- */
+
+#screen-complete .subscreen-shell {
+  padding-top: 38px;
+}
 
 .complete-card-quest {
   position: relative;

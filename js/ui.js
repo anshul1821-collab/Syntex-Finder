@@ -533,7 +533,7 @@
 
     var nodesMarkup = DISTRICTS.map(function (d) {
       var lvlEntry = state.levels[String(d.id)] || { completed: false, bestStars: 0 };
-      var unlocked = isPresenter || d.id === 1 || Boolean(state.levels[String(d.id - 1)] && state.levels[String(d.id - 1)].completed);
+      var unlocked = true;
       var status = lvlEntry.completed ? 'completed' : (unlocked ? 'available' : 'locked');
 
       var fill = status === 'completed' ? '#39D996' : (status === 'available' ? d.accent : '#E7E0EE');
@@ -563,8 +563,8 @@
           '<circle cx="' + d.x + '" cy="' + (d.y + 4) + '" r="24" fill="rgba(43,35,56,0.16)"/>' +
           '<circle class="node-ring" cx="' + d.x + '" cy="' + d.y + '" r="24" fill="' + fill + '" stroke="' + stroke + '" stroke-width="3"/>' +
           centerMark +
-          '<rect x="' + (d.x - 54) + '" y="' + (d.y + 43) + '" width="108" height="21" rx="10" fill="#FFFFFF" stroke="rgba(43,35,56,0.2)" stroke-width="1.8"/>' +
-          '<text x="' + d.x + '" y="' + (d.y + 57) + '" text-anchor="middle" font-family="Segoe UI, sans-serif" font-weight="800" font-size="10.5" fill="' + ink + '">' + esc(d.name) + '</text>' +
+          '<rect x="' + (d.x - 59) + '" y="' + (d.y + 43) + '" width="118" height="21" rx="10" fill="#FFFFFF" stroke="rgba(43,35,56,0.22)" stroke-width="1.8"/>' +
+          '<text x="' + d.x + '" y="' + (d.y + 57) + '" text-anchor="middle" font-family="Segoe UI, sans-serif" font-weight="800" font-size="10.2" fill="' + ink + '">' + esc(d.name) + '</text>' +
           starsStr +
         '</g>'
       );

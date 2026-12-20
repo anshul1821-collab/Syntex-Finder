@@ -483,11 +483,8 @@
   }
 
   function isLevelUnlocked(levelId) {
-    if (presenterActive) return true;
     var num = Number(levelId);
-    if (num <= 1) return true;
-    var st = getState();
-    return Boolean(st.levels[String(num - 1)] && st.levels[String(num - 1)].completed);
+    return num >= 1 && num <= 10;
   }
 
   function getHighestAvailableLevel() {

@@ -68,7 +68,15 @@
   var typewriterBubbleEl = null;
   var terminalTimer = null;
   var completeTransitionTimer = null;
+  var tutorialTimer = null;
   var counterTimers = [];
+
+  function clearTutorialTimer() {
+    if (tutorialTimer !== null) {
+      root.clearTimeout(tutorialTimer);
+      tutorialTimer = null;
+    }
+  }
 
   function clearCounterTimers() {
     while (counterTimers.length > 0) {
@@ -110,8 +118,16 @@
     if (!stack) return;
     var item = document.createElement('div');
     item.className = 'toast-item';
-    if (tone === 'mint') item.style.background = 'var(--mint)';
-    else if (tone === 'coral') item.style.background = 'var(--coral)';
+    if (tone === 'mint') {
+      item.style.background = 'var(--mint)';
+      item.style.borderColor = 'var(--mint-deep)';
+    } else if (tone === 'coral') {
+      item.style.background = 'var(--coral)';
+      item.style.borderColor = 'var(--coral-deep)';
+    } else if (tone === 'sky') {
+      item.style.background = 'var(--sky)';
+      item.style.borderColor = 'var(--sky-deep)';
+    }
     item.textContent = text;
     stack.appendChild(item);
     root.setTimeout(function () {
@@ -317,6 +333,9 @@
     if (screenName !== 'complete') {
       clearCompleteTransition();
       clearCounterTimers();
+    }
+    if (screenName !== 'mission') {
+      clearTutorialTimer();
     }
     if (screenName === currentScreen && screenName !== 'mission') {
       refreshScreenData(screenName);
@@ -662,6 +681,7 @@
 
   function loadMissionScreen(lvl) {
     clearCompleteTransition();
+    clearTutorialTimer();
     currentLevel = lvl;
     checksUsed = 0;
     failedChecks = 0;
@@ -774,7 +794,11 @@
 
     // Level 1 coach-mark tutorial (shown once)
     if (lvl.id === 1 && !st.flags.tutorialSeen && !State.isPresenterMode()) {
-      root.setTimeout(openTutorial, 260);
+      clearTutorialTimer();
+      tutorialTimer = root.setTimeout(function () {
+        tutorialTimer = null;
+        openTutorial();
+      }, 260);
     }
   }
 
@@ -982,6 +1006,7 @@
   }
 
   function openTutorial() {
+    if (currentScreen !== 'mission' || !currentLevel || currentLevel.id !== 1) return;
     tutorialStep = 0;
     positionTutorialStep();
   }
@@ -1313,11 +1338,27 @@
       }, { once: true });
     });
 
-    // Global Presenter shortcut Ctrl+Shift+D
+    // Global Presenter shortcut Ctrl+Shift+D + Escape to dismiss open modal/tutorial
     document.addEventListener('keydown', function (ev) {
       if (ev.ctrlKey && ev.shiftKey && ev.key.toLowerCase() === 'd') {
         ev.preventDefault();
         togglePresenterMode();
+        return;
+      }
+      if (ev.key === 'Escape') {
+        var openModals = document.querySelectorAll('.modal-backdrop.is-open');
+        if (openModals && openModals.length > 0) {
+          var topModal = openModals[openModals.length - 1];
+          ev.preventDefault();
+          if (topModal.id === 'modal-confirm') confirmCallback = null;
+          topModal.classList.remove('is-open');
+          return;
+        }
+        var tut = $('tutorial-overlay');
+        if (tut && tut.classList.contains('is-active')) {
+          ev.preventDefault();
+          closeTutorial();
+        }
       }
     });
 
