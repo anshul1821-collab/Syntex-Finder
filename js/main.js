@@ -323,6 +323,9 @@
     var target = $('screen-' + screenName);
     if (target) target.classList.add('is-active');
     currentScreen = screenName;
+    if (document.body && document.body.classList) {
+      document.body.classList.toggle('screen-is-mission', screenName === 'mission');
+    }
     if (screenName !== 'victory' && confetti) {
       confetti.stop();
     }
@@ -765,6 +768,7 @@
       workspaceEl: body,
       onFirstInteraction: startMissionTimerIfNeeded,
       onDistractorFeedback: function (slotId, fb) {
+        if (activeEditor && activeEditor.setErrors) activeEditor.setErrors([], State.getState().difficulty);
         Audio.playSfx('incorrect');
         setMissionBit('worried', fb.message, 'error');
       },
@@ -885,7 +889,12 @@
       failedChecks += 1;
       activeEditor.setErrors(result.errors, st.difficulty);
       if (result.errors[0]) {
-        activeEditor.setHintLine(result.errors[0].line);
+        if (diffCfg.spotlightAfterFail) {
+          activeEditor.setHintLine(result.errors[0].line);
+        }
+        if (activeEditor.scrollToLine) {
+          activeEditor.scrollToLine(result.errors[0].line);
+        }
       }
 
       if (!madeBossProgress) {
@@ -939,9 +948,20 @@
       setMissionBit('thinking', 'Hint 1 (Nudge): ' + currentLevel.hints[0], 'neutral');
     } else if (nextTier === 2) {
       activeEditor.setHintLine(targetBug.lineHint);
-      setMissionBit('thinking', 'Hint 2 (Spotlight Line ' + targetBug.lineHint + '): ' + currentLevel.hints[1], 'neutral');
+      if (activeEditor.scrollToLine) activeEditor.scrollToLine(targetBug.lineHint);
+      if (currentLevel.isBoss && currentLevel.phases) {
+        var targetPhase = currentLevel.phases.filter(function (ph) {
+          return ph.bugIds.indexOf(targetBug.id) !== -1;
+        })[0];
+        var cleanClue = targetBug.label.replace(/\s*\([^)]*\)\s*/g, '').trim();
+        var phaseLabel = targetPhase ? targetPhase.name + ' — ' : '';
+        setMissionBit('thinking', 'Hint 2 (Spotlight Line ' + targetBug.lineHint + '): ' + phaseLabel + 'check this line: ' + cleanClue + '!', 'neutral');
+      } else {
+        setMissionBit('thinking', 'Hint 2 (Spotlight Line ' + targetBug.lineHint + '): ' + currentLevel.hints[1], 'neutral');
+      }
     } else {
       activeEditor.setHintLine(targetBug.lineHint);
+      if (activeEditor.scrollToLine) activeEditor.scrollToLine(targetBug.lineHint);
       setMissionBit('thinking', 'Hint 3 (Exact Fix): ' + targetBug.targetHint, 'neutral');
     }
   }

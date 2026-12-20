@@ -27,18 +27,24 @@
   }
 
   /**
-   * Build Bit the Detective Robot inline SVG (Pastel Code Quest white-and-lavender robot
-   * with purple headphones, glowing antenna, </> chest screen, pointing toward the code).
+   * Build the Intelli 360 mascot inline SVG (matching uploaded character reference):
+   * Glowing amber-ring round ears, white/navy "intellia 360" cap, cream rounded face
+   * with big glossy blue eyes, navy jumpsuit with orange trim, glowing "360" chest core,
+   * white gloved waving hand, and chunky navy/orange/white sneakers.
    * Expressions: neutral, thinking, happy, worried, celebrating
    */
   var bitSvgCounter = 0;
 
   function buildBitSvg(opts) {
     bitSvgCounter += 1;
-    var uid = 'b' + bitSvgCounter;
-    var bodyGradId = 'bitBodyGrad_' + uid;
-    var phoneGradId = 'bitPhoneGrad_' + uid;
-    var screenGradId = 'bitScreenGrad_' + uid;
+    var uid = 'i' + bitSvgCounter;
+    var faceGradId = 'intFace_' + uid;
+    var suitGradId = 'intSuit_' + uid;
+    var capGradId = 'intCap_' + uid;
+    var earGlowId = 'intEarGlow_' + uid;
+    var coreGlowId = 'intCoreGlow_' + uid;
+    var coreBgId = 'intCoreBg_' + uid;
+    var irisGradId = 'intIris_' + uid;
     opts = opts || {};
     var expr = opts.expression || 'neutral';
     var size = opts.size || 108;
@@ -51,148 +57,257 @@
     else if (expr === 'worried') animClass = 'bit-anim--wobble';
     else if (expr === 'celebrating') animClass = 'bit-anim--dance';
 
-    // Default look matches the friendly white-and-lavender headphone robot;
-    // equipped cap cosmetics sit cleanly on top of Bit's head.
-    var capSvg = '';
-    var ink = '#3B2A63';
+    var ink = '#14254A';
+
+    // Cap color stops adapt cleanly to Wardrobe cap cosmetics while keeping white "intellia 360" front crown!
+    var capTop = '#254C92';
+    var capBot = '#0F234A';
+    var brimFill = '#132D60';
+    var earOuter = '#163164';
     if (cosmetics.cap === 'golden_cap') {
-      capSvg = '<path d="M35 37 C35 21, 85 21, 85 37 Z" fill="#FFC93C" stroke="' + ink + '" stroke-width="2.6"/>' +
-        '<path d="M27 37 Q60 32 95 38 Q92 43 60 40 Q29 42 27 37 Z" fill="#FF9F1C" stroke="' + ink + '" stroke-width="2.2"/>' +
-        '<circle cx="60" cy="28" r="3.4" fill="#FFF9F2" stroke="' + ink + '" stroke-width="1.6"/>';
+      capTop = '#FFD55C';
+      capBot = '#E8920C';
+      brimFill = '#D98007';
+      earOuter = '#C97208';
     } else if (cosmetics.cap === 'mint_cap') {
-      capSvg = '<path d="M35 37 C35 21, 85 21, 85 37 Z" fill="#7ED6A5" stroke="' + ink + '" stroke-width="2.6"/>' +
-        '<path d="M27 37 Q60 32 95 38 Q92 43 60 40 Q29 42 27 37 Z" fill="#248F59" stroke="' + ink + '" stroke-width="2.2"/>' +
-        '<circle cx="60" cy="28" r="3.4" fill="#FFF9F2" stroke="' + ink + '" stroke-width="1.6"/>';
+      capTop = '#6ADCA4';
+      capBot = '#1E8D5E';
+      brimFill = '#18754D';
+      earOuter = '#166B46';
     }
 
-    // Glowing antenna bulb
+    // Glowing ear rings (enhanced with rainbow halo when Rainbow cosmetic is equipped)
     var hasRainbow = cosmetics.antenna === 'rainbow_antenna';
-    var antennaColor = hasRainbow ? '#FF9EC7' : (expr === 'worried' ? '#FF8EA8' : '#FFC93C');
-    var rainbowRing = hasRainbow
-      ? '<circle cx="48" cy="14" r="10.5" fill="none" stroke="#7ED6A5" stroke-width="2.5" stroke-dasharray="5 3"/>' +
-        '<circle cx="48" cy="14" r="14" fill="none" stroke="#B79DF7" stroke-width="2" opacity="0.9"/>'
-      : '<circle cx="48" cy="14" r="10.5" fill="#FFC93C" opacity="0.28"/>';
+    var rainbowEarOverlay = hasRainbow
+      ? '<circle cx="30" cy="30" r="22" fill="none" stroke="#7ED6A5" stroke-width="2.4" stroke-dasharray="5 3" opacity="0.9"/>' +
+        '<circle cx="110" cy="30" r="22" fill="none" stroke="#C7B8FF" stroke-width="2.4" stroke-dasharray="5 3" opacity="0.9"/>'
+      : '';
+
+    // Glossy eyes helper (matching Intelli's big blue-black anime eyes on the reference sheet)
+    function glossyEye(cx, cy, ryScale) {
+      var ry = (10.2 * (ryScale || 1)).toFixed(1);
+      var irY = (cy + 2.4 * (ryScale || 1)).toFixed(1);
+      var pRy = (6.2 * (ryScale || 1)).toFixed(1);
+      return (
+        '<ellipse cx="' + cx + '" cy="' + cy + '" rx="8.8" ry="' + ry + '" fill="#0E1D3D"/>' +
+        '<ellipse cx="' + cx + '" cy="' + irY + '" rx="6.6" ry="' + (6.6 * (ryScale || 1)).toFixed(1) + '" fill="url(#' + irisGradId + ')"/>' +
+        '<ellipse cx="' + cx + '" cy="' + (cy - 0.6) + '" rx="5.1" ry="' + pRy + '" fill="#0B1328"/>' +
+        '<circle cx="' + (cx - 3.1) + '" cy="' + (cy - 4.0 * (ryScale || 1)) + '" r="2.7" fill="#FFFFFF"/>' +
+        '<circle cx="' + (cx + 2.6) + '" cy="' + (cy + 3.4 * (ryScale || 1)) + '" r="1.25" fill="#E8F6FF"/>'
+      );
+    }
 
     var eyesSvg = '';
-    var mouthSvg = '';
     var browsSvg = '';
-    var cheeksSvg = '<ellipse cx="39" cy="67" rx="4.6" ry="2.8" fill="#FFB8CE" opacity="0.72"/>' +
-                    '<ellipse cx="81" cy="67" rx="4.6" ry="2.8" fill="#FFB8CE" opacity="0.72"/>';
+    var mouthSvg = '';
+    var cheeksSvg = '<ellipse cx="48" cy="70.5" rx="6.2" ry="3.6" fill="#FF9EB2" opacity="0.52"/>' +
+                    '<ellipse cx="92" cy="70.5" rx="6.2" ry="3.6" fill="#FF9EB2" opacity="0.52"/>';
+    var sparklesSvg = '<g opacity="0.9">' +
+      '<path d="M12 64 L14 69 L19 71 L14 73 L12 78 L10 73 L5 71 L10 69 Z" fill="#4BA8F0"/>' +
+      '<path d="M126 56 L128 60 L132 62 L128 64 L126 68 L124 64 L120 62 L124 60 Z" fill="#FFC93C"/>' +
+      '<circle cx="19" cy="84" r="2.2" fill="#63BDF8"/>' +
+      '<circle cx="129" cy="48" r="2" fill="#FFAE34"/>' +
+      '</g>';
 
-    if (expr === 'happy' || expr === 'celebrating') {
-      eyesSvg = expr === 'celebrating'
-        ? '<polygon points="45,49 47,54 52,54 48,57 49,62 45,59 41,62 42,57 38,54 43,54" fill="#FFC93C"/>' +
-          '<polygon points="75,49 77,54 82,54 78,57 79,62 75,59 71,62 72,57 68,54 73,54" fill="#FFC93C"/>'
-        : '<path d="M39 59 Q45 50 51 59" fill="none" stroke="#7ED6A5" stroke-width="3.6" stroke-linecap="round"/>' +
-          '<path d="M69 59 Q75 50 81 59" fill="none" stroke="#7ED6A5" stroke-width="3.6" stroke-linecap="round"/>';
-      mouthSvg = expr === 'celebrating'
-        ? '<path d="M50 67 Q60 77 70 67 Z" fill="#FFC93C" stroke="#FFFFFF" stroke-width="1.2"/>'
-        : '<path d="M50 66 Q60 75 70 66" fill="none" stroke="#7ED6A5" stroke-width="3" stroke-linecap="round"/>';
+    if (expr === 'celebrating') {
+      // Cheering winking pose from Intelli expression sheet + extra golden sparkles
+      eyesSvg =
+        glossyEye(57, 60, 0.98) +
+        '<path d="M75 61 Q83 51 91 61" fill="none" stroke="' + ink + '" stroke-width="3.6" stroke-linecap="round"/>' +
+        '<path d="M89 59 L93 56" stroke="' + ink + '" stroke-width="2" stroke-linecap="round"/>';
+      browsSvg =
+        '<path d="M49 46 Q57 42 64 46" fill="none" stroke="' + ink + '" stroke-width="2.6" stroke-linecap="round"/>' +
+        '<path d="M75 46 Q83 41 91 45" fill="none" stroke="' + ink + '" stroke-width="2.6" stroke-linecap="round"/>';
+      mouthSvg =
+        '<path d="M59 73 Q70 84 81 73 Q70 76 59 73 Z" fill="#7D2433" stroke="' + ink + '" stroke-width="1.6" stroke-linejoin="round"/>' +
+        '<ellipse cx="70" cy="78.8" rx="6.2" ry="3.2" fill="#FF8496"/>';
+      sparklesSvg += '<path d="M119 22 L121.5 28 L127.5 30 L121.5 32 L119 38 L116.5 32 L110.5 30 L116.5 28 Z" fill="#FFC93C"/>';
+    } else if (expr === 'happy') {
+      // Excited joyful expression from sheet
+      eyesSvg = '<g class="bit-eyes-blink">' + glossyEye(57, 59.5, 1.04) + glossyEye(83, 59.5, 1.04) + '</g>';
+      browsSvg =
+        '<path d="M48 45 Q56 41 64 45" fill="none" stroke="' + ink + '" stroke-width="2.6" stroke-linecap="round"/>' +
+        '<path d="M76 45 Q84 41 92 45" fill="none" stroke="' + ink + '" stroke-width="2.6" stroke-linecap="round"/>';
+      mouthSvg =
+        '<path d="M60 72 Q70 85 80 72 Q70 74.5 60 72 Z" fill="#7D2433" stroke="' + ink + '" stroke-width="1.6" stroke-linejoin="round"/>' +
+        '<ellipse cx="70" cy="78.5" rx="6.2" ry="3.4" fill="#FF8496"/>';
     } else if (expr === 'worried') {
-      eyesSvg = '<g class="bit-eyes-blink">' +
-        '<circle cx="45" cy="57" r="5.2" fill="#FFD1D9"/>' +
-        '<circle cx="75" cy="57" r="5.2" fill="#FFD1D9"/>' +
-        '<circle cx="45" cy="57" r="2.2" fill="' + ink + '"/>' +
-        '<circle cx="75" cy="57" r="2.2" fill="' + ink + '"/>' +
-        '</g>';
-      browsSvg = '<path d="M38 49 L50 47" stroke="#FFF9F2" stroke-width="2.4" stroke-linecap="round"/>' +
-        '<path d="M82 49 L70 47" stroke="#FFF9F2" stroke-width="2.4" stroke-linecap="round"/>';
-      mouthSvg = '<path d="M50 69 Q55 65 60 69 Q65 73 70 69" fill="none" stroke="#FFD1D9" stroke-width="2.6" stroke-linecap="round"/>';
+      // Surprised / concerned expression from sheet
+      eyesSvg = '<g class="bit-eyes-blink">' + glossyEye(57, 60, 1.06) + glossyEye(83, 60, 1.06) + '</g>';
+      browsSvg =
+        '<path d="M48 46 Q56 41 64 44" fill="none" stroke="' + ink + '" stroke-width="2.6" stroke-linecap="round"/>' +
+        '<path d="M76 44 Q84 41 92 46" fill="none" stroke="' + ink + '" stroke-width="2.6" stroke-linecap="round"/>';
+      mouthSvg =
+        '<ellipse cx="70" cy="76.5" rx="4.4" ry="5" fill="#7D2433" stroke="' + ink + '" stroke-width="1.6"/>' +
+        '<ellipse cx="70" cy="78.6" rx="2.6" ry="1.8" fill="#FF8496"/>';
     } else if (expr === 'thinking') {
-      eyesSvg = '<g class="bit-eyes-blink">' +
-        '<circle cx="45" cy="56" r="4.9" fill="#FFC93C"/>' +
-        '<circle cx="75" cy="56" r="4.9" fill="#FFC93C"/>' +
-        '<circle cx="46.5" cy="54.2" r="1.9" fill="#FFFFFF"/>' +
-        '<circle cx="76.5" cy="54.2" r="1.9" fill="#FFFFFF"/>' +
-        '</g>';
-      browsSvg = '<path d="M39 48 L50 47" stroke="#FFF9F2" stroke-width="2.4" stroke-linecap="round"/>' +
-        '<path d="M69 46 Q75 42 81 46" fill="none" stroke="#FFF9F2" stroke-width="2.4" stroke-linecap="round"/>';
-      mouthSvg = '<path d="M52 69 L68 67" fill="none" stroke="#FFC93C" stroke-width="2.8" stroke-linecap="round"/>';
+      // Curious thinking expression from sheet (slightly glancing eyes + cute smile)
+      eyesSvg = '<g class="bit-eyes-blink">' + glossyEye(58, 59, 0.96) + glossyEye(84, 59, 0.96) + '</g>';
+      browsSvg =
+        '<path d="M49 48 Q56 46 64 47" fill="none" stroke="' + ink + '" stroke-width="2.6" stroke-linecap="round"/>' +
+        '<path d="M76 45 Q84 41 91 45" fill="none" stroke="' + ink + '" stroke-width="2.6" stroke-linecap="round"/>';
+      mouthSvg = '<path d="M64 76 Q71 78.5 76 74" fill="none" stroke="' + ink + '" stroke-width="2.5" stroke-linecap="round"/>';
     } else {
-      eyesSvg = '<g class="bit-eyes-blink">' +
-        '<path d="M39 58 Q45 51 51 58" fill="none" stroke="#8CE8FF" stroke-width="3.6" stroke-linecap="round"/>' +
-        '<path d="M69 58 Q75 51 81 58" fill="none" stroke="#8CE8FF" stroke-width="3.6" stroke-linecap="round"/>' +
-        '</g>';
-      mouthSvg = '<path d="M51 66 Q60 74 69 66" fill="none" stroke="#A6EEFF" stroke-width="3" stroke-linecap="round"/>';
+      // Neutral / Friendly default matching main Intelli hero pose
+      eyesSvg = '<g class="bit-eyes-blink">' + glossyEye(57, 60, 1.0) + glossyEye(83, 60, 1.0) + '</g>';
+      browsSvg =
+        '<path d="M49 47 Q57 43 64 47" fill="none" stroke="' + ink + '" stroke-width="2.6" stroke-linecap="round"/>' +
+        '<path d="M76 47 Q83 43 91 47" fill="none" stroke="' + ink + '" stroke-width="2.6" stroke-linecap="round"/>';
+      mouthSvg =
+        '<path d="M61 73.5 Q70 83 79 73.5 Q70 76 61 73.5 Z" fill="#7D2433" stroke="' + ink + '" stroke-width="1.5" stroke-linejoin="round"/>' +
+        '<ellipse cx="70" cy="78" rx="5.2" ry="2.6" fill="#FF8496"/>';
     }
 
     var glassesSvg = cosmetics.glasses === 'round_glasses'
-      ? '<circle cx="45" cy="57" r="9.5" fill="none" stroke="#FFC93C" stroke-width="2.8"/>' +
-        '<circle cx="75" cy="57" r="9.5" fill="none" stroke="#FFC93C" stroke-width="2.8"/>' +
-        '<line x1="54.5" y1="57" x2="65.5" y2="57" stroke="#FFC93C" stroke-width="2.8"/>'
+      ? '<circle cx="57" cy="60" r="11.5" fill="none" stroke="#FFC93C" stroke-width="2.6"/>' +
+        '<circle cx="83" cy="60" r="11.5" fill="none" stroke="#FFC93C" stroke-width="2.6"/>' +
+        '<line x1="68.5" y1="60" x2="71.5" y2="60" stroke="#FFC93C" stroke-width="2.6"/>'
       : '';
 
     var scarfSvg = cosmetics.scarf === 'star_scarf'
-      ? '<path d="M36 82 Q60 90 84 82 L86 90 Q60 97 34 90 Z" fill="#FFB8CE" stroke="' + ink + '" stroke-width="2.2"/>' +
-        '<path d="M69 86 L77 86 L80 102 L68 100 Z" fill="#FFB8CE" stroke="' + ink + '" stroke-width="2.2"/>' +
-        '<polygon points="74,90 75.5,93 78.5,93 76,95 77,98 74,96 71,98 72,95 69.5,93 72.5,93" fill="#FFC93C"/>'
+      ? '<path d="M48 83 Q70 92 92 83 L94 90 Q70 98 46 90 Z" fill="#FF8AA8" stroke="' + ink + '" stroke-width="2"/>' +
+        '<path d="M79 88 L88 88 L91 106 L78 104 Z" fill="#FF8AA8" stroke="' + ink + '" stroke-width="2"/>' +
+        '<polygon points="84.5,93 86,96 89,96 86.5,98 87.5,101 84.5,99 81.5,101 82.5,98 80,96 83,96" fill="#FFC93C"/>'
       : '';
 
+    // Arms: left resting arm (or chin-think hand when thinking), right waving/pointing white gloved hand
+    var leftArmSvg = expr === 'thinking'
+      ? '<path d="M51 94 Q38 89 48 79" fill="none" stroke="' + ink + '" stroke-width="13" stroke-linecap="round"/>' +
+        '<path d="M51 94 Q38 89 48 79" fill="none" stroke="url(#' + suitGradId + ')" stroke-width="9.5" stroke-linecap="round"/>' +
+        '<circle cx="53" cy="79" r="7" fill="#FFFFFF" stroke="' + ink + '" stroke-width="1.8"/>'
+      : '<path d="M50 93 Q37 98 39 109" fill="none" stroke="' + ink + '" stroke-width="13" stroke-linecap="round"/>' +
+        '<path d="M50 93 Q37 98 39 109" fill="none" stroke="url(#' + suitGradId + ')" stroke-width="9.5" stroke-linecap="round"/>' +
+        '<line x1="34" y1="104" x2="43" y2="105" stroke="#FF8C1A" stroke-width="3" stroke-linecap="round"/>' +
+        '<g transform="translate(39,110)">' +
+          '<circle cx="0" cy="0" r="6.8" fill="#FFFFFF" stroke="' + ink + '" stroke-width="1.8"/>' +
+          '<ellipse cx="-4.5" cy="-2" rx="3" ry="2.4" fill="#FFFFFF" stroke="' + ink + '" stroke-width="1.4"/>' +
+        '</g>';
+
     var armClass = waving ? 'bit-arm-wave' : '';
+    var rightArmSvg =
+      '<g class="' + armClass + '">' +
+        '<path d="M90 93 Q104 86 114 75" fill="none" stroke="' + ink + '" stroke-width="13" stroke-linecap="round"/>' +
+        '<path d="M90 93 Q104 86 114 75" fill="none" stroke="url(#' + suitGradId + ')" stroke-width="9.5" stroke-linecap="round"/>' +
+        '<line x1="107" y1="77" x2="115" y2="83" stroke="#FF8C1A" stroke-width="3" stroke-linecap="round"/>' +
+        // Cute chubby white gloved waving hand (matching reference!)
+        '<g transform="translate(118,70) rotate(-18)">' +
+          '<ellipse cx="-6.5" cy="-3" rx="3.4" ry="2.5" transform="rotate(-35 -6.5 -3)" fill="#FFFFFF" stroke="' + ink + '" stroke-width="1.6"/>' +
+          '<ellipse cx="-3" cy="-8.5" rx="2.4" ry="4.4" transform="rotate(-14 -3 -8.5)" fill="#FFFFFF" stroke="' + ink + '" stroke-width="1.6"/>' +
+          '<ellipse cx="1.2" cy="-9.5" rx="2.4" ry="4.8" fill="#FFFFFF" stroke="' + ink + '" stroke-width="1.6"/>' +
+          '<ellipse cx="5.2" cy="-7.6" rx="2.3" ry="4.3" transform="rotate(18 5.2 -7.6)" fill="#FFFFFF" stroke="' + ink + '" stroke-width="1.6"/>' +
+          '<ellipse cx="7.4" cy="-3.2" rx="2.2" ry="3.4" transform="rotate(38 7.4 -3.2)" fill="#FFFFFF" stroke="' + ink + '" stroke-width="1.6"/>' +
+          '<circle cx="1" cy="-1" r="6.8" fill="#FFFFFF" stroke="' + ink + '" stroke-width="1.6"/>' +
+          '<circle cx="1" cy="-1" r="5.6" fill="#FFFFFF"/>' +
+        '</g>' +
+      '</g>';
 
     return (
-      '<svg class="bit-svg ' + animClass + '" width="' + size + '" height="' + size + '" viewBox="0 0 126 120" role="img" aria-label="Bit the Syntax Detective Robot looking ' + esc(expr) + '">' +
+      '<svg class="bit-svg ' + animClass + '" width="' + size + '" height="' + size + '" viewBox="0 0 140 144" role="img" aria-label="Intelli 360 mascot looking ' + esc(expr) + '">' +
         '<defs>' +
-          '<linearGradient id="' + bodyGradId + '" x1="0%" y1="0%" x2="0%" y2="100%">' +
+          '<radialGradient id="' + faceGradId + '" cx="50%" cy="40%" r="58%">' +
             '<stop offset="0%" stop-color="#FFFFFF"/>' +
-            '<stop offset="100%" stop-color="#E7DFFF"/>' +
+            '<stop offset="78%" stop-color="#F7F1EB"/>' +
+            '<stop offset="100%" stop-color="#E5DDF0"/>' +
+          '</radialGradient>' +
+          '<linearGradient id="' + suitGradId + '" x1="0%" y1="0%" x2="0%" y2="100%">' +
+            '<stop offset="0%" stop-color="#244C91"/>' +
+            '<stop offset="100%" stop-color="#0E2247"/>' +
           '</linearGradient>' +
-          '<linearGradient id="' + phoneGradId + '" x1="0%" y1="0%" x2="100%" y2="100%">' +
-            '<stop offset="0%" stop-color="#9B7DF0"/>' +
-            '<stop offset="100%" stop-color="#6B4CD1"/>' +
+          '<linearGradient id="' + capGradId + '" x1="0%" y1="0%" x2="0%" y2="100%">' +
+            '<stop offset="0%" stop-color="' + capTop + '"/>' +
+            '<stop offset="100%" stop-color="' + capBot + '"/>' +
           '</linearGradient>' +
-          '<linearGradient id="' + screenGradId + '" x1="0%" y1="0%" x2="0%" y2="100%">' +
-            '<stop offset="0%" stop-color="#4A3878"/>' +
-            '<stop offset="100%" stop-color="#2D204D"/>' +
+          '<radialGradient id="' + earGlowId + '" cx="50%" cy="50%" r="50%">' +
+            '<stop offset="52%" stop-color="#112652"/>' +
+            '<stop offset="74%" stop-color="#FF9E1C"/>' +
+            '<stop offset="88%" stop-color="#FFE477"/>' +
+            '<stop offset="100%" stop-color="#FF8C1A" stop-opacity="0"/>' +
+          '</radialGradient>' +
+          '<radialGradient id="' + coreGlowId + '" cx="50%" cy="50%" r="50%">' +
+            '<stop offset="0%" stop-color="#FFE87C" stop-opacity="0.95"/>' +
+            '<stop offset="62%" stop-color="#FF9E1C" stop-opacity="0.48"/>' +
+            '<stop offset="100%" stop-color="#FF9E1C" stop-opacity="0"/>' +
+          '</radialGradient>' +
+          '<radialGradient id="' + coreBgId + '" cx="50%" cy="42%" r="60%">' +
+            '<stop offset="0%" stop-color="#FFFFFF"/>' +
+            '<stop offset="55%" stop-color="#FFF0AE"/>' +
+            '<stop offset="100%" stop-color="#FFAE2B"/>' +
+          '</radialGradient>' +
+          '<linearGradient id="' + irisGradId + '" x1="0%" y1="0%" x2="0%" y2="100%">' +
+            '<stop offset="0%" stop-color="#1852A8"/>' +
+            '<stop offset="100%" stop-color="#5AC3FF"/>' +
           '</linearGradient>' +
         '</defs>' +
-        // Antenna tilted slightly like reference
-        '<line x1="51" y1="33" x2="48" y2="16" stroke="' + ink + '" stroke-width="3.6" stroke-linecap="round"/>' +
-        rainbowRing +
-        '<circle cx="48" cy="14" r="6" fill="' + antennaColor + '" stroke="#D98007" stroke-width="2"/>' +
-        '<circle cx="46" cy="12" r="2" fill="#FFFDF5" opacity="0.9"/>' +
-        // Cute side energy rays
-        '<g opacity="0.85" stroke="#FFC93C" stroke-width="2.6" stroke-linecap="round">' +
-          '<line x1="94" y1="22" x2="102" y2="17"/>' +
-          '<line x1="98" y1="31" x2="108" y2="29"/>' +
+        // Floating blue & gold sparkles
+        sparklesSvg +
+        // Ground contact shadow
+        '<ellipse cx="70" cy="138" rx="34" ry="5" fill="rgba(20,37,74,0.16)"/>' +
+        // Glowing round ears (navy outer shell + glowing amber ring)
+        rainbowEarOverlay +
+        '<g>' +
+          '<circle cx="30" cy="30" r="19" fill="' + earOuter + '" stroke="' + ink + '" stroke-width="2.2"/>' +
+          '<circle cx="30" cy="30" r="16.5" fill="url(#' + earGlowId + ')"/>' +
+          '<circle cx="30" cy="30" r="12.2" fill="none" stroke="#FFC93C" stroke-width="3.2"/>' +
+          '<circle cx="30" cy="30" r="9.2" fill="#132B5C"/>' +
+          '<path d="M22 25 Q27 19 35 22" fill="none" stroke="#FFF4BE" stroke-width="2" stroke-linecap="round" opacity="0.8"/>' +
         '</g>' +
-        // Little rounded feet / base shadow
-        '<ellipse cx="60" cy="114" rx="28" ry="5" fill="rgba(91,63,140,0.16)"/>' +
-        '<rect x="42" y="104" width="14" height="10" rx="5" fill="#D8CCFA" stroke="' + ink + '" stroke-width="2.2"/>' +
-        '<rect x="64" y="104" width="14" height="10" rx="5" fill="#D8CCFA" stroke="' + ink + '" stroke-width="2.2"/>' +
-        // Left resting arm
-        '<path d="M38 89 Q26 95 29 106" fill="none" stroke="' + ink + '" stroke-width="10" stroke-linecap="round"/>' +
-        '<path d="M38 89 Q26 95 29 106" fill="none" stroke="url(#' + bodyGradId + ')" stroke-width="5.5" stroke-linecap="round"/>' +
-        '<circle cx="30" cy="107" r="5" fill="#E7DFFF" stroke="' + ink + '" stroke-width="2.2"/>' +
-        // Pointing / waving right arm aiming toward the code!
-        '<g class="' + armClass + '">' +
-          '<path d="M82 90 Q98 84 111 71" fill="none" stroke="' + ink + '" stroke-width="10" stroke-linecap="round"/>' +
-          '<path d="M82 90 Q98 84 111 71" fill="none" stroke="url(#' + bodyGradId + ')" stroke-width="5.5" stroke-linecap="round"/>' +
-          '<circle cx="112" cy="70" r="5.5" fill="#FFFFFF" stroke="' + ink + '" stroke-width="2.2"/>' +
-          '<path d="M114 67 L120 62" stroke="' + ink + '" stroke-width="3.6" stroke-linecap="round"/>' +
-          '<path d="M114 67 L120 62" stroke="#FFFFFF" stroke-width="1.6" stroke-linecap="round"/>' +
+        '<g>' +
+          '<circle cx="110" cy="30" r="19" fill="' + earOuter + '" stroke="' + ink + '" stroke-width="2.2"/>' +
+          '<circle cx="110" cy="30" r="16.5" fill="url(#' + earGlowId + ')"/>' +
+          '<circle cx="110" cy="30" r="12.2" fill="none" stroke="#FFC93C" stroke-width="3.2"/>' +
+          '<circle cx="110" cy="30" r="9.2" fill="#132B5C"/>' +
+          '<path d="M102 25 Q107 19 115 22" fill="none" stroke="#FFF4BE" stroke-width="2" stroke-linecap="round" opacity="0.8"/>' +
         '</g>' +
-        // Rounded Body chassis with </> badge
-        '<rect x="37" y="81" width="46" height="27" rx="14" fill="url(#' + bodyGradId + ')" stroke="' + ink + '" stroke-width="2.6"/>' +
-        '<rect x="47" y="87" width="26" height="15" rx="6" fill="#6E4ED6" stroke="' + ink + '" stroke-width="2"/>' +
-        '<text x="60" y="98.5" text-anchor="middle" font-family="monospace" font-weight="900" font-size="10.5" fill="#FFFFFF">&lt;/&gt;</text>' +
-        // Headphones earcups
-        '<rect x="17" y="48" width="12" height="24" rx="6" fill="url(#' + phoneGradId + ')" stroke="' + ink + '" stroke-width="2.4"/>' +
-        '<rect x="91" y="48" width="12" height="24" rx="6" fill="url(#' + phoneGradId + ')" stroke="' + ink + '" stroke-width="2.4"/>' +
-        '<rect x="20" y="54" width="3" height="12" rx="1.5" fill="#C9B8FF" opacity="0.7"/>' +
-        '<rect x="97" y="54" width="3" height="12" rx="1.5" fill="#C9B8FF" opacity="0.7"/>' +
-        // Rounded white-and-lavender Head
-        '<rect x="27" y="34" width="66" height="50" rx="22" fill="url(#' + bodyGradId + ')" stroke="' + ink + '" stroke-width="2.6"/>' +
-        // Gloss highlight on top of head
-        '<path d="M41 40 Q60 36 78 40" fill="none" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round" opacity="0.85"/>' +
-        // Dark indigo rounded face screen
-        '<rect x="34" y="43" width="52" height="34" rx="14" fill="url(#' + screenGradId + ')" stroke="' + ink + '" stroke-width="2.2"/>' +
+        // Legs & Chunky Navy/Orange/White Sneakers
+        '<rect x="51" y="109" width="15" height="17" rx="7" fill="url(#' + suitGradId + ')" stroke="' + ink + '" stroke-width="2"/>' +
+        '<rect x="74" y="109" width="15" height="17" rx="7" fill="url(#' + suitGradId + ')" stroke="' + ink + '" stroke-width="2"/>' +
+        // Left sneaker
+        '<g transform="translate(42,122)">' +
+          '<rect x="0" y="6" width="26" height="9" rx="4.5" fill="#183873" stroke="' + ink + '" stroke-width="1.8"/>' +
+          '<path d="M1 11 H25 V13.5 Q25 16 21 16 H5 Q1 16 1 13.5 Z" fill="#FFFFFF" stroke="' + ink + '" stroke-width="1.4"/>' +
+          '<path d="M6 6 L16 3 L22 9 L10 11 Z" fill="#FF8C1A"/>' +
+          '<line x1="9" y1="6.5" x2="14" y2="5" stroke="#FFFFFF" stroke-width="1.6" stroke-linecap="round"/>' +
+          '<line x1="12" y1="8.8" x2="17" y2="7.3" stroke="#FFFFFF" stroke-width="1.6" stroke-linecap="round"/>' +
+        '</g>' +
+        // Right sneaker
+        '<g transform="translate(72,122)">' +
+          '<rect x="0" y="6" width="26" height="9" rx="4.5" fill="#183873" stroke="' + ink + '" stroke-width="1.8"/>' +
+          '<path d="M1 11 H25 V13.5 Q25 16 21 16 H5 Q1 16 1 13.5 Z" fill="#FFFFFF" stroke="' + ink + '" stroke-width="1.4"/>' +
+          '<path d="M4 9 L10 3 L20 6 L16 11 Z" fill="#FF8C1A"/>' +
+          '<line x1="12" y1="5" x2="17" y2="6.5" stroke="#FFFFFF" stroke-width="1.6" stroke-linecap="round"/>' +
+          '<line x1="9" y1="7.3" x2="14" y2="8.8" stroke="#FFFFFF" stroke-width="1.6" stroke-linecap="round"/>' +
+        '</g>' +
+        // Arms behind/beside torso
+        leftArmSvg +
+        rightArmSvg +
+        // Navy jumpsuit torso with orange shoulder stripes
+        '<rect x="46" y="83" width="48" height="33" rx="16" fill="url(#' + suitGradId + ')" stroke="' + ink + '" stroke-width="2.2"/>' +
+        '<path d="M49 87 Q70 95 91 87" fill="none" stroke="#FF8C1A" stroke-width="2.8" stroke-linecap="round"/>' +
+        // Glowing "360" Discovery Core on chest!
+        '<circle cx="70" cy="101" r="20" fill="url(#' + coreGlowId + ')"/>' +
+        '<circle cx="70" cy="101" r="13.8" fill="#FF9814" stroke="#E06A00" stroke-width="1.8"/>' +
+        '<circle cx="70" cy="101" r="11" fill="url(#' + coreBgId + ')" stroke="#FFE885" stroke-width="1.4"/>' +
+        '<text x="70" y="104.2" text-anchor="middle" font-family="Trebuchet MS, Segoe UI, sans-serif" font-weight="900" font-size="9.4" letter-spacing="-0.4" fill="#132B5C">3<tspan fill="#1E7BD6">6</tspan><tspan fill="#D96B00">0</tspan></text>' +
+        // Chubby cream-white head/face
+        '<path d="M41 44 C38 56, 36 72, 46 80 C56 87, 84 87, 94 80 C104 72, 102 56, 99 44 Z" fill="url(#' + faceGradId + ')" stroke="' + ink + '" stroke-width="2.2"/>' +
+        // Face details
         cheeksSvg +
         browsSvg +
         eyesSvg +
+        '<ellipse cx="70" cy="68.5" rx="3.5" ry="2.4" fill="#0F1C3A"/>' +
+        '<ellipse cx="68.8" cy="67.7" rx="1.2" ry="0.7" fill="#FFFFFF" opacity="0.8"/>' +
         mouthSvg +
         glassesSvg +
-        capSvg +
+        // Baseball Cap ("intellia 360" white crown panel + navy sides & curved brim)
+        '<path d="M37 43 C36 12, 104 12, 103 43 Z" fill="url(#' + capGradId + ')" stroke="' + ink + '" stroke-width="2.2"/>' +
+        '<path d="M51 40 C51 16, 89 16, 89 40 Z" fill="#FFFFFF" stroke="#D5DFEE" stroke-width="1.2"/>' +
+        // Cap front logo text
+        '<text x="70" y="29" text-anchor="middle" font-family="Trebuchet MS, Segoe UI, sans-serif" font-weight="900" font-size="6.8" letter-spacing="-0.2" fill="#132B5C">intellia</text>' +
+        '<text x="70" y="36.2" text-anchor="middle" font-family="Trebuchet MS, Segoe UI, sans-serif" font-weight="900" font-size="7.8" letter-spacing="-0.2" fill="#132B5C">3<tspan fill="#1E7BD6">6</tspan><tspan fill="#FF8C1A">0</tspan></text>' +
+        // Curved cap brim with glossy rim highlight
+        '<path d="M34 43 Q70 32 110 43 Q106 50 70 44 Q37 49 34 43 Z" fill="' + brimFill + '" stroke="' + ink + '" stroke-width="2.1"/>' +
+        '<path d="M40 42 Q70 35 103 42" fill="none" stroke="#4D7ED1" stroke-width="1.6" stroke-linecap="round" opacity="0.65"/>' +
+        // Optional Wardrobe Star Scarf
         scarfSvg +
       '</svg>'
     );

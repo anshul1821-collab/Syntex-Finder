@@ -883,10 +883,6 @@
               code: 'BAD_HEADER_NAME',
               message: 'Careful! That\'s studio.h — printf needs #include <stdio.h>.'
             },
-            '#include <stdlib.h>': {
-              code: 'BAD_HEADER_NAME',
-              message: 'That\'s a real header, but printf lives in stdio.h.'
-            },
             '}': { code: 'WRONG_SYMBOL_IN_SLOT', message: 'The top slot needs the #include <stdio.h> header.' },
             '{': { code: 'WRONG_SYMBOL_IN_SLOT', message: 'The top slot needs #include <stdio.h>.' },
             ';': { code: 'WRONG_SYMBOL_IN_SLOT', message: 'The top slot needs #include <stdio.h>.' },
@@ -903,8 +899,7 @@
             ';': { code: 'WRONG_SYMBOL_IN_SLOT', message: 'A semicolon cannot close a loop block; use }!' },
             ')': { code: 'WRONG_SYMBOL_IN_SLOT', message: 'That\'s a parenthesis! Close the loop block with }.' },
             '#include <stdio.h>': { code: 'WRONG_SYMBOL_IN_SLOT', message: 'Headers belong at the very top of the program!' },
-            '#include <studio.h>': { code: 'WRONG_SYMBOL_IN_SLOT', message: 'That header belongs nowhere near the loop—drop } here!' },
-            '#include <stdlib.h>': { code: 'WRONG_SYMBOL_IN_SLOT', message: 'Headers belong at the top—this slot needs } to close the loop!' }
+            '#include <studio.h>': { code: 'WRONG_SYMBOL_IN_SLOT', message: 'That header belongs nowhere near the loop—drop } here!' }
           }
         }
       ],
@@ -993,7 +988,7 @@
       ],
       hints: [
         'Tackle The Glitch phase by phase: check the header and main(), then loop & if-else brackets, then semicolons and return.',
-        'Scan for missing closing brackets on lines 9, 12, and 16, plus missing semicolons on lines 5 and 10.',
+        'Check Phase 1 (lines 1 & 3: header and main), Phase 2 (lines 9, 12 & 16: loop & if-else brackets), and Phase 3 (lines 5, 10 & 20: semicolons & return).',
         'Fixes: #include <stdio.h> in top slot, man->main, ; on lines 5 & 10, ) after i++, } in loop slot, } before else, retrun->return.'
       ],
       whyItWorks: 'You just repaired an entire C program from header to return! When every header, brace pair, parenthesis, semicolon, and keyword works together, the program flows cleanly from start to finish.',

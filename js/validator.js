@@ -259,8 +259,8 @@
         var pCol = col;
         var pStart = i;
         while (i < len && src.charAt(i) !== '\n') {
-          // Stop before an inline // comment on the preprocessor line
-          if (src.charAt(i) === '/' && src.charAt(i + 1) === '/') {
+          // Stop before an inline // or /* comment on the preprocessor line
+          if (src.charAt(i) === '/' && (src.charAt(i + 1) === '/' || src.charAt(i + 1) === '*')) {
             break;
           }
           advance(src.charAt(i));
@@ -1040,16 +1040,16 @@
             });
           }
           if (
-            (poppedParen.kind === 'ifHeader' || poppedParen.kind === 'forHeader' || poppedParen.kind === 'whileHeader') &&
+            (poppedParen.kind === 'ifHeader' || poppedParen.kind === 'forHeader' || poppedParen.kind === 'whileHeader' || poppedParen.kind === 'funcHeader') &&
             stmtTokens[s + 1] && stmtTokens[s + 1].value === ';' &&
             stmtTokens[s + 2] && stmtTokens[s + 2].value === '{'
           ) {
-            var hdrLabel = poppedParen.kind.replace('Header', '');
+            var hdrLabel = poppedParen.kind === 'funcHeader' ? 'function header' : poppedParen.kind.replace('Header', '');
             errors.push({
               line: stmtTokens[s + 1].line,
               col: stmtTokens[s + 1].col,
               code: 'MISSING_SEMI',
-              message: 'Remove the extra semicolon ; right after ' + hdrLabel + '(...) so its { } block stays attached!'
+              message: 'Remove the extra semicolon ; right after ' + hdrLabel + ' so its { } block stays attached!'
             });
           }
         }
@@ -1257,12 +1257,21 @@
       }
     }
 
-    // 6. Keyword / Identifier Typo Detection
+    // 6. Keyword / Identifier Typo Detection & Undeclared Identifier Check
     var knownMap = { 'printf': true, 'main': true };
     var kList = level.knownIdentifiers || [];
     for (var ki = 0; ki < kList.length; ki++) knownMap[kList[ki]] = true;
     var aList = level.allowedExtraTokens || [];
     for (var ai = 0; ai < aList.length; ai++) knownMap[aList[ai]] = true;
+
+    var declaredVars = {};
+    for (var dv = 0; dv < stmtTokens.length - 1; dv++) {
+      var dt = stmtTokens[dv];
+      var dn = stmtTokens[dv + 1];
+      if ((dt.value === 'int' || dt.value === 'float' || dt.value === 'double' || dt.value === 'char' || dt.value === 'void') && dn.type === 'IDENTIFIER') {
+        declaredVars[dn.value] = true;
+      }
+    }
 
     for (var t = 0; t < stmtTokens.length; t++) {
       var tk = stmtTokens[t];
@@ -1277,6 +1286,13 @@
           code: 'KEYWORD_TYPO',
           isMainTypo: suggestion === 'main',
           message: pickMessage('KEYWORD_TYPO', 'Did you mean ' + suggestion + ' instead of ' + tk.value + '?')
+        });
+      } else if (!declaredVars[tk.value]) {
+        errors.push({
+          line: tk.line,
+          col: tk.col,
+          code: 'ANCHOR_MISSING',
+          message: 'Unknown name "' + tk.value + '" does not belong in this mission! Keep only the mission code.'
         });
       }
     }
@@ -1346,17 +1362,21 @@
     var canonTokens = tokenize(level.canonicalCode);
     var canonStrings = 0;
     var canonPrintfs = 0;
+    var canonReturns = 0;
     for (var cs = 0; cs < canonTokens.length; cs++) {
       if (canonTokens[cs].type === 'STRING') canonStrings++;
       if (canonTokens[cs].value === 'printf') canonPrintfs++;
+      if (canonTokens[cs].value === 'return') canonReturns++;
     }
     var playerStrings = 0;
     var playerPrintfs = 0;
+    var playerReturns = 0;
     for (var ps = 0; ps < stmtTokens.length; ps++) {
       if (stmtTokens[ps].type === 'STRING') playerStrings++;
       if (stmtTokens[ps].value === 'printf') playerPrintfs++;
+      if (stmtTokens[ps].value === 'return') playerReturns++;
     }
-    if (playerStrings > canonStrings || playerPrintfs > canonPrintfs) {
+    if (playerStrings > canonStrings || playerPrintfs > canonPrintfs || playerReturns > canonReturns) {
       errors.push({
         line: 1,
         col: 1,
@@ -1389,7 +1409,9 @@
           line: wrongLine,
           col: 1,
           code: 'MISPLACED_BRACE',
-          message: pickMessage('MISPLACED_BRACE')
+          message: braceBalanceOk
+            ? pickMessage('MISPLACED_BRACE')
+            : 'Close the block above with } so this line sits in the right place!'
         });
       }
     }
@@ -1432,10 +1454,10 @@
       BAD_HEADER_NAME: 11,
       BAD_HEADER_SYNTAX: 12,
       BAD_MAIN: 20,
-      UNBALANCED_LBRACE: 30,
-      UNMATCHED_RBRACE: 31,
-      ELSE_WITHOUT_IF: 32,
-      MISPLACED_BRACE: 33,
+      ELSE_WITHOUT_IF: 29,
+      MISPLACED_BRACE: 30,
+      UNBALANCED_LBRACE: 31,
+      UNMATCHED_RBRACE: 32,
       MISSING_RPAREN: 34,
       MISSING_SEMI: 40,
       KEYWORD_TYPO: 50

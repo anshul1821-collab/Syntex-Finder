@@ -400,12 +400,78 @@
         'Expected stray semicolon error on if(...); {, got ' + JSON.stringify(res.errors));
     });
 
+    record('L1: Stray semicolon after int main(); { fails', 1, function () {
+      var code = levelsMod.getLevelById(1).canonicalCode.replace('int main() {', 'int main(); {');
+      var res = validate(1, code);
+      assert(!res.passed && res.errors.some(function (e) { return e.code === 'MISSING_SEMI'; }),
+        'Expected stray semicolon error on int main(); {, got ' + JSON.stringify(res.errors));
+    });
+
+    record('L4: Trailing block comment on #include <stdio.h> /* c */ passes', 4, function () {
+      var code = levelsMod.getLevelById(4).canonicalCode.replace('#include <stdio.h>', '#include <stdio.h> /* header */');
+      var res = validate(4, code);
+      assert(res.passed, 'Expected #include <stdio.h> /* header */ to pass: ' + JSON.stringify(res.errors));
+    });
+
+    record('L1: Extra undeclared statement xyz = 123; fails', 1, function () {
+      var code = levelsMod.getLevelById(1).canonicalCode.replace('return 0;', 'xyz = 123;\n    return 0;');
+      var res = validate(1, code);
+      assert(!res.passed, 'Expected undeclared identifier xyz = 123; to fail');
+    });
+
     record('Unclosed string yields UNCLOSED_STRING without cascading garbage', 1, function () {
       var broken = '#include <stdio.h>\nint main() {\n    printf("Hello, Kingdom!\\n);\n    return 0;\n}';
       var res = validate(1, broken);
       assert(!res.passed && res.errors.length === 1 && res.errors[0].code === 'UNCLOSED_STRING',
         'Expected single UNCLOSED_STRING, got ' + JSON.stringify(res.errors));
     });
+
+    // Level 10 Final Boss deep audit regressions (all 8 single-bug isolations, priority, duplicate return, fillCode)
+    (function () {
+      var l10 = levelsMod.getLevelById(10);
+      var l10Unfix = {
+        hdr: function (s) { return s.replace('#include <stdio.h>', ''); },
+        main: function (s) { return s.replace('int main() {', 'int man() {'); },
+        forParen: function (s) { return s.replace('i <= castles; i++) {', 'i <= castles; i++ {'); },
+        loopClose: function (s) { return s.replace('    }\n\n    if (total >= 50)', '    \n\n    if (total >= 50)'); },
+        ifClose: function (s) { return s.replace('    } else {', '    else {'); },
+        semiTotal: function (s) { return s.replace('int total = 0;\n', 'int total = 0\n'); },
+        semiUpdate: function (s) { return s.replace('i * 10;\n', 'i * 10\n'); },
+        retKw: function (s) { return s.replace('return 0;', 'retrun 0;'); }
+      };
+      l10.bugs.forEach(function (bug) {
+        record('L10: Single-bug isolation removing only ' + bug.id + ' yields [' + bug.id + ']', 10, function () {
+          var broken = l10Unfix[bug.id](l10.canonicalCode);
+          var res = validate(10, broken);
+          assert(!res.passed, 'Expected failure when removing ' + bug.id);
+          assert(sameSet(res.bugsRemaining, [bug.id]), 'Expected [' + bug.id + '], got ' + JSON.stringify(res.bugsRemaining));
+        });
+      });
+
+      record('L10: Duplicate return 0; inside loop fails', 10, function () {
+        var cheat = l10.canonicalCode.replace('total = total + i * 10;', 'total = total + i * 10;\n        return 0;');
+        var res = validate(10, cheat);
+        assert(!res.passed, 'Expected duplicate return 0; inside loop to fail');
+      });
+
+      record('L10: Missing ifClose prioritizes ELSE_WITHOUT_IF on line 16', 10, function () {
+        var res = validate(10, l10Unfix.ifClose(l10.canonicalCode));
+        assert(!res.passed && res.errors[0].code === 'ELSE_WITHOUT_IF' && res.errors[0].line === 16,
+          'Expected ELSE_WITHOUT_IF@16 first, got ' + JSON.stringify(res.errors[0]));
+      });
+
+      record('L8: Missing ifClose prioritizes ELSE_WITHOUT_IF on line 8', 8, function () {
+        var l8 = levelsMod.getLevelById(8);
+        var res = validate(8, substituteSlots(l8.starterCode, {}));
+        assert(!res.passed && res.errors[0].code === 'ELSE_WITHOUT_IF' && res.errors[0].line === 8,
+          'Expected ELSE_WITHOUT_IF@8 first, got ' + JSON.stringify(res.errors[0]));
+      });
+
+      record('L10: fillCode + canonical slots matches canonicalCode exactly', 10, function () {
+        var filled = substituteSlots(l10.fillCode, { header: '#include <stdio.h>', loopClose: '}' });
+        assert(filled === l10.canonicalCode, 'L10 fillCode mismatch against canonicalCode');
+      });
+    })();
 
     return results;
   }

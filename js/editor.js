@@ -326,6 +326,7 @@
     var hintLine = null;
     var repairedLines = {};
     var phaseLineSet = null; // { lineNum: true } 1-indexed
+    var lastSlotsRenderKey = '';
 
     var lastGoodValue = '';
     var lastGoodSelStart = 0;
@@ -431,32 +432,76 @@
       for (var b = 0; b < btns.length; b++) {
         var sid = btns[b].getAttribute('data-slot-id');
         if (Object.prototype.hasOwnProperty.call(rowBySlotId, sid)) {
-          var topPx = CODE_PAD_Y + rowBySlotId[sid] * CODE_LINE_HEIGHT - textarea.scrollTop;
+          var topPx = CODE_PAD_Y + rowBySlotId[sid] * CODE_LINE_HEIGHT;
           btns[b].style.top = (topPx + 3) + 'px';
         }
       }
     }
 
-    function syncScroll() {
-      pre.scrollTop = textarea.scrollTop;
-      pre.scrollLeft = textarea.scrollLeft;
-      gutter.scrollTop = textarea.scrollTop;
-      lineBgLayer.style.transform = 'translateY(' + (-textarea.scrollTop) + 'px)';
-      updateRowSlotPositions();
+    function ensureCaretVisible() {
+      if (!shell || typeof shell.clientHeight !== 'number' || !shell.clientHeight) return;
+      var val = textarea.value;
+      var pos = textarea.selectionStart || 0;
+      var lineIdx = getLineIndexFromPos(val, pos);
+      var lineStart = val.lastIndexOf('\n', pos - 1) + 1;
+      var col = pos - lineStart;
+
+      // Vertical bounds check inside single scroll container
+      var yTop = CODE_PAD_Y + lineIdx * CODE_LINE_HEIGHT;
+      var yBot = yTop + CODE_LINE_HEIGHT + 16;
+      if (yTop < shell.scrollTop + 8) {
+        shell.scrollTop = Math.max(0, yTop - 14);
+      } else if (yBot > shell.scrollTop + shell.clientHeight) {
+        shell.scrollTop = yBot - shell.clientHeight;
+      }
+
+      // Horizontal bounds check (approximate 9.6px char advance at 16px monospace + gutter)
+      var gutterW = (gutter && gutter.offsetWidth) || 64;
+      var visibleCodeW = Math.max(120, shell.clientWidth - gutterW);
+      var caretX = col * 9.6 + 18;
+      if (caretX < shell.scrollLeft + 24) {
+        shell.scrollLeft = Math.max(0, caretX - 36);
+      } else if (caretX > shell.scrollLeft + visibleCodeW - 28) {
+        shell.scrollLeft = caretX - visibleCodeW + 48;
+      }
+    }
+
+    function scrollToLine(lineNum) {
+      if (!shell || !lineNum || lineNum < 1) return;
+      if (typeof shell.clientHeight !== 'number' || !shell.clientHeight) return;
+      var yTop = CODE_PAD_Y + (lineNum - 1) * CODE_LINE_HEIGHT;
+      var yBot = yTop + CODE_LINE_HEIGHT + 22;
+      if (yTop < shell.scrollTop + 14) {
+        shell.scrollTop = Math.max(0, yTop - 14);
+      } else if (yBot > shell.scrollTop + shell.clientHeight) {
+        shell.scrollTop = Math.max(0, yBot - shell.clientHeight);
+      }
     }
 
     function renderRowSlots() {
-      slotOverlay.innerHTML = '';
       var lines = textarea.value.split('\n');
+      var slotDefs = [];
       for (var i = 0; i < lines.length; i++) {
         var m = lines[i].match(/^\s*\{\{slot:([a-zA-Z0-9_]+)\}\}\s*$/);
         if (!m) continue;
-        var slotId = m[1];
+        slotDefs.push({ slotId: m[1], lineIdx: i });
+      }
+      var nextKey = slotDefs.map(function (sd) {
+        var p = slotValues[sd.slotId];
+        return sd.slotId + ':' + (p ? (p.tileId + '|' + p.text + '|' + (p.isWrong ? '1' : '0')) : '_');
+      }).join(';;');
+
+      if (nextKey === lastSlotsRenderKey && slotOverlay.querySelectorAll('.code-row-slot').length === slotDefs.length) {
+        updateRowSlotPositions();
+        return;
+      }
+      lastSlotsRenderKey = nextKey;
+
+      slotOverlay.innerHTML = '';
+      for (var sIdx = 0; sIdx < slotDefs.length; sIdx++) {
+        var slotId = slotDefs[sIdx].slotId;
         var placed = slotValues[slotId];
-        var topPx = CODE_PAD_Y + i * CODE_LINE_HEIGHT - textarea.scrollTop;
-        if (topPx < -CODE_LINE_HEIGHT || topPx > viewport.clientHeight + CODE_LINE_HEIGHT) {
-          // Keep slot element inside DOM if needed for keyboard/hit testing? Position even offscreen or clip via parent overflow:hidden!
-        }
+        var topPx = CODE_PAD_Y + slotDefs[sIdx].lineIdx * CODE_LINE_HEIGHT;
         var btn = document.createElement('button');
         btn.type = 'button';
         btn.className = 'code-row-slot';
@@ -478,16 +523,9 @@
       }
     }
 
-    function syncCompactHeight(lineCount) {
-      var targetH = Math.max(120, Math.min(410, lineCount * CODE_LINE_HEIGHT + CODE_PAD_Y * 2 + 4));
-      textarea.style.height = targetH + 'px';
-      shell.style.height = targetH + 'px';
-    }
-
     function render() {
       var val = textarea.value;
       var lines = val.split('\n');
-      syncCompactHeight(lines.length);
       var activeLine = getLineIndexFromPos(val, textarea.selectionStart);
       var matchPair = findMatchingBracketPair(val, textarea.selectionStart);
 
@@ -558,7 +596,7 @@
       lineBgLayer.innerHTML = bgHtml;
       pre.innerHTML = preHtml;
       renderRowSlots();
-      syncScroll();
+      updateRowSlotPositions();
     }
 
     function insertTextPreservingUndo(textToInsert) {
@@ -630,13 +668,40 @@
         return;
       }
 
-      // Clear error marker for lines whose content changed
+      // Clear error marker for edited lines and shift markers below inserted/deleted lines
       var oldLines = lastGoodValue.split('\n');
-      if (activeErrors.length > 0) {
-        activeErrors = activeErrors.filter(function (er) {
-          var lIdx = er.line - 1;
-          return lines[lIdx] === oldLines[lIdx];
-        });
+      var lineDelta = lines.length - oldLines.length;
+      if (activeErrors.length > 0 || hintLine !== null) {
+        var firstDiff = 0;
+        var minLen = Math.min(oldLines.length, lines.length);
+        while (firstDiff < minLen && oldLines[firstDiff] === lines[firstDiff]) {
+          firstDiff++;
+        }
+        if (activeErrors.length > 0) {
+          activeErrors = activeErrors.reduce(function (acc, er) {
+            var lIdx = er.line - 1;
+            if (lineDelta === 0) {
+              if (lines[lIdx] === oldLines[lIdx]) acc.push(er);
+            } else if (lIdx < firstDiff) {
+              acc.push(er);
+            } else if (lIdx > firstDiff) {
+              var shiftedLine = er.line + lineDelta;
+              if (shiftedLine >= 1 && shiftedLine <= lines.length) {
+                acc.push({ line: shiftedLine, col: er.col, code: er.code, message: er.message, isMainTypo: er.isMainTypo });
+              }
+            }
+            return acc;
+          }, []);
+        }
+        if (hintLine !== null && lineDelta !== 0) {
+          var hIdx = hintLine - 1;
+          if (hIdx === firstDiff) {
+            hintLine = null;
+          } else if (hIdx > firstDiff) {
+            var nextH = hintLine + lineDelta;
+            hintLine = (nextH >= 1 && nextH <= lines.length) ? nextH : null;
+          }
+        }
       }
 
       currentProtectedIndices = matched;
@@ -646,6 +711,7 @@
       lastGoodSelEnd = textarea.selectionEnd;
       repairedLines = {};
       render();
+      ensureCaretVisible();
 
       if (typeof options.onFirstInteraction === 'function') options.onFirstInteraction();
       if (typeof options.onChange === 'function') options.onChange(getComposedCode());
@@ -675,7 +741,6 @@
     });
 
     textarea.addEventListener('input', handleInputChange);
-    textarea.addEventListener('scroll', syncScroll);
     textarea.addEventListener('focus', function () {
       shell.classList.add('is-focused');
       render();
@@ -687,17 +752,39 @@
       lastGoodSelStart = textarea.selectionStart;
       lastGoodSelEnd = textarea.selectionEnd;
       render();
+      ensureCaretVisible();
     });
     textarea.addEventListener('keyup', function (ev) {
-      if (ev.key.indexOf('Arrow') === 0 || ev.key === 'Home' || ev.key === 'End') {
+      if (ev.key.indexOf('Arrow') === 0 || ev.key === 'Home' || ev.key === 'End' || ev.key === 'PageUp' || ev.key === 'PageDown') {
         lastGoodSelStart = textarea.selectionStart;
         lastGoodSelEnd = textarea.selectionEnd;
         render();
+        ensureCaretVisible();
       }
     });
 
     textarea.addEventListener('keydown', function (ev) {
       if (typeof options.onFirstInteraction === 'function') options.onFirstInteraction();
+
+      // Reliable PageUp / PageDown inside single-scroll .editor-shell
+      if (ev.key === 'PageUp' || ev.key === 'PageDown') {
+        ev.preventDefault();
+        var pgVal = textarea.value;
+        var pgLines = pgVal.split('\n');
+        var pgOffsets = getLineOffsets(pgLines);
+        var curPos = textarea.selectionStart || 0;
+        var curLine = getLineIndexFromPos(pgVal, curPos);
+        var curCol = curPos - pgOffsets[curLine];
+        var visLines = shell && shell.clientHeight ? Math.max(1, Math.floor(shell.clientHeight / CODE_LINE_HEIGHT) - 1) : 6;
+        var dir = ev.key === 'PageDown' ? 1 : -1;
+        var tgtLine = Math.max(0, Math.min(pgLines.length - 1, curLine + dir * visLines));
+        var tgtCol = Math.min(curCol, pgLines[tgtLine].length);
+        textarea.selectionStart = textarea.selectionEnd = pgOffsets[tgtLine] + tgtCol;
+        lastGoodSelStart = lastGoodSelEnd = textarea.selectionStart;
+        render();
+        ensureCaretVisible();
+        return;
+      }
 
       // Esc releases focus for keyboard navigation
       if (ev.key === 'Escape') {
@@ -772,11 +859,6 @@
       }
     });
 
-    slotOverlay.addEventListener('wheel', function (ev) {
-      textarea.scrollTop += ev.deltaY;
-      syncScroll();
-    }, { passive: true });
-
     function getComposedCode() {
       return textarea.value.replace(/\{\{slot:([a-zA-Z0-9_]+)\}\}/g, function (_, id) {
         return slotValues[id] ? slotValues[id].text : '';
@@ -790,6 +872,7 @@
       hintLine = null;
       repairedLines = {};
       phaseLineSet = null;
+      lastSlotsRenderKey = '';
       undoStack = [];
       redoStack = [];
       useFallbackUndo = false;
@@ -798,6 +881,8 @@
       lastGoodSelStart = 0;
       lastGoodSelEnd = 0;
       currentProtectedIndices = matchProtectedIndices(level.starterCode.split('\n')) || {};
+      shell.scrollTop = 0;
+      shell.scrollLeft = 0;
       textarea.scrollTop = 0;
       textarea.scrollLeft = 0;
       render();
@@ -806,6 +891,12 @@
     function setRawCode(code) {
       textarea.value = code;
       lastGoodValue = code;
+      lastGoodSelStart = Math.min(lastGoodSelStart, code.length);
+      lastGoodSelEnd = Math.min(lastGoodSelEnd, code.length);
+      activeErrors = [];
+      hintLine = null;
+      repairedLines = {};
+      lastSlotsRenderKey = '';
       var matched = matchProtectedIndices(code.split('\n'));
       currentProtectedIndices = matched || {};
       render();
@@ -814,6 +905,7 @@
     function setSlotValue(slotId, tileObj) {
       if (tileObj) slotValues[slotId] = tileObj;
       else delete slotValues[slotId];
+      lastSlotsRenderKey = '';
       renderRowSlots();
     }
 
@@ -868,6 +960,7 @@
       setErrors: setErrors,
       setDifficulty: setDifficulty,
       setHintLine: setHintLine,
+      scrollToLine: scrollToLine,
       setPhaseRange: setPhaseRange,
       flashRepaired: flashRepaired,
       getSlotContainer: function () { return slotOverlay; },
@@ -1023,6 +1116,8 @@
         activeErrors = [];
         hintLine = null;
         repairedAll = false;
+        shell.scrollTop = 0;
+        shell.scrollLeft = 0;
         render();
       },
       getComposedCode: getComposedCode,
@@ -1040,6 +1135,17 @@
       },
       setDifficulty: function (diff) { difficulty = diff; render(); },
       setHintLine: function (ln) { hintLine = ln || null; render(); },
+      scrollToLine: function (lineNum) {
+        if (!shell || !lineNum || lineNum < 1) return;
+        if (typeof shell.clientHeight !== 'number' || !shell.clientHeight) return;
+        var yTop = CODE_PAD_Y + (lineNum - 1) * CODE_LINE_HEIGHT;
+        var yBot = yTop + CODE_LINE_HEIGHT + 22;
+        if (yTop < shell.scrollTop + 14) {
+          shell.scrollTop = Math.max(0, yTop - 14);
+        } else if (yBot > shell.scrollTop + shell.clientHeight) {
+          shell.scrollTop = Math.max(0, yBot - shell.clientHeight);
+        }
+      },
       flashRepaired: function () { repairedAll = true; render(); },
       getSlotContainer: function () { return codeView; }
     };
