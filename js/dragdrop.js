@@ -12,18 +12,28 @@
 
     var level = null;
     var activeEditor = null;
-    var tiles = []; // [{ id, text, usedInSlotId }]
+    var tiles = []; // [{ id, text, category, usedInSlotId }]
     var selectedTileId = null;
     var kbdSlotIdx = 0;
 
     // Active pointer drag state
     var dragState = null;
 
+    function getActiveSlotsList() {
+      if (level && level.puzzle && Array.isArray(level.puzzle.slots)) return level.puzzle.slots;
+      if (level && Array.isArray(level.slots)) return level.slots;
+      return [];
+    }
+
+    function getActiveTrayList() {
+      if (level && level.puzzle && Array.isArray(level.puzzle.tray)) return level.puzzle.tray;
+      if (level && Array.isArray(level.tray)) return level.tray;
+      return [];
+    }
+
     function getSlotDefsMap() {
       var map = {};
-      if (level && Array.isArray(level.slots)) {
-        level.slots.forEach(function (s) { map[s.id] = s; });
-      }
+      getActiveSlotsList().forEach(function (s) { map[s.id] = s; });
       return map;
     }
 
@@ -38,35 +48,44 @@
       return Array.prototype.slice.call(workspaceEl.querySelectorAll('[data-slot-id]'));
     }
 
+    function updateReadySlotGlows() {
+      var currentSlots = activeEditor ? activeEditor.getSlotValues() : {};
+      getAllSlotElements().forEach(function (el) {
+        var sid = el.getAttribute('data-slot-id');
+        el.classList.toggle('is-slot-ready', Boolean(selectedTileId && !currentSlots[sid]));
+      });
+    }
+
     function renderTray() {
       if (!trayEl) return;
       trayEl.innerHTML = '';
-      if (!level || !level.tray || level.tray.length === 0) return;
+      if (!level || tiles.length === 0) return;
 
       for (var i = 0; i < tiles.length; i++) {
         var tile = tiles[i];
         var btn = document.createElement('button');
         btn.type = 'button';
-        btn.className = 'tray-tile';
+        btn.className = 'tray-tile tray-tile--' + (tile.category || 'punct');
         btn.setAttribute('data-tile-id', tile.id);
-        btn.textContent = tile.text;
+        btn.textContent = tile.text.replace(/^\s+/, '');
 
         if (tile.usedInSlotId) {
           btn.classList.add('is-used');
           btn.disabled = true;
-          btn.setAttribute('aria-label', 'Symbol ' + tile.text + ', placed in slot ' + tile.usedInSlotId);
+          btn.setAttribute('aria-label', 'Code piece ' + btn.textContent + ', placed in slot ' + tile.usedInSlotId);
         } else {
           if (selectedTileId === tile.id) {
             btn.classList.add('is-selected');
           }
           btn.setAttribute(
             'aria-label',
-            'Symbol tile ' + tile.text + (selectedTileId === tile.id ? ', selected. Use arrow keys to choose a slot and press Enter to place.' : '. Drag to a slot or press Enter to select.')
+            'Code piece ' + btn.textContent + (selectedTileId === tile.id ? ', selected. Tap a glowing slot or use arrow keys and press Enter to place.' : '. Drag to a slot or tap to select.')
           );
           btn.setAttribute('aria-pressed', selectedTileId === tile.id ? 'true' : 'false');
         }
         trayEl.appendChild(btn);
       }
+      updateReadySlotGlows();
     }
 
     function clearHoverGlows() {
@@ -80,10 +99,10 @@
       for (var i = 0; i < slots.length; i++) {
         var rect = slots[i].getBoundingClientRect();
         if (
-          clientX >= rect.left - 8 &&
-          clientX <= rect.right + 8 &&
-          clientY >= rect.top - 8 &&
-          clientY <= rect.bottom + 8
+          clientX >= rect.left - 12 &&
+          clientX <= rect.right + 12 &&
+          clientY >= rect.top - 10 &&
+          clientY <= rect.bottom + 10
         ) {
           return slots[i];
         }
@@ -91,29 +110,70 @@
       return null;
     }
 
-    function placeTileInSlot(tileId, slotId) {
+    function placeTileInSlot(tileId, slotId, fromGhostRect) {
       var tile = getTileById(tileId);
       if (!tile || !activeEditor) return;
 
       if (typeof options.onFirstInteraction === 'function') options.onFirstInteraction();
 
+      var slotDefs = getSlotDefsMap();
+      var def = slotDefs[slotId];
+      var isCorrect = def ? (def.expected === tile.text || (Array.isArray(def.accepts) && def.accepts.indexOf(tile.text) !== -1)) : true;
+
+      // Incorrect drop: gentle feedback, bounce ghost back to tray, do NOT trap wrong tile inside slot!
+      if (!isCorrect) {
+        // If dragged from another slot, leave it returned to tray
+        if (tile.usedInSlotId) {
+          activeEditor.setSlotValue(tile.usedInSlotId, null);
+          tile.usedInSlotId = null;
+        }
+        selectedTileId = null;
+        renderTray();
+
+        if (activeEditor.flashWrongSlot) {
+          activeEditor.flashWrongSlot(slotId);
+        }
+        if (fromGhostRect && trayEl) {
+          var bounceGhost = document.createElement('div');
+          bounceGhost.className = 'drag-ghost drag-ghost--wrong';
+          bounceGhost.textContent = tile.text.replace(/^\s+/, '');
+          bounceGhost.style.left = fromGhostRect.x + 'px';
+          bounceGhost.style.top = fromGhostRect.y + 'px';
+          document.body.appendChild(bounceGhost);
+          var destTile = trayEl.querySelector('[data-tile-id="' + tile.id + '"]');
+          animateGhostBack(bounceGhost, destTile ? destTile.getBoundingClientRect() : null);
+        }
+
+        if (root.SyntaxAudio) root.SyntaxAudio.playSfx('incorrect');
+
+        if (typeof options.onDistractorFeedback === 'function') {
+          var fb = null;
+          if (def && def.distractorFeedback && def.distractorFeedback[tile.text]) {
+            fb = def.distractorFeedback[tile.text];
+          } else {
+            fb = {
+              code: 'WRONG_SYMBOL_IN_SLOT',
+              message: root.SyntaxValidator
+                ? root.SyntaxValidator.pickMessage('WRONG_SYMBOL_IN_SLOT')
+                : 'Hmm, that\'s not quite right. Let\'s investigate again!'
+            };
+          }
+          options.onDistractorFeedback(slotId, fb);
+        }
+        return;
+      }
+
+      // Correct drop: snap in with mint glow, bounce pop, sparkle burst & Bit praise!
       var currentSlots = activeEditor.getSlotValues();
       var prevOccupant = currentSlots[slotId];
 
-      // If tile came from another slot, vacate that old slot first
       if (tile.usedInSlotId && tile.usedInSlotId !== slotId) {
         activeEditor.setSlotValue(tile.usedInSlotId, null);
       }
-
-      // Return previous occupant of target slot to tray
       if (prevOccupant && prevOccupant.tileId !== tile.id) {
         var prevTile = getTileById(prevOccupant.tileId);
         if (prevTile) prevTile.usedInSlotId = null;
       }
-
-      var slotDefs = getSlotDefsMap();
-      var def = slotDefs[slotId];
-      var isWrong = def ? (def.expected !== tile.text) : false;
 
       tile.usedInSlotId = slotId;
       selectedTileId = null;
@@ -121,33 +181,24 @@
       activeEditor.setSlotValue(slotId, {
         tileId: tile.id,
         text: tile.text,
-        isWrong: isWrong
+        isWrong: false
       });
       renderTray();
 
       if (root.SyntaxAudio) root.SyntaxAudio.playSfx('drop');
 
-      // Pop / shake animation on the newly rendered slot
       var slotEl = workspaceEl.querySelector('[data-slot-id="' + slotId + '"]');
       if (slotEl) {
         slotEl.classList.remove('anim-slot-pop', 'anim-shake');
         void slotEl.offsetWidth;
-        slotEl.classList.add(isWrong ? 'anim-shake' : 'anim-slot-pop');
+        slotEl.classList.add('anim-slot-pop');
+      }
+      if (activeEditor.spawnSlotSparkle) {
+        activeEditor.spawnSlotSparkle(slotId);
       }
 
-      if (isWrong && typeof options.onDistractorFeedback === 'function') {
-        var fb = null;
-        if (def && def.distractorFeedback && def.distractorFeedback[tile.text]) {
-          fb = def.distractorFeedback[tile.text];
-        } else {
-          fb = {
-            code: 'WRONG_SYMBOL_IN_SLOT',
-            message: root.SyntaxValidator
-              ? root.SyntaxValidator.pickMessage('WRONG_SYMBOL_IN_SLOT')
-              : 'Hmm, that symbol doesn\'t look right for this slot!'
-          };
-        }
-        options.onDistractorFeedback(slotId, fb);
+      if (typeof options.onCorrectDrop === 'function') {
+        options.onCorrectDrop(slotId, tile, def);
       } else if (typeof options.onSlotChanged === 'function') {
         options.onSlotChanged();
       }
@@ -178,14 +229,14 @@
       }
       var cx = targetRect.left + targetRect.width / 2;
       var cy = targetRect.top + targetRect.height / 2;
-      ghost.style.transition = 'left 190ms ease, top 190ms ease, opacity 190ms ease, transform 190ms ease';
+      ghost.style.transition = 'left 260ms cubic-bezier(0.34, 1.56, 0.64, 1), top 260ms cubic-bezier(0.34, 1.56, 0.64, 1), opacity 260ms ease, transform 260ms ease';
       ghost.style.left = cx + 'px';
       ghost.style.top = cy + 'px';
-      ghost.style.opacity = '0.2';
-      ghost.style.transform = 'translate(-50%, -50%) scale(0.85)';
+      ghost.style.opacity = '0.25';
+      ghost.style.transform = 'translate(-50%, -50%) scale(0.82)';
       root.setTimeout(function () {
         if (ghost.parentNode) ghost.parentNode.removeChild(ghost);
-      }, 200);
+      }, 270);
     }
 
     function beginPointerInteraction(ev, sourceKind, tileId, originSlotId, originEl) {
@@ -195,7 +246,7 @@
 
       dragState = {
         pointerId: ev.pointerId,
-        sourceKind: sourceKind, // 'tray' or 'slot'
+        sourceKind: sourceKind,
         tileId: tileId,
         originSlotId: originSlotId || null,
         originRect: originEl.getBoundingClientRect(),
@@ -220,8 +271,8 @@
         dragState.isDragging = true;
         var tile = getTileById(dragState.tileId);
         var ghost = document.createElement('div');
-        ghost.className = 'drag-ghost';
-        ghost.textContent = tile ? tile.text : '';
+        ghost.className = 'drag-ghost drag-ghost--' + (tile && tile.category ? tile.category : 'punct');
+        ghost.textContent = tile ? tile.text.replace(/^\s+/, '') : '';
         document.body.appendChild(ghost);
         dragState.ghost = ghost;
         if (root.SyntaxAudio) root.SyntaxAudio.playSfx('pickup');
@@ -230,6 +281,22 @@
       if (dragState.isDragging && dragState.ghost) {
         dragState.ghost.style.left = ev.clientX + 'px';
         dragState.ghost.style.top = ev.clientY + 'px';
+
+        // Gentle auto-scroll inside tall puzzle boards (like Level 10 Boss)
+        if (activeEditor && activeEditor.getScrollContainer) {
+          var scroller = activeEditor.getScrollContainer();
+          if (scroller) {
+            var sr = scroller.getBoundingClientRect();
+            if (ev.clientX >= sr.left && ev.clientX <= sr.right) {
+              if (ev.clientY >= sr.top - 18 && ev.clientY <= sr.top + 42) {
+                scroller.scrollTop -= 10;
+              } else if (ev.clientY >= sr.bottom - 42 && ev.clientY <= sr.bottom + 18) {
+                scroller.scrollTop += 10;
+              }
+            }
+          }
+        }
+
         clearHoverGlows();
         var hovered = findSlotAtPoint(ev.clientX, ev.clientY);
         if (hovered) {
@@ -247,10 +314,11 @@
       if (ds.isDragging) {
         var targetSlotEl = findSlotAtPoint(ev.clientX, ev.clientY);
         if (targetSlotEl) {
+          var gx = ev.clientX;
+          var gy = ev.clientY;
           if (ds.ghost && ds.ghost.parentNode) ds.ghost.parentNode.removeChild(ds.ghost);
-          placeTileInSlot(ds.tileId, targetSlotEl.getAttribute('data-slot-id'));
+          placeTileInSlot(ds.tileId, targetSlotEl.getAttribute('data-slot-id'), { x: gx, y: gy });
         } else {
-          // Dropped outside any slot: if dragged from a filled slot, return it to tray
           if (ds.sourceKind === 'slot' && ds.originSlotId) {
             removeTileFromSlot(ds.originSlotId);
           }
@@ -258,18 +326,21 @@
           animateGhostBack(ds.ghost, trayTarget ? trayTarget.getBoundingClientRect() : ds.originRect);
         }
       } else {
-        // Click interaction (<= 6px movement)
         if (ds.sourceKind === 'tray') {
           if (selectedTileId === ds.tileId) {
             selectedTileId = null;
           } else {
             selectedTileId = ds.tileId;
             if (root.SyntaxAudio) root.SyntaxAudio.playSfx('pickup');
+            if (typeof options.onTileSelected === 'function') {
+              options.onTileSelected(getTileById(ds.tileId));
+            }
           }
           renderTray();
         } else if (ds.sourceKind === 'slot' && ds.originSlotId) {
           if (selectedTileId) {
-            placeTileInSlot(selectedTileId, ds.originSlotId);
+            var sr = ds.originRect;
+            placeTileInSlot(selectedTileId, ds.originSlotId, { x: sr.left + sr.width / 2, y: sr.top + sr.height / 2 });
           } else {
             removeTileFromSlot(ds.originSlotId);
           }
@@ -441,10 +512,14 @@
         dragState.ghost.parentNode.removeChild(dragState.ghost);
       }
       dragState = null;
-      tiles = (lvl && lvl.tray ? lvl.tray : []).map(function (txt, idx) {
+      tiles = getActiveTrayList().map(function (entry, idx) {
+        if (typeof entry === 'string') {
+          return { id: 'tile_' + idx, text: entry, category: 'punct', usedInSlotId: null };
+        }
         return {
           id: 'tile_' + idx,
-          text: txt,
+          text: entry.text,
+          category: entry.category || 'punct',
           usedInSlotId: null
         };
       });
@@ -453,13 +528,12 @@
 
     function fillCanonicalSlots() {
       if (!level || !activeEditor) return;
-      // Clear current slots first
+      var slotList = getActiveSlotsList();
       tiles.forEach(function (t) { t.usedInSlotId = null; });
-      (level.slots || []).forEach(function (s) {
+      slotList.forEach(function (s) {
         activeEditor.setSlotValue(s.id, null);
       });
-      // Match each slot expected value to an available tray tile
-      (level.slots || []).forEach(function (s) {
+      slotList.forEach(function (s) {
         for (var i = 0; i < tiles.length; i++) {
           if (!tiles[i].usedInSlotId && tiles[i].text === s.expected) {
             tiles[i].usedInSlotId = s.id;
@@ -474,6 +548,7 @@
       });
       selectedTileId = null;
       renderTray();
+      if (typeof options.onSlotChanged === 'function') options.onSlotChanged();
     }
 
     return {

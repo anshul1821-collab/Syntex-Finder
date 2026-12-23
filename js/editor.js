@@ -970,21 +970,22 @@
   }
 
   /**
-   * Create the Read-Only Highlighted Code View with inline/row slots (for pure DRAG levels).
+   * Create the Unified Drag-and-Drop Coding Puzzle Board (for all 10 levels).
+   * Supports inline slots, full-row slots, culprit replacement chips, and ordered Arrange-the-Code blocks.
    */
   function createDragCodeView(container, options) {
     options = options || {};
     container.innerHTML = '';
 
     var shell = document.createElement('div');
-    shell.className = 'editor-shell';
+    shell.className = 'editor-shell puzzle-board-shell';
 
     var gutter = document.createElement('div');
     gutter.className = 'editor-gutter';
     gutter.setAttribute('aria-hidden', 'true');
 
     var codeView = document.createElement('div');
-    codeView.className = 'drag-code-view';
+    codeView.className = 'drag-code-view puzzle-board-view';
 
     shell.appendChild(gutter);
     shell.appendChild(codeView);
@@ -992,23 +993,54 @@
 
     var footerHint = document.createElement('div');
     footerHint.className = 'editor-esc-hint';
-    footerHint.innerHTML = '<span>Drag a tile into a glowing slot, or click/Tab to select and place!</span><span>DRAG MODE</span>';
+    footerHint.innerHTML = '<span>Drag a puzzle tile into a glowing slot, or tap a tile then tap a slot!</span><span>PUZZLE BOARD</span>';
     container.appendChild(footerHint);
 
     var currentLevel = null;
+    var activePuzzle = null;
     var slotValues = {};
     var activeErrors = [];
     var hintLine = null;
+    var phaseLineSet = null;
+    var wrongFlashSlotId = null;
+    var wrongFlashTimer = null;
     var repairedAll = false;
     var difficulty = options.difficulty || 'junior';
 
+    function getActiveTemplate() {
+      return (activePuzzle && activePuzzle.template) ? activePuzzle.template : (currentLevel ? currentLevel.starterCode : '');
+    }
+
+    function getActiveSlots() {
+      return (activePuzzle && Array.isArray(activePuzzle.slots))
+        ? activePuzzle.slots
+        : (currentLevel && Array.isArray(currentLevel.slots) ? currentLevel.slots : []);
+    }
+
+    function getSlotDef(slotId) {
+      var list = getActiveSlots();
+      for (var i = 0; i < list.length; i++) {
+        if (list[i].id === slotId) return list[i];
+      }
+      return null;
+    }
+
+    function formatDisplayCode(txt) {
+      // Keep display crisp while preserving exact text in validation
+      return String(txt || '').replace(/^\s{2,}/, '');
+    }
+
     function render() {
       if (!currentLevel) return;
-      var lines = currentLevel.starterCode.split('\n');
+      var lines = getActiveTemplate().split('\n');
       var errorByLine = {};
       for (var e = 0; e < activeErrors.length; e++) {
         if (!errorByLine[activeErrors[e].line]) errorByLine[activeErrors[e].line] = activeErrors[e];
       }
+
+      var isArrange = Boolean(activePuzzle && activePuzzle.type === 'ARRANGE_CODE');
+      shell.classList.toggle('is-arrange-shell', isArrange);
+      codeView.classList.toggle('is-arrange-mode', isArrange);
 
       var gutterHtml = '';
       codeView.innerHTML = '';
@@ -1019,8 +1051,9 @@
         var lineNum = i + 1;
         var lineText = lines[i];
         var err = errorByLine[lineNum];
+        var isPhase = Boolean(phaseLineSet && phaseLineSet[lineNum]);
 
-        gutterHtml += '<div class="gutter-row">';
+        gutterHtml += '<div class="gutter-row' + (isPhase ? ' is-phase-num' : '') + '">';
         if (err) {
           gutterHtml += '<button type="button" class="gutter-error-btn" data-err-line="' + lineNum + '" aria-label="Explain error on line ' + lineNum + '">!</button>';
         }
@@ -1028,8 +1061,10 @@
 
         var lineEl = document.createElement('div');
         lineEl.className = 'drag-code-line';
+        if (isArrange) lineEl.classList.add('is-arrange-row');
         if (repairedAll) lineEl.classList.add('is-repaired');
         else if (hintLine === lineNum) lineEl.classList.add('is-hint');
+        else if (isPhase) lineEl.classList.add('is-phase');
         else if (err && difficulty !== 'master') lineEl.classList.add('is-error');
 
         // Split line on {{slot:id}}
@@ -1045,21 +1080,44 @@
             lineEl.appendChild(seg);
           }
           var slotId = m[1];
-          var slotDef = (currentLevel.slots || []).filter(function (s) { return s.id === slotId; })[0];
-          var isRow = slotDef && slotDef.kind === 'row';
+          var slotDef = getSlotDef(slotId);
+          var kind = slotDef && slotDef.kind ? slotDef.kind : 'inline';
+          var isRow = kind === 'row' || kind === 'order';
+          var isCulprit = kind === 'culprit';
+          var isWideCulprit = isCulprit && slotDef && String(slotDef.initialText || '').length > 10;
           var placed = slotValues[slotId];
 
           var slotBtn = document.createElement('button');
           slotBtn.type = 'button';
-          slotBtn.className = 'drop-slot' + (isRow ? ' drop-slot--row' : '');
+          slotBtn.className = 'drop-slot';
+          if (isRow) slotBtn.classList.add('drop-slot--row');
+          if (kind === 'order') slotBtn.classList.add('drop-slot--order');
+          if (isCulprit) slotBtn.classList.add('drop-slot--culprit');
+          if (isWideCulprit) slotBtn.classList.add('drop-slot--row');
+          if (wrongFlashSlotId === slotId) slotBtn.classList.add('is-wrong', 'anim-shake');
+
           if (placed) {
             slotBtn.classList.add('is-filled');
-            if (placed.isWrong) slotBtn.classList.add('is-wrong');
-            slotBtn.textContent = placed.text;
-            slotBtn.setAttribute('aria-label', 'Slot ' + slotId + ' filled with ' + placed.text + '. Click or press Enter to return tile.');
+            if (!placed.isWrong) slotBtn.classList.add('is-correct');
+            else slotBtn.classList.add('is-wrong');
+            var dispTxt = kind === 'order' ? placed.text : formatDisplayCode(placed.text);
+            slotBtn.textContent = dispTxt;
+            if (kind === 'order' || isRow || isWideCulprit) {
+              slotBtn.innerHTML = '<span class="slot-check-dot" aria-hidden="true">✓</span> ' +
+                '<span class="slot-code-text">' + highlightLineHtml(dispTxt, 0, null, { active: false }) + '</span>';
+            }
+            slotBtn.setAttribute('aria-label', 'Slot ' + slotId + ' filled with ' + dispTxt + '. Tap or drag out to remove.');
+          } else if (isCulprit && slotDef && slotDef.initialText) {
+            slotBtn.innerHTML = '<span class="culprit-badge" aria-hidden="true">!</span>' +
+              '<span class="culprit-text">' + escapeHtml(slotDef.initialText) + '</span>';
+            slotBtn.setAttribute('aria-label', 'Wrong code ' + slotDef.initialText + ' in slot ' + slotId + '. Drag or tap the correct replacement tile.');
+          } else if (kind === 'order') {
+            slotBtn.innerHTML = '<span class="order-slot-num">Line ' + lineNum + '</span>' +
+              '<span class="order-slot-prompt">?  Drop code block here</span>';
+            slotBtn.setAttribute('aria-label', 'Empty order slot for Line ' + lineNum + '. Drag or place a code block here.');
           } else {
-            slotBtn.textContent = isRow ? '?  Drop header line here' : '?';
-            slotBtn.setAttribute('aria-label', 'Empty slot ' + slotId + '. Drop or place a symbol tile here.');
+            slotBtn.textContent = isRow ? '?  Drop piece here' : '?';
+            slotBtn.setAttribute('aria-label', 'Empty slot ' + (slotDef && slotDef.label ? slotDef.label : slotId) + '. Drop or place a puzzle tile here.');
           }
           slotBtn.setAttribute('data-slot-id', slotId);
           lineEl.appendChild(slotBtn);
@@ -1104,17 +1162,74 @@
 
     function getComposedCode() {
       if (!currentLevel) return '';
-      return currentLevel.starterCode.replace(/\{\{slot:([a-zA-Z0-9_]+)\}\}/g, function (_, id) {
-        return slotValues[id] ? slotValues[id].text : '';
+      return getActiveTemplate().replace(/\{\{slot:([a-zA-Z0-9_]+)\}\}/g, function (_, id) {
+        if (slotValues[id]) return slotValues[id].text;
+        var def = getSlotDef(id);
+        // Unfilled culprit slots submit their broken initial code so validator detects the exact bug
+        if (def && def.kind === 'culprit' && def.initialText) return def.initialText;
+        return '';
       });
+    }
+
+    function flashWrongSlot(slotId) {
+      if (wrongFlashTimer) root.clearTimeout(wrongFlashTimer);
+      wrongFlashSlotId = slotId;
+      render();
+      wrongFlashTimer = root.setTimeout(function () {
+        wrongFlashTimer = null;
+        wrongFlashSlotId = null;
+        render();
+      }, 650);
+    }
+
+    function spawnSlotSparkle(slotId) {
+      if (root.matchMedia && root.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      var slotEl = codeView.querySelector('[data-slot-id="' + slotId + '"]');
+      if (!slotEl) return;
+      var rect = slotEl.getBoundingClientRect();
+      var host = document.createElement('div');
+      host.className = 'slot-sparkle-burst';
+      host.style.left = (rect.left + rect.width / 2) + 'px';
+      host.style.top = (rect.top + rect.height / 2) + 'px';
+      var glyphs = ['✦', '★', '✧', '●', '✦', '✧'];
+      for (var g = 0; g < glyphs.length; g++) {
+        var sp = document.createElement('span');
+        sp.className = 'slot-sparkle-particle';
+        sp.textContent = glyphs[g];
+        var angle = (Math.PI * 2 * g) / glyphs.length;
+        sp.style.setProperty('--dx', Math.round(Math.cos(angle) * 34) + 'px');
+        sp.style.setProperty('--dy', Math.round(Math.sin(angle) * 28) + 'px');
+        host.appendChild(sp);
+      }
+      document.body.appendChild(host);
+      root.setTimeout(function () {
+        if (host.parentNode) host.parentNode.removeChild(host);
+      }, 720);
+    }
+
+    function getPuzzleProgress() {
+      var list = getActiveSlots();
+      var correct = 0;
+      var filled = 0;
+      for (var i = 0; i < list.length; i++) {
+        var sv = slotValues[list[i].id];
+        if (sv) {
+          filled++;
+          if (sv.text === list[i].expected) correct++;
+        }
+      }
+      return { filled: filled, correct: correct, total: list.length };
     }
 
     return {
       setLevel: function (lvl) {
         currentLevel = lvl;
+        activePuzzle = lvl && lvl.puzzle ? lvl.puzzle : null;
         slotValues = {};
         activeErrors = [];
         hintLine = null;
+        phaseLineSet = null;
+        wrongFlashSlotId = null;
         repairedAll = false;
         shell.scrollTop = 0;
         shell.scrollLeft = 0;
@@ -1128,6 +1243,10 @@
         render();
       },
       getSlotValues: function () { return slotValues; },
+      getPuzzleProgress: getPuzzleProgress,
+      getScrollContainer: function () { return shell; },
+      flashWrongSlot: flashWrongSlot,
+      spawnSlotSparkle: spawnSlotSparkle,
       setErrors: function (errs, diff) {
         activeErrors = Array.isArray(errs) ? errs.slice() : [];
         if (diff) difficulty = diff;
@@ -1135,11 +1254,22 @@
       },
       setDifficulty: function (diff) { difficulty = diff; render(); },
       setHintLine: function (ln) { hintLine = ln || null; render(); },
+      setPhaseRange: function (linesList) {
+        if (!linesList || linesList.length === 0) {
+          phaseLineSet = null;
+        } else {
+          phaseLineSet = {};
+          for (var p = 0; p < linesList.length; p++) phaseLineSet[linesList[p]] = true;
+        }
+        render();
+      },
       scrollToLine: function (lineNum) {
         if (!shell || !lineNum || lineNum < 1) return;
         if (typeof shell.clientHeight !== 'number' || !shell.clientHeight) return;
-        var yTop = CODE_PAD_Y + (lineNum - 1) * CODE_LINE_HEIGHT;
-        var yBot = yTop + CODE_LINE_HEIGHT + 22;
+        var isArr = Boolean(activePuzzle && activePuzzle.type === 'ARRANGE_CODE');
+        var rowH = isArr ? 52 : CODE_LINE_HEIGHT;
+        var yTop = CODE_PAD_Y + (lineNum - 1) * rowH;
+        var yBot = yTop + rowH + 24;
         if (yTop < shell.scrollTop + 14) {
           shell.scrollTop = Math.max(0, yTop - 14);
         } else if (yBot > shell.scrollTop + shell.clientHeight) {

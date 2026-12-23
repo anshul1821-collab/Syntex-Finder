@@ -23,13 +23,13 @@
   var TUTORIAL_STEPS = [
     {
       targetId: 'workspace-card',
-      title: 'Step 1: Spot the Clue',
-      text: 'A bug is hiding in this code. Read it carefully, detective.'
+      title: 'Step 1: Spot the Missing Piece',
+      text: 'Someone stole a piece of this C program! Find the glowing ? slot inside the puzzle board.'
     },
     {
-      targetId: 'workspace-body',
-      title: 'Step 2: Type the Repair',
-      text: 'Click at the end of the broken line and type the missing piece. (Tab = 4 spaces, Esc = exit editor.)'
+      targetId: 'tray-panel',
+      title: 'Step 2: Drag or Tap a Tile',
+      text: 'Drag the ; puzzle piece into the ? slot — or tap ;, then tap ? to snap it in!'
     },
     {
       targetId: 'btn-check-code',
@@ -737,16 +737,28 @@
       $('screen-mission').style.background = '';
     }
 
-    // Symbol Tray visibility
+    // Puzzle Type badge + Symbol Tray always visible across all 10 drag-and-drop puzzle levels
+    var typeBadge = $('puzzle-type-badge');
+    if (typeBadge) {
+      typeBadge.textContent = (lvl.puzzle && lvl.puzzle.badge) ? lvl.puzzle.badge : 'Coding Puzzle';
+    }
     var trayPanel = $('tray-panel');
-    var hasTray = lvl.mode === 'DRAG' || lvl.mode === 'MIXED';
-    trayPanel.style.display = hasTray ? 'block' : 'none';
+    trayPanel.style.display = 'block';
 
     resetTerminalOutput();
     $('btn-check-code').classList.add('is-idle-pulse');
     $('btn-check-code').disabled = false;
 
-    // Build editor or drag view
+    function syncLiveSlotProgress() {
+      if (!activeEditor || !activeEditor.getPuzzleProgress) return;
+      var prog = activeEditor.getPuzzleProgress();
+      if (prog.total > 0) {
+        $('briefing-bug-progress').textContent = prog.correct + ' / ' + prog.total + ' solved';
+        updateMissionProgressBars(prog.correct, prog.total);
+      }
+    }
+
+    // Unified Drag-and-Drop Puzzle Board (zero manual keyboard typing!)
     var body = $('workspace-body');
     var commonCallbacks = {
       difficulty: st.difficulty,
@@ -754,25 +766,13 @@
       onChange: function () {
         startMissionTimerIfNeeded();
       },
-      onProtectedEdit: function (isSlot) {
-        Audio.playSfx('incorrect');
-        setMissionBit(
-          'worried',
-          isSlot ? 'That glowing slot takes a symbol tile from the tray—no typing needed there!' : 'That part isn\'t broken, detective!',
-          'error'
-        );
-      },
       onErrorMarkerClick: function (err) {
         Audio.playSfx('click');
         setMissionBit('thinking', 'Line ' + err.line + ': ' + err.message, 'error');
       }
     };
 
-    if (lvl.mode === 'DRAG') {
-      activeEditor = EditorMod.createDragCodeView(body, commonCallbacks);
-    } else {
-      activeEditor = EditorMod.createCodeEditor(body, commonCallbacks);
-    }
+    activeEditor = EditorMod.createDragCodeView(body, commonCallbacks);
     activeEditor.setLevel(lvl);
 
     // Clean up prior drag manager listeners before wiring a fresh instance
@@ -784,19 +784,37 @@
       trayEl: $('tray-grid'),
       workspaceEl: body,
       onFirstInteraction: startMissionTimerIfNeeded,
+      onTileSelected: function (tile) {
+        if (tile) {
+          setMissionBit('thinking', 'Great pick! Now tap a glowing slot to place ' + tile.text.replace(/^\s+/, '') + '.', 'neutral');
+        }
+      },
+      onCorrectDrop: function (slotId, tile) {
+        if (activeEditor && activeEditor.setErrors) activeEditor.setErrors([], State.getState().difficulty);
+        syncLiveSlotProgress();
+        var prog = activeEditor.getPuzzleProgress ? activeEditor.getPuzzleProgress() : { correct: 0, total: 1 };
+        if (prog.correct >= prog.total && prog.total > 0) {
+          setMissionBit('happy', 'Excellent detective work! Every slot is filled — press Investigate & Check!', 'success');
+        } else {
+          setMissionBit('happy', 'Excellent detective work! ' + (prog.total - prog.correct) + ' puzzle piece' + (prog.total - prog.correct === 1 ? '' : 's') + ' left!', 'success');
+        }
+      },
       onDistractorFeedback: function (slotId, fb) {
         if (activeEditor && activeEditor.setErrors) activeEditor.setErrors([], State.getState().difficulty);
-        Audio.playSfx('incorrect');
-        setMissionBit('worried', fb.message, 'error');
+        setMissionBit('worried', 'Hmm, that\'s not quite right. Let\'s investigate again! ' + (fb && fb.message ? fb.message : ''), 'error');
       },
       onSlotChanged: function () {
-        if (activeEditor.setErrors) activeEditor.setErrors([], State.getState().difficulty);
+        if (activeEditor && activeEditor.setErrors) activeEditor.setErrors([], State.getState().difficulty);
+        syncLiveSlotProgress();
       }
     });
     dragManager.setLevel(lvl, activeEditor);
+    syncLiveSlotProgress();
 
-    // Beginner difficulty spotlights problem line on load
-    if (diffCfg.spotlightOnLoad && lvl.bugs.length > 0) {
+    // Beginner difficulty spotlights first problem slot on load
+    if (diffCfg.spotlightOnLoad && lvl.puzzle && lvl.puzzle.slots && lvl.puzzle.slots.length > 0) {
+      activeEditor.setHintLine(lvl.puzzle.slots[0].line);
+    } else if (diffCfg.spotlightOnLoad && lvl.bugs.length > 0) {
       activeEditor.setHintLine(lvl.bugs[0].lineHint);
     }
     if (lvl.isBoss && activeEditor.setPhaseRange) {
@@ -818,9 +836,13 @@
     }
 
     if (lvl.isBoss) {
-      setMissionBit('thinking', 'Phase 1 first! Add the header piece and fix int man().', 'neutral');
+      setMissionBit('thinking', 'Phase 1 first! Drag #include <stdio.h> into line 1 and swap man for main.', 'neutral');
+    } else if (lvl.puzzle && lvl.puzzle.type === 'ARRANGE_CODE') {
+      setMissionBit('neutral', 'Drag the shuffled C blocks into Lines 1–5 in the right order!', 'neutral');
+    } else if (lvl.puzzle && (lvl.puzzle.type === 'FIX_WRONG' || lvl.puzzle.type === 'FIND_CULPRIT')) {
+      setMissionBit('neutral', 'Spot the coral culprit chip and replace it with the right tile!', 'neutral');
     } else {
-      setMissionBit('neutral', 'Spot the clue and tap Investigate & Check!', 'neutral');
+      setMissionBit('neutral', 'Drag the missing puzzle piece into the glowing slot, then press Investigate & Check!', 'neutral');
     }
 
     // Level 1 coach-mark tutorial (shown once)
@@ -963,9 +985,21 @@
       return;
     }
 
-    // Target first remaining bug in bugsRemaining
-    var targetBugId = lastBugsRemaining[0] || currentLevel.bugs[0].id;
+    // Target first unsolved puzzle slot (or first remaining bug)
+    var targetSlot = null;
+    if (currentLevel.puzzle && Array.isArray(currentLevel.puzzle.slots) && activeEditor.getSlotValues) {
+      var placedMap = activeEditor.getSlotValues();
+      for (var si = 0; si < currentLevel.puzzle.slots.length; si++) {
+        var sl = currentLevel.puzzle.slots[si];
+        if (!placedMap[sl.id] || placedMap[sl.id].text !== sl.expected) {
+          targetSlot = sl;
+          break;
+        }
+      }
+    }
+    var targetBugId = (targetSlot && targetSlot.bugId) || lastBugsRemaining[0] || currentLevel.bugs[0].id;
     var targetBug = currentLevel.bugs.filter(function (b) { return b.id === targetBugId; })[0] || currentLevel.bugs[0];
+    var targetLine = targetSlot ? targetSlot.line : targetBug.lineHint;
 
     var nextTier = hintsUsed + 1;
     if (nextTier === 3 && diffCfg.hintTier3Cost > 0) {
@@ -978,22 +1012,25 @@
     if (nextTier === 1) {
       setMissionBit('thinking', 'Hint 1 (Nudge): ' + currentLevel.hints[0], 'neutral');
     } else if (nextTier === 2) {
-      activeEditor.setHintLine(targetBug.lineHint);
-      if (activeEditor.scrollToLine) activeEditor.scrollToLine(targetBug.lineHint);
+      activeEditor.setHintLine(targetLine);
+      if (activeEditor.scrollToLine) activeEditor.scrollToLine(targetLine);
       if (currentLevel.isBoss && currentLevel.phases) {
         var targetPhase = currentLevel.phases.filter(function (ph) {
           return ph.bugIds.indexOf(targetBug.id) !== -1;
         })[0];
         var cleanClue = targetBug.label.replace(/\s*\([^)]*\)\s*/g, '').trim();
         var phaseLabel = targetPhase ? targetPhase.name + ' — ' : '';
-        setMissionBit('thinking', 'Hint 2 (Spotlight Line ' + targetBug.lineHint + '): ' + phaseLabel + 'check this line: ' + cleanClue + '!', 'neutral');
+        setMissionBit('thinking', 'Hint 2 (Spotlight Line ' + targetLine + '): ' + phaseLabel + 'check this slot: ' + cleanClue + '!', 'neutral');
       } else {
-        setMissionBit('thinking', 'Hint 2 (Spotlight Line ' + targetBug.lineHint + '): ' + currentLevel.hints[1], 'neutral');
+        setMissionBit('thinking', 'Hint 2 (Spotlight Line ' + targetLine + '): ' + currentLevel.hints[1], 'neutral');
       }
     } else {
-      activeEditor.setHintLine(targetBug.lineHint);
-      if (activeEditor.scrollToLine) activeEditor.scrollToLine(targetBug.lineHint);
-      setMissionBit('thinking', 'Hint 3 (Exact Fix): ' + targetBug.targetHint, 'neutral');
+      activeEditor.setHintLine(targetLine);
+      if (activeEditor.scrollToLine) activeEditor.scrollToLine(targetLine);
+      var exactHelp = targetSlot
+        ? ('Try placing "' + targetSlot.expected.replace(/^\s+/, '') + '" into the highlighted slot on line ' + targetLine + '!')
+        : targetBug.targetHint;
+      setMissionBit('thinking', 'Hint 3 (Exact Clue): ' + exactHelp, 'neutral');
     }
   }
 
@@ -1007,15 +1044,7 @@
   function handleFillSolution() {
     if (!State.isPresenterMode() || !currentLevel || !activeEditor) return;
     Audio.playSfx('hint');
-    if (currentLevel.mode === 'DRAG') {
-      dragManager.fillCanonicalSlots();
-    } else if (currentLevel.mode === 'MIXED' && currentLevel.fillCode) {
-      activeEditor.setRawCode(currentLevel.fillCode);
-      dragManager.fillCanonicalSlots();
-    } else {
-      activeEditor.setRawCode(currentLevel.canonicalCode);
-      dragManager.fillCanonicalSlots();
-    }
+    dragManager.fillCanonicalSlots();
     setMissionBit('happy', 'Puzzle filled! Tap Investigate & Check to test it.', 'success');
   }
 

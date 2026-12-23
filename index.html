@@ -426,7 +426,8 @@
               <div class="workspace-header quest-editor-bar" aria-hidden="true">
                 <div class="workspace-title quest-editor-title">
                   <span class="quest-term-icon">&gt;_</span>
-                  <span>Case File: Fix the Code</span>
+                  <span>Case File: Puzzle Board</span>
+                  <span id="puzzle-type-badge" class="pill pill--yellow puzzle-type-pill">Find the Missing Syntax</span>
                 </div>
                 <div class="quest-traffic-dots">
                   <span class="quest-dot quest-dot--red"></span>
@@ -440,13 +441,13 @@
               <div id="workspace-body" style="display:flex; flex-direction:column; min-height:0;"></div>
             </div>
 
-            <!-- Symbol Tray (shown below puzzle card only on DRAG & MIXED levels) -->
-            <div id="tray-panel" class="tray-panel tray-panel--puzzle" style="display:none;">
-              <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
-                <strong style="font-family:var(--font-display); font-size:0.95rem;">Pick a Puzzle Piece</strong>
-                <span style="font-size:0.78rem; color:var(--ink-muted); font-weight:600;">Drag or click to place</span>
+            <!-- Colour-coded Puzzle Piece Collection Tray (always visible across all 10 levels) -->
+            <div id="tray-panel" class="tray-panel tray-panel--puzzle">
+              <div class="tray-header-row">
+                <strong class="tray-heading">Code Piece Collection</strong>
+                <span class="tray-subhint">Drag into a glowing slot, or tap tile → tap slot</span>
               </div>
-              <div id="tray-grid" class="tray-grid" role="group" aria-label="Symbol tiles"></div>
+              <div id="tray-grid" class="tray-grid" role="group" aria-label="Draggable code puzzle pieces"></div>
             </div>
 
             <div class="action-row action-row--puzzle action-row--quest">
@@ -670,30 +671,25 @@
           </div>
           <div class="sticker-grid">
             <div class="sticker-panel">
-              <span class="pill pill--mint">MISSION MODES</span>
-              <h3 class="panel-heading" style="margin-top:8px;">Edit, Drag &amp; Mixed</h3>
-              <p><strong>EDIT:</strong> Click inside the code card and type missing semicolons, brackets, or spelling
-                fixes. Locked lines cannot be changed.</p>
-              <p><strong>DRAG:</strong> Drag symbol tiles from the tray into glowing slots—or click a tile, then click a
-                slot!</p>
-              <p><strong>MIXED:</strong> Combine dragging tiles into slots with typing code repairs.</p>
+              <span class="pill pill--mint">5 PUZZLE TYPES</span>
+              <h3 class="panel-heading" style="margin-top:8px;">No Typing Required!</h3>
+              <p><strong>Find the Missing Syntax:</strong> Drag missing symbols like <code>;</code>, <code>)</code>, or <code>{ }</code> into glowing <code>?</code> slots.</p>
+              <p><strong>Fix the Wrong Code &amp; Culprit:</strong> Spot coral-dashed broken chips (like <code>print</code> or <code>studio.h</code>) and replace them!</p>
+              <p><strong>Arrange &amp; Complete:</strong> Order shuffled C code blocks from Line 1 to Line 5, or repair multi-bug missions all the way to the Final Boss!</p>
             </div>
             <div class="sticker-panel">
-              <span class="pill pill--sky">KEYBOARD &amp; EDITOR</span>
-              <h3 class="panel-heading" style="margin-top:8px;">Editor Controls</h3>
-              <p><strong>Tab:</strong> Inserts 4 spaces cleanly.</p>
-              <p><strong>Enter:</strong> Auto-indents to match your code block.</p>
-              <p><strong>Esc:</strong> Steps out of the code box so you can Tab to buttons.</p>
-              <p><strong>Ctrl+Z / Ctrl+Y:</strong> Undo and redo changes anytime.</p>
-              <p><strong>Drag Keyboard Mode:</strong> Tab to a tile, Enter to pick up, Arrow keys to pick a slot, Enter
-                to place.</p>
+              <span class="pill pill--sky">EASY CONTROLS</span>
+              <h3 class="panel-heading" style="margin-top:8px;">Mouse, Touch &amp; Keyboard</h3>
+              <p><strong>Drag &amp; Drop:</strong> Pick up any colourful puzzle piece and drop it onto a glowing slot.</p>
+              <p><strong>Tap-to-Place:</strong> Tap a piece to highlight it, then tap the slot where it belongs!</p>
+              <p><strong>Change Your Mind:</strong> Tap or drag any placed piece to return it to the tray.</p>
+              <p><strong>Keyboard:</strong> Tab to a piece, press Enter to pick up, Arrow keys to choose a slot, Enter to snap in, Esc to cancel.</p>
             </div>
             <div class="sticker-panel">
               <span class="pill pill--yellow">STARS, HINTS &amp; CHECKER</span>
               <h3 class="panel-heading" style="margin-top:8px;">Detective Rules</h3>
-              <p>Press <strong>Check Answer</strong> whenever you are ready. There are <strong>no lives</strong> and
-                <strong>no game over</strong>!</p>
-              <p>Need a nudge? Press <strong>HINT</strong> for up to 3 tiers of help.</p>
+              <p>Press <strong>Investigate &amp; Check</strong> once your puzzle is ready. There are <strong>no lives</strong> and <strong>no game over</strong>!</p>
+              <p>Correct pieces glow mint with sparkles! Wrong drops gently bounce back so you can try again. Need a nudge? Press <strong>HINT</strong> for up to 3 clues.</p>
               <button type="button" id="btn-howto-about" class="btn btn--sky btn--sm">ℹ About the Checker</button>
             </div>
           </div>
