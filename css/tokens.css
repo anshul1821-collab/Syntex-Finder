@@ -1,74 +1,85 @@
 /* ==========================================================================
-   Syntax Fixer — Pastel Code Quest Design System Tokens
-   Candy-soft, rounded, glossy, kid-friendly palette with WCAG AA+ contrast
+   Syntax Fixer — Code Kingdom Fantasy Detective Design System Tokens
+   Dreamy pastel fantasy kingdom palette with glassmorphism & WCAG AA+ contrast
    ========================================================================== */
 
 :root {
-  /* Reference Sky & Surface Gradient Tokens */
-  --bg-peach-top: #FFE8D6;
-  --bg-cream-bot: #FFF6EC;
-  --bg-sky-pink: #FCE2F0;
-  --bg-sky-lavender: #ECE3FF;
-  --bg-canvas: #FFF6EC;
-  --bg-peach: #FFE8D6;
-  --bg-lavender-soft: #F2ECFF;
-  --bg-sky-soft: #EEF4FF;
-  --bg-pink-soft: #FFF0F4;
-  --bg-mint-soft: #E8FBF1;
+  /* Core Code Kingdom Pastel Fantasy Palette */
+  --ck-lavender: #A98BEF;
+  --ck-pink: #F5C6DE;
+  --ck-sky: #A9DDF5;
+  --ck-mint: #B9E8C9;
+  --ck-yellow: #FFE69A;
+  --ck-cream: #FFF8F0;
+  --ck-royal: #784EE6;
+  --ck-royal-deep: #4F2C9E;
+  --ck-coral: #FF9478;
+
+  /* Sky & Surface Gradient Tokens */
+  --bg-peach-top: #F5C6DE;
+  --bg-cream-bot: #FFF8F0;
+  --bg-sky-pink: #F5C6DE;
+  --bg-sky-lavender: #E8DCFF;
+  --bg-canvas: #FFF8F0;
+  --bg-peach: #FFEFE0;
+  --bg-lavender-soft: #F1EAFF;
+  --bg-sky-soft: #EAF6FD;
+  --bg-pink-soft: #FDF0F6;
+  --bg-mint-soft: #E8F8EE;
 
   --surface-white: #FFFFFF;
-  --card-white: rgba(255, 255, 255, 0.86);
-  --surface-cream: #FFF9F2;
-  --surface-cream-dim: #F5E8DC;
-  --border-lavender: #CDBDF5;
-  --border-lavender-soft: rgba(205, 189, 245, 0.72);
+  --card-white: rgba(255, 255, 255, 0.80);
+  --surface-cream: #FFF8F0;
+  --surface-cream-dim: #F2E6DA;
+  --border-lavender: #CBB9F6;
+  --border-lavender-soft: rgba(203, 185, 246, 0.72);
 
   /* Deep Indigo Ink (never pure black) */
   --ink-outline: #3B2A63;
   --ink-body: #3B2A63;
-  --ink-muted: #615188;
+  --ink-muted: #5F4E87;
   --ink-soft-border: rgba(59, 42, 99, 0.14);
 
-  /* Pastel Code Quest Core Accents */
-  --purple: #7C5CE0;
-  --purple-hover: #8B6EE8;
-  --purple-deep: #5B3F8C;
-  --purple-shadow: #4D329E;
+  /* Code Kingdom UI Accent Tokens */
+  --purple: #784EE6;
+  --purple-hover: #8B63F0;
+  --purple-deep: #4F2C9E;
+  --purple-shadow: #42228B;
 
-  --yellow: #FFC93C;
-  --yellow-hover: #FFD563;
-  --yellow-orange: #FF9F1C;
-  --yellow-deep: #D98007;
+  --yellow: #FFE69A;
+  --yellow-hover: #FFEBB0;
+  --yellow-orange: #FFAA36;
+  --yellow-deep: #C97D0C;
 
-  --coral: #FF8B5E;
-  --coral-hover: #FFA480;
-  --coral-deep: #D65B2D;
+  --coral: #FF9478;
+  --coral-hover: #FFA992;
+  --coral-deep: #CC5E42;
 
-  --mint: #7ED6A5;
-  --mint-hover: #96E0B7;
-  --mint-deep: #248F59;
+  --mint: #B9E8C9;
+  --mint-hover: #CBEFD7;
+  --mint-deep: #258A56;
 
-  --lavender: #D8CCFA;
-  --lavender-hover: #E5DCFD;
-  --lavender-deep: #7C5CE0;
+  --lavender: #A98BEF;
+  --lavender-hover: #BCA3F3;
+  --lavender-deep: #6C46CC;
 
-  --sky: #A6D8FF;
-  --sky-hover: #BCE2FF;
-  --sky-deep: #3C7EC4;
+  --sky: #A9DDF5;
+  --sky-hover: #BEE6F8;
+  --sky-deep: #397FB8;
 
-  --pink: #FFD1D9;
-  --pink-hover: #FFE0E6;
-  --pink-deep: #D65C7A;
-  --heart-red: #FF5C7A; /* Token defined per palette; hearts/lives UI skipped (no feature) */
+  --pink: #F5C6DE;
+  --pink-hover: #F9D7E8;
+  --pink-deep: #C95E8E;
+  --heart-red: #FF5C7A;
 
-  /* Warm Cream Code Editor Surface & High-Contrast Syntax Colors */
-  --editor-bg: #FFF9F2;
-  --editor-gutter-bg: #FFF9F2;
-  --editor-line-active: rgba(255, 209, 217, 0.42);
-  --editor-line-locked: rgba(205, 189, 245, 0.18);
-  --editor-line-hint: #FFD1D9;
-  --editor-line-error: #FFD1D9;
-  --editor-line-fixed: rgba(126, 214, 165, 0.34);
+  /* Crisp Warm Cream Code Editor Surface & High-Contrast Syntax Colors */
+  --editor-bg: #FFF8F0;
+  --editor-gutter-bg: #FFF8F0;
+  --editor-line-active: rgba(245, 198, 222, 0.42);
+  --editor-line-locked: rgba(169, 139, 239, 0.13);
+  --editor-line-hint: #FCD5E4;
+  --editor-line-error: #FCD5E4;
+  --editor-line-fixed: rgba(185, 232, 201, 0.50);
 
   --syn-plain: #3B2A63;
   --syn-keyword: #3B2A63;
@@ -78,22 +89,22 @@
   --syn-number: #9A4300;
   --syn-comment: #685985;
   --syn-brace: #4C3480;
-  --syn-paren: #5B3F8C;
+  --syn-paren: #4F2C9E;
   --syn-op: #9E3F58;
   --syn-ident: #3B2A63;
-  --syn-func: #4D2C9E;
+  --syn-func: #4F2C9E;
 
   /* Back-compat semantic aliases used in inline styles */
   --bg-navy: #FFFFFF;
-  --bg-navy-elevated: #FFF3E6;
-  --bg-navy-soft: #F2ECFF;
-  --bg-navy-deep: #ECE3FF;
+  --bg-navy-elevated: #FFF3E8;
+  --bg-navy-soft: #F1EAFF;
+  --bg-navy-deep: #E9DEFF;
   --text-on-dark: #3B2A63;
-  --text-on-dark-muted: #615188;
+  --text-on-dark-muted: #5F4E87;
   --violet: #D8CCFA;
   --violet-hover: #E5DCFD;
-  --violet-deep: #7C5CE0;
-  --surface-card: rgba(255, 255, 255, 0.88);
+  --violet-deep: #784EE6;
+  --surface-card: rgba(255, 255, 255, 0.84);
 
   /* Offline-safe Rounded UI & Code Font Stacks (no external CDN URLs) */
   --font-display: 'Baloo 2', 'Nunito', 'Segoe UI Rounded', 'Arial Rounded MT Bold', 'Trebuchet MS', system-ui, sans-serif;

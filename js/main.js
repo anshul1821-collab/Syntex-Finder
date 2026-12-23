@@ -33,8 +33,8 @@
     },
     {
       targetId: 'btn-check-code',
-      title: 'Step 3: Check Your Answer',
-      text: 'Press Check Answer! There are no lives and no game over.'
+      title: 'Step 3: Investigate & Check',
+      text: 'Press Investigate & Check! There are no lives and no game over.'
     }
   ];
 
@@ -191,6 +191,7 @@
       stage.innerHTML = UI.buildBitSvg({
         expression: expression || 'neutral',
         size: 72,
+        magnifyingGlass: expression === 'neutral' || expression === 'thinking' || !expression,
         cosmetics: State.getState().equippedCosmetics
       });
     }
@@ -399,8 +400,8 @@
     var musicBtn = $('btn-audio-music');
     var sfxBtn = $('btn-audio-sfx');
     if (muteBtn) {
-      muteBtn.textContent = s.masterMute ? '🔇' : '🔊';
       muteBtn.classList.toggle('is-muted', s.masterMute);
+      muteBtn.setAttribute('aria-pressed', s.masterMute ? 'true' : 'false');
     }
     if (musicBtn) {
       musicBtn.classList.toggle('is-muted', !s.musicEnabled || s.masterMute);
@@ -449,22 +450,29 @@
     var st = State.getState();
     $('title-bit-wrap').innerHTML = UI.buildBitSvg({
       expression: 'happy',
-      size: 165,
+      size: 190,
       waving: true,
+      magnifyingGlass: true,
       cosmetics: st.equippedCosmetics
     });
 
+    var rankName = State.getRankInfo(st.xp).name;
+    var rankLabel = $('title-rank-label');
+    if (rankLabel) rankLabel.textContent = 'Rank: ' + rankName;
+
     var hasProgress = State.hasAnySavedProgress(st);
+    var playLabel = $('title-play-label');
     var playBtn = $('btn-play-main');
     var pill = $('title-progress-pill');
     if (hasProgress) {
-      playBtn.textContent = '▶ CONTINUE ADVENTURE';
+      if (playLabel) playLabel.textContent = 'CONTINUE ADVENTURE';
+      else playBtn.textContent = '▶ CONTINUE ADVENTURE';
       var stars = State.getTotalStars(st);
-      var rank = State.getRankInfo(st.xp).name;
       pill.style.display = 'inline-flex';
-      pill.textContent = rank + ' • ★ ' + stars + '/30 • ' + st.xp + ' XP';
+      pill.textContent = rankName + ' • ★ ' + stars + '/30 • ' + st.xp + ' XP';
     } else {
-      playBtn.textContent = '▶ PLAY ADVENTURE';
+      if (playLabel) playLabel.textContent = 'PLAY ADVENTURE';
+      else playBtn.textContent = '▶ PLAY ADVENTURE';
       pill.style.display = 'none';
     }
   }
@@ -525,10 +533,19 @@
     $('story-bit-wrap').innerHTML = UI.buildBitSvg({
       expression: storyIndex === 1 || storyIndex === 2 ? 'worried' : (storyIndex === 4 ? 'celebrating' : 'happy'),
       size: 98,
+      magnifyingGlass: storyIndex !== 4,
       cosmetics: st.equippedCosmetics
     });
     speakInBubble($('story-bubble'), STORY_PANELS[storyIndex]);
     $('story-progress-dots').textContent = 'Panel ' + (storyIndex + 1) + ' of ' + STORY_PANELS.length;
+    var dotsRow = $('story-dots-row');
+    if (dotsRow) {
+      var dotsHtml = '';
+      for (var d = 0; d < STORY_PANELS.length; d++) {
+        dotsHtml += '<span class="story-dot' + (d === storyIndex ? ' is-active' : '') + '"></span>';
+      }
+      dotsRow.innerHTML = dotsHtml;
+    }
     $('btn-story-prev').disabled = storyIndex === 0;
     $('btn-story-next').textContent = storyIndex === STORY_PANELS.length - 1 ? 'Start Mission 1! →' : 'Next Panel →';
   }
@@ -790,10 +807,20 @@
     updatePresenterRibbon();
     initMissionTimerLoop();
 
+    var topBit = $('mission-top-bit');
+    if (topBit) {
+      topBit.innerHTML = UI.buildBitSvg({
+        expression: 'happy',
+        size: 38,
+        magnifyingGlass: false,
+        cosmetics: st.equippedCosmetics
+      });
+    }
+
     if (lvl.isBoss) {
       setMissionBit('thinking', 'Phase 1 first! Add the header piece and fix int man().', 'neutral');
     } else {
-      setMissionBit('neutral', 'Spot the clue and tap Check Answer!', 'neutral');
+      setMissionBit('neutral', 'Spot the clue and tap Investigate & Check!', 'neutral');
     }
 
     // Level 1 coach-mark tutorial (shown once)
@@ -814,6 +841,10 @@
     $('hud-xp').textContent = st.xp + ' XP';
     $('hud-coins').textContent = '🪙 ' + st.coins;
     $('workspace-diff-badge').textContent = diffCfg.label;
+    var rankPill = $('mission-rank-pill');
+    if (rankPill) rankPill.textContent = State.getRankInfo(st.xp).name;
+    var starsPill = $('mission-stars-pill');
+    if (starsPill) starsPill.textContent = '★ ' + State.getTotalStars(st) + ' / 30';
   }
 
   function handleCheckCode() {
@@ -985,7 +1016,7 @@
       activeEditor.setRawCode(currentLevel.canonicalCode);
       dragManager.fillCanonicalSlots();
     }
-    setMissionBit('happy', 'Puzzle filled! Tap Check Answer to test it.', 'success');
+    setMissionBit('happy', 'Puzzle filled! Tap Investigate & Check to test it.', 'success');
   }
 
   // =========================================================================
@@ -1239,7 +1270,18 @@
   function refreshLiveBitDisplays() {
     if (currentScreen === 'title') renderTitleScreen();
     else if (currentScreen === 'map') renderMapScreen();
-    else if (currentScreen === 'mission') setMissionBit('neutral');
+    else if (currentScreen === 'mission') {
+      setMissionBit('neutral');
+      var topBit = $('mission-top-bit');
+      if (topBit) {
+        topBit.innerHTML = UI.buildBitSvg({
+          expression: 'happy',
+          size: 38,
+          magnifyingGlass: false,
+          cosmetics: State.getState().equippedCosmetics
+        });
+      }
+    }
     else if (currentScreen === 'victory') renderVictoryScreen();
     else if (currentScreen === 'certificate') renderCertificateScreen();
   }
@@ -1566,6 +1608,14 @@
       Audio.playSfx('click');
       openModal('modal-about');
     });
+    var missionHomeBtn = $('btn-mission-home');
+    if (missionHomeBtn) {
+      missionHomeBtn.addEventListener('click', function () {
+        Audio.playSfx('click');
+        stopMissionTimer();
+        navigateTo('map');
+      });
+    }
     $('btn-mission-menu').addEventListener('click', function () {
       Audio.playSfx('click');
       openModal('modal-pause');
@@ -1758,6 +1808,7 @@
   function init() {
     State.loadFromStorage();
     UI.renderLabBackground($('lab-bg'));
+    if (UI.renderWelcomeScenery) UI.renderWelcomeScenery($('welcome-scenery'));
     confetti = UI.createConfettiEngine($('confetti-canvas'));
     bindEvents();
 
