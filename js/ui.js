@@ -6,16 +6,16 @@
   'use strict';
 
   var DISTRICTS = [
-    { id: 1, name: 'Welcome Gate', region: 'Semicolon Forest', x: 95, y: 342, accent: '#FFE69A' },
-    { id: 2, name: 'Printer Workshop', region: 'Semicolon Forest', x: 202, y: 266, accent: '#FFB399' },
-    { id: 3, name: 'The Bridge', region: 'Bracket Castle', x: 316, y: 318, accent: '#B9E8C9' },
-    { id: 4, name: 'The Library', region: 'Bracket Castle', x: 430, y: 218, accent: '#C9B7F5' },
-    { id: 5, name: 'The Engine Room', region: 'Variable Village', x: 540, y: 292, accent: '#F5C6DE' },
-    { id: 6, name: 'Variable Vault', region: 'Variable Village', x: 646, y: 190, accent: '#A9DDF5' },
-    { id: 7, name: 'Clockwork Factory', region: 'Function Tower', x: 756, y: 268, accent: '#FFE69A' },
-    { id: 8, name: 'Crossroads Tower', region: 'Function Tower', x: 866, y: 172, accent: '#FFB399' },
-    { id: 9, name: 'Academy Tower', region: 'Debugging Dungeon', x: 970, y: 248, accent: '#C9B7F5' },
-    { id: 10, name: 'Royal Castle', region: 'Debugging Dungeon', x: 1084, y: 128, accent: '#F5C6DE' }
+    { id: 1, name: 'Welcome Gate', region: 'Semicolon Forest', x: 95, y: 342, px: 11.8, py: 79, bx: 11.8, by: 87, bitSide: 'right', accent: '#FFE69A' },
+    { id: 2, name: 'Printer Workshop', region: 'Semicolon Forest', x: 202, y: 266, px: 16.5, py: 54, bx: 16.5, by: 67, bitSide: 'right', accent: '#FFB399' },
+    { id: 3, name: 'The Bridge', region: 'Bracket Castle', x: 316, y: 318, px: 29.8, py: 79, bx: 29.8, by: 88, bitSide: 'right', accent: '#B9E8C9' },
+    { id: 4, name: 'The Library', region: 'Bracket Castle', x: 430, y: 218, px: 34.4, py: 40, bx: 34.4, by: 52, bitSide: 'right', accent: '#C9B7F5' },
+    { id: 5, name: 'The Engine Room', region: 'Variable Village', x: 540, y: 292, px: 46.2, py: 64, bx: 46.2, by: 76, bitSide: 'right', accent: '#F5C6DE' },
+    { id: 6, name: 'Variable Vault', region: 'Variable Village', x: 646, y: 190, px: 56.4, py: 40, bx: 56.4, by: 53, bitSide: 'left', accent: '#A9DDF5' },
+    { id: 7, name: 'Clockwork Factory', region: 'Function Tower', x: 756, y: 268, px: 64.5, py: 68, bx: 64.5, by: 82, bitSide: 'left', accent: '#FFE69A' },
+    { id: 8, name: 'Crossroads Tower', region: 'Function Tower', x: 866, y: 172, px: 72.8, py: 35, bx: 72.8, by: 50, bitSide: 'left', accent: '#FFB399' },
+    { id: 9, name: 'Academy Tower', region: 'Debugging Dungeon', x: 970, y: 248, px: 86.2, py: 64, bx: 86.2, by: 78, bitSide: 'left', accent: '#C9B7F5' },
+    { id: 10, name: 'Royal Castle', region: 'Debugging Dungeon', x: 1084, y: 128, px: 88.2, py: 25, bx: 88.2, by: 40, bitSide: 'left', accent: '#F5C6DE' }
   ];
 
   function esc(str) {
@@ -915,168 +915,307 @@
   }
 
   /**
-   * Magical Code Kingdom Adventure Map (5 fantasy regions, 10 unlocked nodes, castles & glowing trail)
+   * Illustrated Cartoon Code Kingdom Adventure Map
+   * Layers interactive 3D badges, live ambient animations, Bit companion,
+   * and glassmorphic Location Cards over assets/code-kingdom-map.jpg.
    */
+  function buildMapStarsHtml(bestStars) {
+    var out = '';
+    for (var s = 0; s < 3; s++) {
+      out += '<span class="cm-star' + (s < bestStars ? ' is-earned' : '') + '" aria-hidden="true">★</span>';
+    }
+    return out;
+  }
+
+  function buildMapTrailSvg(state) {
+    var pts = DISTRICTS.map(function (d) {
+      return {
+        id: d.id,
+        x: d.px * 10,
+        y: (d.by - 2) * 5.625,
+        done: Boolean(state.levels[String(d.id)] && state.levels[String(d.id)].completed)
+      };
+    });
+    var segs = '';
+    for (var i = 0; i < pts.length - 1; i++) {
+      var a = pts[i];
+      var b = pts[i + 1];
+      var mx = (a.x + b.x) / 2;
+      var curveY = a.y + (b.y - a.y) * 0.5 + (i % 2 === 0 ? -24 : 26);
+      var dStr = 'M ' + a.x.toFixed(1) + ' ' + a.y.toFixed(1) +
+        ' Q ' + mx.toFixed(1) + ' ' + curveY.toFixed(1) + ', ' + b.x.toFixed(1) + ' ' + b.y.toFixed(1);
+      var cls = a.done ? 'cm-trail-seg is-done' : 'cm-trail-seg';
+      segs += '<path class="' + cls + '" d="' + dStr + '"/>';
+    }
+    return '<svg class="cm-trail-svg" viewBox="0 0 1000 562.5" preserveAspectRatio="none" aria-hidden="true">' +
+      segs +
+    '</svg>';
+  }
+
+  function buildMapAmbientHtml() {
+    return (
+      '<div class="cm-ambient" aria-hidden="true">' +
+        // Glowing golden sun aura (matches painted upper-left sun)
+        '<div class="cm-sun-glow"></div>' +
+        // Subtle drifting sky cloud wisps
+        '<span class="cm-cloud cm-cloud--1"></span>' +
+        '<span class="cm-cloud cm-cloud--2"></span>' +
+        // Crossing tiny birds
+        '<svg class="cm-bird cm-bird--1" width="32" height="14" viewBox="0 0 32 14"><path d="M2 10 Q9 2 16 8 Q23 2 30 10" fill="none" stroke="#6B5A94" stroke-width="2" stroke-linecap="round"/></svg>' +
+        '<svg class="cm-bird cm-bird--2" width="24" height="12" viewBox="0 0 32 14"><path d="M2 10 Q9 2 16 8 Q23 2 30 10" fill="none" stroke="#7E6AA8" stroke-width="2" stroke-linecap="round"/></svg>' +
+        // Fluttering butterflies
+        '<svg class="cm-butterfly cm-butterfly--1" width="22" height="18" viewBox="0 0 24 20"><ellipse cx="8" cy="8" rx="6" ry="5" fill="#F5C6DE" stroke="#6E4E8E" stroke-width="1"/><ellipse cx="16" cy="8" rx="6" ry="5" fill="#FFE69A" stroke="#6E4E8E" stroke-width="1"/><ellipse cx="8" cy="14" rx="4" ry="3.5" fill="#A9DDF5"/><ellipse cx="16" cy="14" rx="4" ry="3.5" fill="#F5C6DE"/><line x1="12" y1="5" x2="12" y2="17" stroke="#5B3F8C" stroke-width="1.6" stroke-linecap="round"/></svg>' +
+        '<svg class="cm-butterfly cm-butterfly--2" width="18" height="15" viewBox="0 0 24 20"><ellipse cx="8" cy="8" rx="6" ry="5" fill="#B9E8C9" stroke="#3E7A60" stroke-width="1"/><ellipse cx="16" cy="8" rx="6" ry="5" fill="#C9B7F5" stroke="#5B3F8C" stroke-width="1"/><ellipse cx="8" cy="14" rx="4" ry="3.5" fill="#FFE69A"/><ellipse cx="16" cy="14" rx="4" ry="3.5" fill="#B9E8C9"/><line x1="12" y1="5" x2="12" y2="17" stroke="#3E7A60" stroke-width="1.6" stroke-linecap="round"/></svg>' +
+        // Rising soft smoke puffs from Printer Workshop & Clockwork Factory chimneys
+        '<span class="cm-smoke cm-smoke--p1"></span><span class="cm-smoke cm-smoke--p2"></span>' +
+        '<span class="cm-smoke cm-smoke--c1"></span><span class="cm-smoke cm-smoke--c2"></span>' +
+        // Shimmering flowing brook ripples under The Bridge
+        '<span class="cm-water cm-water--1"></span><span class="cm-water cm-water--2"></span><span class="cm-water cm-water--3"></span>' +
+        // Magical sparkles over Library, Variable Vault, Function Tower & Royal Castle
+        '<span class="cm-sparkle cm-sparkle--lib">✦</span>' +
+        '<span class="cm-sparkle cm-sparkle--vault">✧</span>' +
+        '<span class="cm-sparkle cm-sparkle--tower">✦</span>' +
+        '<span class="cm-sparkle cm-sparkle--castle1">★</span>' +
+        '<span class="cm-sparkle cm-sparkle--castle2">✦</span>' +
+        '<span class="cm-sparkle cm-sparkle--castle3">✧</span>' +
+      '</div>'
+    );
+  }
+
+  function pickBitReaction(dist, isDone, isCurrent, isLocked) {
+    if (isLocked) return 'Finish the mission before this one to unlock ' + dist.name + '!';
+    if (dist.id === 10 && !isDone) return 'The final showdown! Ready for the Royal Castle?';
+    if (isDone) return 'Great work, detective! Want to replay ' + dist.name + '?';
+    if (isCurrent) return 'Your next mystery awaits at ' + dist.name + '!';
+    return 'Let\'s explore ' + dist.name + '!';
+  }
+
   function renderKingdomMapSvg(container, state, isPresenter, onNodeSelect) {
     if (!container) return;
 
-    var ink = '#3B2A63';
     var completedCount = 0;
     for (var c = 1; c <= 10; c++) {
       if (state.levels[String(c)] && state.levels[String(c)].completed) completedCount++;
     }
 
-    var pathD = 'M ' + DISTRICTS[0].x + ' ' + DISTRICTS[0].y;
-    for (var pi = 1; pi < DISTRICTS.length; pi++) {
-      var pPrev = DISTRICTS[pi - 1];
-      var pCur = DISTRICTS[pi];
-      var cMid = (pPrev.x + pCur.x) / 2;
-      pathD += ' C ' + cMid.toFixed(1) + ' ' + pPrev.y + ', ' + cMid.toFixed(1) + ' ' + pCur.y + ', ' + pCur.x + ' ' + pCur.y;
-    }
-
     var currentMission = 10;
     for (var m = 1; m <= 10; m++) {
-      if (!state.levels[String(m)].completed) {
+      if (!state.levels[String(m)] || !state.levels[String(m)].completed) {
         currentMission = m;
         break;
       }
     }
 
-    var districtBuildings = DISTRICTS.map(function (d) {
-      var done = Boolean(state.levels[String(d.id)] && state.levels[String(d.id)].completed);
-      var bFill = done ? d.accent : '#F3EBFC';
-      var roofFill = done ? '#A98BEF' : '#D5C9EE';
-      var winFill = done ? '#FFFDF5' : '#E3DAF5';
-      var flagSvg = done
-        ? '<line x1="' + (d.x + 18) + '" y1="' + (d.y - 52) + '" x2="' + (d.x + 18) + '" y2="' + (d.y - 70) + '" stroke="' + ink + '" stroke-width="2"/>' +
-          '<polygon points="' + (d.x + 18) + ',' + (d.y - 70) + ' ' + (d.x + 32) + ',' + (d.y - 65) + ' ' + (d.x + 18) + ',' + (d.y - 60) + '" fill="#FFE69A" stroke="' + ink + '" stroke-width="1"/>'
-        : '';
+    var levelsMod = root.SyntaxLevels;
+    var stateMod = root.SyntaxState;
 
-      if (d.id === 10) {
-        return (
-          '<g>' +
-            '<rect x="' + (d.x - 42) + '" y="' + (d.y - 72) + '" width="84" height="54" rx="8" fill="' + (done ? '#FFE69A' : '#EFE4F8') + '" stroke="' + ink + '" stroke-width="2.4"/>' +
-            '<polygon points="' + (d.x - 48) + ',' + (d.y - 72) + ' ' + d.x + ',' + (d.y - 110) + ' ' + (d.x + 48) + ',' + (d.y - 72) + '" fill="' + (done ? '#F5A6CC' : '#B596E8') + '" stroke="' + ink + '" stroke-width="2.4"/>' +
-            '<line x1="' + d.x + '" y1="' + (d.y - 110) + '" x2="' + d.x + '" y2="' + (d.y - 124) + '" stroke="' + ink + '" stroke-width="2.4"/>' +
-            '<polygon points="' + d.x + ',' + (d.y - 124) + ' ' + (d.x + 18) + ',' + (d.y - 118) + ' ' + d.x + ',' + (d.y - 112) + '" fill="#FFE69A"/>' +
-            '<rect x="' + (d.x - 11) + '" y="' + (d.y - 46) + '" width="22" height="28" rx="10" fill="' + (done ? '#B9E8C9' : '#D2C4EB') + '" stroke="' + ink + '" stroke-width="2"/>' +
-          '</g>'
-        );
-      }
-
-      return (
-        '<g>' +
-          flagSvg +
-          '<rect x="' + (d.x - 24) + '" y="' + (d.y - 52) + '" width="48" height="34" rx="8" fill="' + bFill + '" stroke="' + ink + '" stroke-width="2"/>' +
-          '<polygon points="' + (d.x - 28) + ',' + (d.y - 51) + ' ' + d.x + ',' + (d.y - 68) + ' ' + (d.x + 28) + ',' + (d.y - 51) + '" fill="' + roofFill + '" stroke="' + ink + '" stroke-width="2"/>' +
-          '<rect x="' + (d.x - 7) + '" y="' + (d.y - 42) + '" width="14" height="14" rx="5" fill="' + winFill + '" stroke="' + ink + '" stroke-width="1.6"/>' +
-        '</g>'
-      );
-    }).join('');
-
-    var nodesMarkup = DISTRICTS.map(function (d) {
+    var landmarksHtml = DISTRICTS.map(function (d) {
       var lvlEntry = state.levels[String(d.id)] || { completed: false, bestStars: 0 };
-      var status = lvlEntry.completed ? 'completed' : 'available';
-      var fill = status === 'completed' ? '#8BE0B0' : d.accent;
-      var textColor = ink;
+      var isUnlocked = (stateMod && typeof stateMod.isLevelUnlocked === 'function')
+        ? stateMod.isLevelUnlocked(d.id)
+        : true;
+      var isDone = Boolean(lvlEntry.completed);
+      var isCurrent = isUnlocked && !isDone && d.id === currentMission;
+      var stateCls = !isUnlocked ? 'is-locked' : (isDone ? 'is-completed' : (isCurrent ? 'is-current' : 'is-open'));
+      if (d.id === 10) stateCls += ' is-boss-castle';
 
-      var starsStr = '';
-      for (var s = 0; s < 3; s++) {
-        var sx = d.x - 16 + s * 16;
-        var sy = d.y + 32;
-        var sFill = s < lvlEntry.bestStars ? '#FFC93C' : '#F3EBFC';
-        var sStroke = s < lvlEntry.bestStars ? '#C97A0C' : '#C9B7F5';
-        starsStr += '<polygon points="' + sx + ',' + (sy - 6) + ' ' + (sx + 2) + ',' + (sy - 2) + ' ' + (sx + 6) + ',' + (sy - 1) + ' ' + (sx + 3) + ',' + (sy + 2) + ' ' + (sx + 4) + ',' + (sy + 6) + ' ' + sx + ',' + (sy + 4) + ' ' + (sx - 4) + ',' + (sy + 6) + ' ' + (sx - 3) + ',' + (sy + 2) + ' ' + (sx - 6) + ',' + (sy - 1) + ' ' + (sx - 2) + ',' + (sy - 2) + '" fill="' + sFill + '" stroke="' + sStroke + '" stroke-width="1.4"/>';
-      }
+      var badgeInner = !isUnlocked
+        ? '<span class="cm-lock-ico" aria-hidden="true">🔒</span>'
+        : (isDone
+          ? '<span class="cm-num">' + d.id + '</span><span class="cm-done-tick" aria-hidden="true">✓</span>'
+          : '<span class="cm-num">' + d.id + '</span>');
 
-      var labelSuffix = status === 'completed' ? ('Completed, ' + lvlEntry.bestStars + ' of 3 stars') : 'Available';
+      var ariaStatus = !isUnlocked
+        ? 'Locked'
+        : (isDone ? ('Completed, ' + lvlEntry.bestStars + ' of 3 stars') : (isCurrent ? 'Current mission' : 'Available'));
+
+      var labelPlacement = (d.id === 1 || d.id === 3 || d.id === 7) ? ' is-label-top' : '';
 
       return (
-        '<g class="map-node-btn" data-level-node="' + d.id + '" tabindex="0" role="button" aria-label="Level ' + d.id + ': ' + esc(d.name) + ' (' + esc(d.region) + ', ' + labelSuffix + ')">' +
-          '<circle cx="' + d.x + '" cy="' + (d.y + 4) + '" r="24" fill="rgba(79,44,158,0.18)"/>' +
-          '<circle class="node-ring" cx="' + d.x + '" cy="' + d.y + '" r="24" fill="' + fill + '" stroke="' + ink + '" stroke-width="2.8"/>' +
-          '<circle cx="' + d.x + '" cy="' + d.y + '" r="19" fill="none" stroke="rgba(255,255,255,0.65)" stroke-width="1.8"/>' +
-          '<text x="' + d.x + '" y="' + (d.y + 6) + '" text-anchor="middle" font-family="Trebuchet MS, sans-serif" font-weight="900" font-size="18" fill="' + textColor + '">' + d.id + '</text>' +
-          '<rect x="' + (d.x - 60) + '" y="' + (d.y + 43) + '" width="120" height="22" rx="11" fill="rgba(255,255,255,0.94)" stroke="#C9B7F5" stroke-width="1.8"/>' +
-          '<text x="' + d.x + '" y="' + (d.y + 57.5) + '" text-anchor="middle" font-family="Segoe UI, sans-serif" font-weight="800" font-size="10.2" fill="' + ink + '">' + esc(d.name) + '</text>' +
-          starsStr +
-        '</g>'
+        '<button type="button" class="cm-landmark ' + stateCls + labelPlacement + '"' +
+          ' data-level-node="' + d.id + '"' +
+          ' style="left:' + d.px + '%; top:' + d.py + '%;"' +
+          ' aria-label="Level ' + d.id + ': ' + esc(d.name) + ' (' + esc(d.region) + ', ' + ariaStatus + '). Click to inspect mission.">' +
+          '<span class="cm-hover-halo" aria-hidden="true"></span>' +
+          (isCurrent ? '<span class="cm-current-arrow" aria-hidden="true">▼</span>' : '') +
+          (d.id === 10 ? '<span class="cm-royal-crown" aria-hidden="true">♛</span>' : '') +
+          '<span class="cm-badge">' + badgeInner + '</span>' +
+          '<span class="cm-stars">' + buildMapStarsHtml(lvlEntry.bestStars || 0) + '</span>' +
+          '<span class="cm-nameplate">' + esc(d.name) + '</span>' +
+        '</button>'
       );
     }).join('');
 
     var curDist = DISTRICTS[currentMission - 1] || DISTRICTS[0];
-    var bitInner = buildBitSvg({ expression: completedCount === 10 ? 'celebrating' : 'happy', size: 54, cosmetics: state.equippedCosmetics, magnifyingGlass: true })
-      .replace(/<svg[^>]*>|<\/svg>/g, '');
+    var defaultBitText = completedCount === 10
+      ? 'All 10 locations restored! Replay any mission!'
+      : (completedCount === 9
+        ? 'One more adventure to go — the Royal Castle!'
+        : 'Your next mystery awaits at ' + curDist.name + '!');
 
-    var regionChips =
-      '<g font-family="Segoe UI, sans-serif" font-weight="800" font-size="10.5" fill="#4F2C9E">' +
-        '<rect x="52" y="138" width="142" height="22" rx="11" fill="rgba(255,255,255,0.84)" stroke="#B9E8C9" stroke-width="1.6"/>' +
-        '<text x="123" y="153" text-anchor="middle">Semicolon Forest</text>' +
-        '<rect x="292" y="116" width="132" height="22" rx="11" fill="rgba(255,255,255,0.84)" stroke="#C9B7F5" stroke-width="1.6"/>' +
-        '<text x="358" y="131" text-anchor="middle">Bracket Castle</text>' +
-        '<rect x="526" y="96" width="134" height="22" rx="11" fill="rgba(255,255,255,0.84)" stroke="#F5C6DE" stroke-width="1.6"/>' +
-        '<text x="593" y="111" text-anchor="middle">Variable Village</text>' +
-        '<rect x="748" y="78" width="130" height="22" rx="11" fill="rgba(255,255,255,0.84)" stroke="#FFE69A" stroke-width="1.6"/>' +
-        '<text x="813" y="93" text-anchor="middle">Function Tower</text>' +
-        '<rect x="880" y="28" width="146" height="22" rx="11" fill="rgba(255,255,255,0.90)" stroke="#F5A6CC" stroke-width="1.6"/>' +
-        '<text x="953" y="43" text-anchor="middle">Debugging Dungeon</text>' +
-      '</g>';
+    var bitLeft = curDist.bitSide === 'left' ? Math.max(8, curDist.px - 9.8) : Math.min(91, curDist.px + 8.6);
+    var bitTop = Math.min(84, Math.max(20, curDist.py + 0.5));
+    var bitAlignCls = curDist.bitSide === 'left' ? ' is-bubble-left' : ' is-bubble-right';
+
+    var bitSvg = buildBitSvg({
+      expression: completedCount === 10 ? 'celebrating' : 'happy',
+      size: 68,
+      magnifyingGlass: true,
+      cosmetics: state.equippedCosmetics
+    });
+
+    var regionTagsHtml =
+      '<div class="cm-regions-bar" aria-hidden="true">' +
+        '<span class="cm-region-pill cm-region-pill--forest">Semicolon Forest</span>' +
+        '<span class="cm-region-pill cm-region-pill--castle">Bracket Castle</span>' +
+        '<span class="cm-region-pill cm-region-pill--village">Variable Village</span>' +
+        '<span class="cm-region-pill cm-region-pill--tower">Function Tower</span>' +
+        '<span class="cm-region-pill cm-region-pill--boss">Debugging Dungeon</span>' +
+      '</div>';
 
     container.innerHTML =
-      '<svg class="map-svg" viewBox="0 0 1180 436" role="group" aria-label="Code Kingdom Map with 10 districts across 5 regions">' +
-        '<defs>' +
-          '<linearGradient id="mapSky" x1="0%" y1="0%" x2="100%" y2="100%">' +
-            '<stop offset="0%" stop-color="#DDD5F8"/>' +
-            '<stop offset="42%" stop-color="#FBE0EE"/>' +
-            '<stop offset="100%" stop-color="#D6ECFC"/>' +
-          '</linearGradient>' +
-          '<linearGradient id="rainbowPath" x1="0%" y1="0%" x2="100%" y2="0%">' +
-            '<stop offset="0%" stop-color="#FFE69A"/>' +
-            '<stop offset="28%" stop-color="#F5C6DE"/>' +
-            '<stop offset="55%" stop-color="#B9E8C9"/>' +
-            '<stop offset="78%" stop-color="#A98BEF"/>' +
-            '<stop offset="100%" stop-color="#FFC93C"/>' +
-          '</linearGradient>' +
-        '</defs>' +
-        '<rect width="1180" height="436" rx="22" fill="url(#mapSky)"/>' +
-        '<circle cx="106" cy="64" r="34" fill="#FFE69A" opacity="0.92"/>' +
-        '<g fill="#FFFFFF" opacity="0.88">' +
-          '<ellipse cx="320" cy="66" rx="48" ry="18"/><ellipse cx="352" cy="56" rx="30" ry="18"/>' +
-          '<ellipse cx="725" cy="54" rx="54" ry="18"/><ellipse cx="762" cy="46" rx="28" ry="18"/>' +
-        '</g>' +
-        '<g font-family="monospace" font-weight="900" fill="#784EE6" opacity="0.22" font-size="22">' +
-          '<text x="208" y="88">{}</text><text x="488" y="72">;</text><text x="898" y="64">&lt;/&gt;</text>' +
-        '</g>' +
-        '<path d="M0 302 Q280 228 580 296 T1180 248 L1180 436 L0 436 Z" fill="#C8EED6" opacity="0.9"/>' +
-        '<path d="M0 356 Q420 298 820 352 T1180 318 L1180 436 L0 436 Z" fill="#9EE0AC" opacity="0.88"/>' +
-        '<g opacity="0.82">' +
-          '<rect x="40" y="346" width="6" height="22" rx="2" fill="#6D5E68"/><circle cx="43" cy="332" r="16" fill="#65B88B"/>' +
-          '<rect x="148" y="370" width="6" height="20" rx="2" fill="#6D5E68"/><circle cx="151" cy="356" r="14" fill="#58A889"/>' +
-          '<rect x="242" y="352" width="6" height="22" rx="2" fill="#6D5E68"/><circle cx="245" cy="338" r="15" fill="#73C492"/>' +
-        '</g>' +
-        regionChips +
-        '<path d="' + pathD + '" fill="none" stroke="rgba(255,255,255,0.92)" stroke-width="24" stroke-linecap="round"/>' +
-        '<path d="' + pathD + '" fill="none" stroke="url(#rainbowPath)" stroke-width="12" stroke-dasharray="18 12" stroke-linecap="round"/>' +
-        districtBuildings +
-        nodesMarkup +
-        '<g transform="translate(' + Math.max(8, curDist.x - 86) + ',' + Math.max(6, curDist.y - 34) + ') scale(0.42)">' +
-          bitInner +
-        '</g>' +
-      '</svg>';
+      '<div class="kingdom-map-stage" role="group" aria-label="Illustrated Code Kingdom Map with 10 interactive landmarks">' +
+        '<img class="kingdom-map-art" src="assets/code-kingdom-map.jpg" alt="Code Kingdom painted cartoon map" draggable="false">' +
+        buildMapAmbientHtml() +
+        buildMapTrailSvg(state) +
+        regionTagsHtml +
+        '<div class="cm-landmarks-layer">' + landmarksHtml + '</div>' +
+        '<div class="cm-bit-companion' + bitAlignCls + '" id="cm-bit-companion" style="left:' + bitLeft + '%; top:' + bitTop + '%;" aria-hidden="true">' +
+          '<div class="cm-bit-bubble" id="cm-bit-bubble">' + esc(defaultBitText) + '</div>' +
+          '<div class="cm-bit-avatar">' + bitSvg + '</div>' +
+        '</div>' +
+        '<div class="cm-location-backdrop" id="cm-location-backdrop"></div>' +
+        '<div class="cm-location-card" id="cm-location-card" role="dialog" aria-modal="false" aria-hidden="true" aria-labelledby="cm-card-title"></div>' +
+      '</div>';
 
-    container.querySelectorAll('[data-level-node]').forEach(function (el) {
-      function activate() {
-        var lvlId = Number(el.getAttribute('data-level-node'));
-        if (typeof onNodeSelect === 'function') onNodeSelect(lvlId);
+    var stageEl = container.querySelector('.kingdom-map-stage');
+    var bitEl = container.querySelector('#cm-bit-companion');
+    var bitBubble = container.querySelector('#cm-bit-bubble');
+    var cardEl = container.querySelector('#cm-location-card');
+    var cardBackdrop = container.querySelector('#cm-location-backdrop');
+
+    function closeLocationCard() {
+      if (!cardEl) return;
+      cardEl.classList.remove('is-open');
+      cardEl.setAttribute('aria-hidden', 'true');
+      if (cardBackdrop) cardBackdrop.classList.remove('is-open');
+    }
+
+    function openLocationCard(lvlId) {
+      var dist = DISTRICTS.filter(function (x) { return x.id === lvlId; })[0];
+      if (!dist || !cardEl) return;
+      var lvlData = (levelsMod && levelsMod.getLevelById) ? levelsMod.getLevelById(lvlId) : null;
+      var entry = state.levels[String(lvlId)] || { completed: false, bestStars: 0 };
+      var unlocked = (stateMod && typeof stateMod.isLevelUnlocked === 'function') ? stateMod.isLevelUnlocked(lvlId) : true;
+      var isDone = Boolean(entry.completed);
+      var statusText = !unlocked ? 'Locked' : (isDone ? 'Completed' : 'Ready to Investigate');
+      var statusCls = !unlocked ? 'pill--navy' : (isDone ? 'pill--mint' : 'pill--yellow');
+      var puzzleBadge = (lvlData && lvlData.puzzle && lvlData.puzzle.badge) ? lvlData.puzzle.badge : 'Coding Puzzle';
+      var missionTitle = lvlData ? lvlData.title : dist.name;
+      var storyText = lvlData ? lvlData.story : 'Repair the broken C program to restore this district!';
+
+      // Compute clamped zoomed-in crop framing so painted landmark sits centered with ZERO empty edges
+      var scale = 2.5;
+      var maxShift = (scale - 1) * 50;
+      var tx = Math.max(0, Math.min(100, dist.px));
+      var ty = Math.max(0, Math.min(100, dist.py));
+      var offsetX = Math.max(-maxShift, Math.min(maxShift, (50 - tx) * scale));
+      var offsetY = Math.max(-maxShift, Math.min(maxShift, (50 - ty) * scale));
+
+      cardEl.innerHTML =
+        '<div class="cm-card-thumb">' +
+          '<img class="cm-card-thumb-img" src="assets/code-kingdom-map.jpg" alt="' + esc(dist.name) + ' preview" draggable="false"' +
+            ' style="transform: translate(' + offsetX.toFixed(1) + '%, ' + offsetY.toFixed(1) + '%) scale(' + scale + ');">' +
+          '<span class="cm-card-lvl-tag">LEVEL ' + dist.id + '</span>' +
+          '<button type="button" class="cm-card-close" id="cm-card-close-btn" aria-label="Close location card">✕</button>' +
+        '</div>' +
+        '<div class="cm-card-body">' +
+          '<div class="cm-card-pills">' +
+            '<span class="pill pill--sky">' + esc(dist.region) + '</span>' +
+            '<span class="pill ' + statusCls + '">' + esc(statusText) + '</span>' +
+          '</div>' +
+          '<h3 id="cm-card-title" class="cm-card-title">' + esc(dist.name) + '</h3>' +
+          '<div class="cm-card-mission">' + esc(missionTitle) + ' • <span>' + esc(puzzleBadge) + '</span></div>' +
+          '<p class="cm-card-desc">' + esc(storyText) + '</p>' +
+          '<div class="cm-card-footer">' +
+            '<div class="cm-card-stars">' + buildMapStarsHtml(entry.bestStars || 0) + ' <span>' + (entry.bestStars || 0) + ' / 3</span></div>' +
+            '<button type="button" id="cm-card-play-btn" class="btn btn--primary cm-card-play"' + (!unlocked ? ' disabled' : '') + '>' +
+              (!unlocked ? '🔒 Locked' : (isDone ? '↺ Replay Mission' : '▶ Play Mission')) +
+            '</button>' +
+          '</div>' +
+        '</div>';
+
+      cardEl.classList.add('is-open');
+      cardEl.setAttribute('aria-hidden', 'false');
+      if (cardBackdrop) cardBackdrop.classList.add('is-open');
+
+      var closeBtn = cardEl.querySelector('#cm-card-close-btn');
+      if (closeBtn) closeBtn.addEventListener('click', closeLocationCard);
+
+      var playBtn = cardEl.querySelector('#cm-card-play-btn');
+      if (playBtn) {
+        playBtn.addEventListener('click', function () {
+          closeLocationCard();
+          if (typeof onNodeSelect === 'function') onNodeSelect(lvlId);
+        });
+        playBtn.focus();
       }
-      el.addEventListener('click', activate);
-      el.addEventListener('keydown', function (ev) {
-        if (ev.key === 'Enter' || ev.key === ' ') {
-          ev.preventDefault();
-          activate();
+    }
+
+    if (cardBackdrop) cardBackdrop.addEventListener('click', closeLocationCard);
+    if (stageEl) {
+      stageEl.addEventListener('keydown', function (ev) {
+        if (ev.key === 'Escape' && cardEl && cardEl.classList.contains('is-open')) {
+          ev.stopPropagation();
+          closeLocationCard();
         }
       });
+    }
+
+    container.querySelectorAll('[data-level-node]').forEach(function (el) {
+      var lvlId = Number(el.getAttribute('data-level-node'));
+      var dist = DISTRICTS.filter(function (x) { return x.id === lvlId; })[0];
+      var entry = state.levels[String(lvlId)] || { completed: false };
+      var unlocked = (stateMod && typeof stateMod.isLevelUnlocked === 'function') ? stateMod.isLevelUnlocked(lvlId) : true;
+      var isCurrent = unlocked && !entry.completed && lvlId === currentMission;
+
+      function reactHover() {
+        if (!bitBubble || !dist) return;
+        bitBubble.textContent = pickBitReaction(dist, Boolean(entry.completed), isCurrent, !unlocked);
+        if (bitEl) {
+          var bl = dist.bitSide === 'left' ? Math.max(8, dist.px - 9.8) : Math.min(91, dist.px + 8.6);
+          var bt = Math.min(84, Math.max(20, dist.py + 0.5));
+          bitEl.classList.toggle('is-bubble-left', dist.bitSide === 'left');
+          bitEl.classList.toggle('is-bubble-right', dist.bitSide !== 'left');
+          bitEl.style.left = bl + '%';
+          bitEl.style.top = bt + '%';
+          bitEl.classList.remove('is-hop');
+          void bitEl.offsetWidth;
+          bitEl.classList.add('is-hop');
+        }
+      }
+
+      el.addEventListener('mouseenter', reactHover);
+      el.addEventListener('focus', reactHover);
+      el.addEventListener('click', function (ev) {
+        ev.preventDefault();
+        if (root.SyntaxAudio) root.SyntaxAudio.playSfx('click');
+        reactHover();
+        openLocationCard(lvlId);
+      });
     });
+
+    if (stageEl) {
+      stageEl.addEventListener('mouseleave', function () {
+        if (bitBubble) bitBubble.textContent = defaultBitText;
+        if (bitEl) {
+          bitEl.classList.toggle('is-bubble-left', curDist.bitSide === 'left');
+          bitEl.classList.toggle('is-bubble-right', curDist.bitSide !== 'left');
+          bitEl.style.left = bitLeft + '%';
+          bitEl.style.top = bitTop + '%';
+        }
+      });
+    }
   }
 
   /**
