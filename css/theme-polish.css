@@ -1961,13 +1961,13 @@ textarea:focus-visible {
 }
 
 .welcome-tagline {
-  margin: 2px 0 6px;
+  margin: 2px 0 8px;
   font-family: var(--font-body);
-  font-size: 1.06rem;
+  font-size: 0.98rem;
   font-weight: 800;
-  line-height: 1.48;
+  line-height: 1.4;
   color: #342259;
-  max-width: 470px;
+  max-width: 100%;
   text-shadow: 0 1px 0 rgba(255, 255, 255, 0.96),
                0 0 10px rgba(255, 250, 240, 0.94),
                0 0 20px rgba(255, 248, 234, 0.85);
