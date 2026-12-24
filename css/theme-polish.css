@@ -1782,13 +1782,94 @@ textarea:focus-visible {
   z-index: 0;
   pointer-events: none;
   overflow: hidden;
-  background: linear-gradient(135deg, #D7D0F5 0%, #FBDCE8 55%, #D7CDF6 100%);
+  background: linear-gradient(180deg, #E6DDF7 0%, #FDE5EC 38%, #C6E8B8 78%, #8FCC8C 100%);
 }
 
-.welcome-scenery svg {
-  display: block;
+.welcome-scenery-art {
+  position: absolute;
+  inset: 0;
   width: 100%;
   height: 100%;
+  object-fit: cover;
+  object-position: center 48%;
+  display: block;
+  pointer-events: none;
+  user-select: none;
+  filter: saturate(1.04) brightness(1.02);
+}
+
+/* Soft storybook morning-mist veil behind left hero text only — keeps castles, river, hills & bridge vivid */
+.welcome-scenery-veil {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse 49% 56% at 21% 45%, rgba(255, 250, 240, 0.72) 0%, rgba(255, 246, 232, 0.34) 55%, rgba(255, 246, 232, 0) 84%),
+    linear-gradient(180deg, rgba(255, 249, 242, 0.16) 0%, rgba(255, 249, 242, 0) 36%, rgba(120, 178, 128, 0.08) 100%);
+}
+
+.welcome-ambient {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.welcome-sun-glow {
+  left: 17.5%;
+  top: 15%;
+  width: 24%;
+}
+
+.welcome-mote {
+  position: absolute;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #FFF6C2;
+  box-shadow: 0 0 10px 3px rgba(255, 224, 108, 0.72);
+  opacity: 0.75;
+  animation: welcomeMoteFloat 7.5s ease-in-out infinite;
+}
+.welcome-mote--1 { left: 16%; top: 64%; animation-delay: 0s; }
+.welcome-mote--2 { left: 38%; top: 52%; background: #D9F7FF; box-shadow: 0 0 10px 3px rgba(169, 221, 245, 0.80); animation-delay: 1.4s; }
+.welcome-mote--3 { left: 49%; top: 44%; animation-delay: 2.8s; }
+.welcome-mote--4 { left: 66%; top: 42%; background: #FFE2F2; box-shadow: 0 0 10px 3px rgba(245, 198, 222, 0.85); animation-delay: 4.1s; }
+.welcome-mote--5 { left: 79%; top: 56%; animation-delay: 2.2s; }
+.welcome-mote--6 { left: 90%; top: 46%; background: #D6FCE5; box-shadow: 0 0 10px 3px rgba(185, 232, 201, 0.85); animation-delay: 5.2s; }
+
+@keyframes welcomeMoteFloat {
+  0%, 100% { transform: translate(0, 0) scale(0.8); opacity: 0.35; }
+  35% { transform: translate(14px, -18px) scale(1.2); opacity: 0.95; }
+  70% { transform: translate(-10px, -28px) scale(0.95); opacity: 0.7; }
+}
+
+.welcome-glyph {
+  position: absolute;
+  font-family: var(--font-code);
+  font-weight: 900;
+  letter-spacing: -0.04em;
+  pointer-events: none;
+  opacity: 0.42;
+  animation: bugCruise 6.8s ease-in-out infinite;
+}
+
+.welcome-glyph--braces {
+  top: 15%;
+  right: 26%;
+  font-size: clamp(1.3rem, 2.2vw, 2rem);
+  color: #784EE6;
+  opacity: 0.38;
+  text-shadow: 0 2px 8px rgba(255, 255, 255, 0.9);
+}
+
+.welcome-glyph--tag {
+  top: 28%;
+  left: 44%;
+  font-size: clamp(1.1rem, 1.7vw, 1.6rem);
+  color: #D47E12;
+  text-shadow: 0 2px 8px rgba(255, 255, 255, 0.9);
+  animation-delay: -2.4s;
 }
 
 .welcome-rank-pill {
@@ -1883,11 +1964,13 @@ textarea:focus-visible {
   margin: 2px 0 6px;
   font-family: var(--font-body);
   font-size: 1.06rem;
-  font-weight: 700;
+  font-weight: 800;
   line-height: 1.48;
-  color: #3B2A63;
+  color: #342259;
   max-width: 470px;
-  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.75);
+  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.96),
+               0 0 10px rgba(255, 250, 240, 0.94),
+               0 0 20px rgba(255, 248, 234, 0.85);
 }
 
 .welcome-actions {
@@ -2009,11 +2092,12 @@ textarea:focus-visible {
   gap: 10px;
   min-height: 368px;
   padding: 34px 28px 36px;
-  background: linear-gradient(145deg, rgba(255, 255, 255, 0.34) 0%, rgba(255, 244, 252, 0.18) 100%);
-  border: 2px solid rgba(255, 255, 255, 0.86);
+  background: linear-gradient(145deg, rgba(255, 251, 245, 0.56) 0%, rgba(248, 240, 255, 0.38) 100%);
+  border: 2.5px solid rgba(255, 255, 255, 0.92);
   border-radius: 30px;
-  box-shadow: inset 0 0 0 6px rgba(255, 255, 255, 0.20),
-              0 18px 44px rgba(84, 56, 140, 0.15);
+  box-shadow: inset 0 0 0 6px rgba(255, 252, 246, 0.28),
+              0 18px 44px rgba(74, 52, 130, 0.20),
+              0 0 24px rgba(255, 236, 178, 0.28);
   backdrop-filter: blur(8px);
   -webkit-backdrop-filter: blur(8px);
   overflow: visible;
@@ -2370,6 +2454,14 @@ textarea:focus-visible {
     padding: 5px 12px 5px 8px;
   }
 
+  .welcome-layout {
+    padding: 62px 16px 124px;
+  }
+
+  .welcome-glyph {
+    display: none;
+  }
+
   .welcome-glass-card {
     min-height: 300px;
     padding: 26px 18px 28px;
@@ -2400,6 +2492,8 @@ textarea:focus-visible {
   .wooden-sign-wrap,
   .complete-crown-star,
   .welcome-bug,
+  .welcome-mote,
+  .welcome-glyph,
   .drop-slot,
   .slot-sparkle-particle {
     animation: none !important;

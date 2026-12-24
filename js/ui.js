@@ -526,255 +526,41 @@
   }
 
   /**
-   * Full-bleed dreamy Pastel Code Kingdom Welcome Scenery (inline SVG, 100% offline).
-   * Features: lavender-blush-cream sky, fluffy clouds, twinkling stars, binary trails,
-   * central Code Kingdom castle with </> turret flag & stone path, rolling green hills,
-   * circuit-node trees, soft left matrix hologram, ground code glyphs & wildflowers.
+   * Full-bleed Illustrated Fantasy Kingdom Welcome Scenery (theme replacement).
+   * Uses the exact same storybook world as assets/code-kingdom-map.jpg with subtle
+   * morning sunlight veil, live ambient animations, and zero changes to layout/logic.
    */
   function renderWelcomeScenery(container) {
     if (!container) return;
     container.innerHTML =
-      '<svg width="100%" height="100%" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true">' +
-      '<defs>' +
-      '<linearGradient id="wlSky" x1="0%" y1="0%" x2="100%" y2="100%">' +
-      '<stop offset="0%" stop-color="#D7D0F5"/>' +
-      '<stop offset="32%" stop-color="#E7D8F6"/>' +
-      '<stop offset="62%" stop-color="#FBDCE8"/>' +
-      '<stop offset="100%" stop-color="#D7CDF6"/>' +
-      '</linearGradient>' +
-      '<radialGradient id="wlHorizonGlow" cx="48%" cy="56%" r="36%">' +
-      '<stop offset="0%" stop-color="#FFF4DA" stop-opacity="0.96"/>' +
-      '<stop offset="48%" stop-color="#FFE6E0" stop-opacity="0.58"/>' +
-      '<stop offset="100%" stop-color="#FFE6E0" stop-opacity="0"/>' +
-      '</radialGradient>' +
-      '<linearGradient id="wlCloud" x1="0%" y1="0%" x2="0%" y2="100%">' +
-      '<stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.96"/>' +
-      '<stop offset="100%" stop-color="#F4DCF0" stop-opacity="0.72"/>' +
-      '</linearGradient>' +
-      '<linearGradient id="wlHillFar" x1="0%" y1="0%" x2="0%" y2="100%">' +
-      '<stop offset="0%" stop-color="#DDF4C4"/>' +
-      '<stop offset="100%" stop-color="#BBE6A6"/>' +
-      '</linearGradient>' +
-      '<linearGradient id="wlHillMid" x1="0%" y1="0%" x2="0%" y2="100%">' +
-      '<stop offset="0%" stop-color="#B2E48C"/>' +
-      '<stop offset="100%" stop-color="#87D281"/>' +
-      '</linearGradient>' +
-      '<linearGradient id="wlHillNearL" x1="0%" y1="0%" x2="0%" y2="100%">' +
-      '<stop offset="0%" stop-color="#9BD980"/>' +
-      '<stop offset="100%" stop-color="#6DBB7D"/>' +
-      '</linearGradient>' +
-      '<linearGradient id="wlHillNearR" x1="0%" y1="0%" x2="0%" y2="100%">' +
-      '<stop offset="0%" stop-color="#95D783"/>' +
-      '<stop offset="100%" stop-color="#61AE7A"/>' +
-      '</linearGradient>' +
-      '<linearGradient id="wlPath" x1="0%" y1="0%" x2="0%" y2="100%">' +
-      '<stop offset="0%" stop-color="#FFF0D6"/>' +
-      '<stop offset="100%" stop-color="#D7E6A8"/>' +
-      '</linearGradient>' +
-      '<linearGradient id="wlHolo" x1="0%" y1="100%" x2="0%" y2="0%">' +
-      '<stop offset="0%" stop-color="#93F2FF" stop-opacity="0.85"/>' +
-      '<stop offset="55%" stop-color="#B5F7FF" stop-opacity="0.28"/>' +
-      '<stop offset="100%" stop-color="#FFFFFF" stop-opacity="0"/>' +
-      '</linearGradient>' +
-      '</defs>' +
-
-      // Dreamy lavender-pink sky + warm golden castle horizon glow
-      '<rect width="1600" height="900" fill="url(#wlSky)"/>' +
-      '<rect width="1600" height="900" fill="url(#wlHorizonGlow)"/>' +
-
-      // Fluffy layered clouds
-      '<g class="lab-float" fill="url(#wlCloud)">' +
-      '<path d="M116 146 Q116 122 146 122 Q156 96 188 100 Q204 72 242 84 Q276 80 286 112 Q316 114 316 138 Q316 156 286 156 L138 156 Q116 156 116 146 Z"/>' +
-      '<path d="M430 198 Q430 180 454 180 Q464 162 490 166 Q510 154 532 174 Q556 176 556 196 Q556 210 532 210 L448 210 Q430 210 430 198 Z" opacity="0.88"/>' +
-      '<path d="M718 68 Q718 44 748 44 Q762 18 796 24 Q818 0 854 16 Q886 18 892 48 Q918 50 918 72 Q918 88 890 88 L740 88 Q718 88 718 72 Z" opacity="0.92"/>' +
-      '<path d="M1050 202 Q1050 182 1076 182 Q1086 164 1114 168 Q1132 156 1152 174 Q1176 178 1176 196 Q1176 210 1152 210 L1072 210 Q1050 210 1050 202 Z" opacity="0.88"/>' +
-      '<path d="M1238 142 Q1238 116 1272 116 Q1286 84 1326 88 Q1352 56 1396 72 Q1432 76 1440 110 Q1470 114 1470 140 Q1470 158 1440 158 L1264 158 Q1238 158 1238 142 Z"/>' +
-      '</g>' +
-
-      // Distant faint tower silhouette on far right (behind glass card)
-      '<g transform="translate(1418,370)" opacity="0.34">' +
-      '<rect x="18" y="88" width="68" height="230" fill="#B59AD8"/>' +
-      '<polygon points="8,88 52,18 96,88" fill="#A085CB"/>' +
-      '<rect x="44" y="128" width="16" height="32" rx="8" fill="#FFFFFF" opacity="0.7"/>' +
-      '<rect x="86" y="148" width="46" height="170" fill="#C4ACE3"/>' +
-      '<polygon points="80,148 109,98 138,148" fill="#B296D8"/>' +
-      '<line x1="52" y1="18" x2="52" y2="-4" stroke="#8E72BA" stroke-width="3"/>' +
-      '<polygon points="52,-4 72,3 52,10" fill="#E89CB8"/>' +
-      '</g>' +
-
-      // Faint falling binary digits + cute sky code braces
-      '<g font-family="monospace" font-weight="800" fill="#8C74B8" opacity="0.36" font-size="14">' +
-      '<text x="932" y="152">1</text><text x="944" y="170">1</text><text x="932" y="186">0</text><text x="954" y="192">0</text><text x="942" y="210">1</text>' +
-      '<text x="1282" y="168">0</text><text x="1282" y="186">1</text><text x="1282" y="204">1</text>' +
-      '<text x="1352" y="170">0</text><text x="1352" y="188">1</text><text x="1352" y="206">1</text>' +
-      '<text x="72" y="220">1</text><text x="86" y="240">0</text><text x="58" y="248">1</text>' +
-      '</g>' +
-      '<g transform="translate(1310,208)">' +
-      '<g class="lab-float">' +
-      '<text x="0" y="0" font-family="monospace" font-weight="900" font-size="38" fill="#FFAE4A" stroke="#5B3F8C" stroke-width="2.2" paint-order="stroke fill">{</text>' +
-      '<text x="21" y="0" font-family="monospace" font-weight="900" font-size="38" fill="#B592F2" stroke="#5B3F8C" stroke-width="2.2" paint-order="stroke fill">}</text>' +
-      '</g>' +
-      '</g>' +
-
-      // Soft glowing 4-point sparkles across sky
-      '<g class="pastel-twinkle">' +
-      '<path d="M442 68 L446 79 L457 83 L446 87 L442 98 L438 87 L427 83 L438 79 Z" fill="#FFFFFF" opacity="0.95"/>' +
-      '<path d="M1132 76 L1136 86 L1146 90 L1136 94 L1132 104 L1128 94 L1118 90 L1128 86 Z" fill="#FFF0A8" opacity="0.92"/>' +
-      '<path d="M238 228 L241 236 L249 239 L241 242 L238 250 L235 242 L227 239 L235 236 Z" fill="#FFF4BF" opacity="0.88"/>' +
-      '<path d="M1448 206 L1451 214 L1459 217 L1451 220 L1448 228 L1445 220 L1437 217 L1445 214 Z" fill="#FFFFFF" opacity="0.9"/>' +
-      '<path d="M622 252 L624 258 L630 260 L624 262 L622 268 L620 262 L614 260 L620 258 Z" fill="#FFE6A8" opacity="0.85"/>' +
-      '<circle cx="348" cy="128" r="3" fill="#FFFFFF"/><circle cx="670" cy="144" r="3.5" fill="#FFF4C2"/>' +
-      '<circle cx="994" cy="108" r="3" fill="#FFFFFF"/><circle cx="1212" cy="84" r="3.2" fill="#FFF0B8"/>' +
-      '<circle cx="1518" cy="122" r="2.8" fill="#FFFFFF"/><circle cx="88" cy="94" r="3" fill="#FFF4C2"/>' +
-      '<circle cx="586" cy="402" r="2.5" fill="#FFFFFF"/><circle cx="716" cy="296" r="2.8" fill="#FFE6B8"/>' +
-      '</g>' +
-
-      // Distant soft pastel hills behind the castle
-      '<path d="M0 572 Q260 510 540 562 T1060 540 T1600 578 L1600 900 L0 900 Z" fill="url(#wlHillFar)" opacity="0.9"/>' +
-
-      // Fairy-Tale Code Kingdom Castle (centered between left hero & right glass card)
-      '<g transform="translate(658,312) scale(0.92)">' +
-      // Outer back spires
-      '<rect x="36" y="138" width="38" height="156" fill="#C9C0EC" stroke="#8C7CB5" stroke-width="1.6"/>' +
-      '<polygon points="30,138 55,66 80,138" fill="#B59AD8" stroke="#8C7CB5" stroke-width="1.6"/>' +
-      '<line x1="55" y1="66" x2="55" y2="42" stroke="#7E67AD" stroke-width="2.4"/>' +
-      '<polygon points="55,42 74,48 55,54" fill="#F29FBC"/>' +
-      // Left </> turret flag
-      '<line x1="48" y1="126" x2="48" y2="104" stroke="#5B3F8C" stroke-width="2"/>' +
-      '<rect x="48" y="102" width="30" height="16" rx="3" fill="#70A8EC" stroke="#4D78B8" stroke-width="1.2"/>' +
-      '<text x="63" y="114" text-anchor="middle" font-family="monospace" font-weight="900" font-size="9.5" fill="#FFFFFF">&lt;/&gt;</text>' +
-
-      '<rect x="172" y="142" width="38" height="152" fill="#C9C0EC" stroke="#8C7CB5" stroke-width="1.6"/>' +
-      '<polygon points="166,142 191,72 216,142" fill="#F2B4CC" stroke="#9F78A8" stroke-width="1.6"/>' +
-      '<line x1="191" y1="72" x2="191" y2="48" stroke="#7E67AD" stroke-width="2.4"/>' +
-      '<polygon points="191,48 210,54 191,60" fill="#82B4F2"/>' +
-
-      // Main grand castle keep
-      '<rect x="64" y="168" width="122" height="132" fill="#EFE4F8" stroke="#9280BC" stroke-width="1.8"/>' +
-      '<rect x="102" y="112" width="46" height="188" fill="#F7EEFC" stroke="#9280BC" stroke-width="1.8"/>' +
-      '<polygon points="96,112 125,22 154,112" fill="#9E82DC" stroke="#6E54AD" stroke-width="1.8"/>' +
-      '<line x1="125" y1="22" x2="125" y2="-4" stroke="#6E54AD" stroke-width="2.8"/>' +
-      '<polygon points="125,-4 150,4 125,12" fill="#82C2F6" stroke="#4F85C8" stroke-width="1.1"/>' +
-
-      // Lower flanking gatehouse turrets
-      '<rect x="20" y="196" width="36" height="104" fill="#E3D7F4" stroke="#9280BC" stroke-width="1.6"/>' +
-      '<polygon points="14,196 38,144 62,196" fill="#E99EC0" stroke="#9E6E9A" stroke-width="1.6"/>' +
-      '<rect x="194" y="196" width="36" height="104" fill="#E3D7F4" stroke="#9280BC" stroke-width="1.6"/>' +
-      '<polygon points="188,196 212,144 236,196" fill="#86B6ED" stroke="#5D84BD" stroke-width="1.6"/>' +
-
-      // Side wing walls & battlements
-      '<rect x="56" y="218" width="138" height="82" fill="#F8EFFA" stroke="#9280BC" stroke-width="1.6"/>' +
-      '<rect x="56" y="208" width="14" height="12" fill="#E5D8F5" stroke="#9280BC" stroke-width="1.2"/>' +
-      '<rect x="78" y="208" width="14" height="12" fill="#E5D8F5" stroke="#9280BC" stroke-width="1.2"/>' +
-      '<rect x="158" y="208" width="14" height="12" fill="#E5D8F5" stroke="#9280BC" stroke-width="1.2"/>' +
-      '<rect x="180" y="208" width="14" height="12" fill="#E5D8F5" stroke="#9280BC" stroke-width="1.2"/>' +
-
-      // Small glowing arched windows
-      '<rect x="117" y="128" width="16" height="26" rx="8" fill="#B5E5FF" stroke="#7E69B0" stroke-width="1.3"/>' +
-      '<rect x="117" y="168" width="16" height="26" rx="8" fill="#FFF1BD" stroke="#7E69B0" stroke-width="1.3"/>' +
-      '<rect x="49" y="156" width="12" height="20" rx="6" fill="#FFF0C4" stroke="#7E69B0" stroke-width="1.2"/>' +
-      '<rect x="185" y="158" width="12" height="20" rx="6" fill="#B5E5FF" stroke="#7E69B0" stroke-width="1.2"/>' +
-      '<rect x="33" y="216" width="10" height="18" rx="5" fill="#B5E5FF" stroke="#7E69B0" stroke-width="1.2"/>' +
-      '<rect x="207" y="216" width="10" height="18" rx="5" fill="#FFF0C4" stroke="#7E69B0" stroke-width="1.2"/>' +
-      '<rect x="74" y="236" width="12" height="20" rx="6" fill="#B5E5FF" stroke="#7E69B0" stroke-width="1.2"/>' +
-      '<rect x="164" y="236" width="12" height="20" rx="6" fill="#B5E5FF" stroke="#7E69B0" stroke-width="1.2"/>' +
-
-      // Grand arched gate + glowing crest badge
-      '<path d="M104 300 L104 256 A21 21 0 0 1 146 256 L146 300 Z" fill="#8C7BB8" stroke="#6B549C" stroke-width="1.8"/>' +
-      '<path d="M111 300 L111 262 A14 14 0 0 1 139 262 L139 300 Z" fill="#C9E9FF"/>' +
-      '<circle cx="125" cy="222" r="14" fill="#9EE8D0" stroke="#5B3F8C" stroke-width="1.6"/>' +
-      '<text x="125" y="226" text-anchor="middle" font-family="monospace" font-weight="900" font-size="11" fill="#3B2A63">&lt;/&gt;</text>' +
-      // Little pastel shrubs hugging the base
-      '<circle cx="24" cy="296" r="14" fill="#9AD988"/><circle cx="42" cy="299" r="11" fill="#B8E99A"/>' +
-      '<circle cx="222" cy="297" r="14" fill="#9AD988"/><circle cx="204" cy="300" r="10" fill="#B8E99A"/>' +
-      '</g>' +
-
-      // Midground rolling meadow + sunny winding stone path from castle gate
-      '<path d="M0 608 Q360 552 750 584 T1600 562 L1600 900 L0 900 Z" fill="url(#wlHillMid)"/>' +
-      '<path d="M744 580 Q714 612 738 648 Q776 686 720 718 L668 712 Q718 680 688 646 Q664 616 704 580 Z" fill="url(#wlPath)" opacity="0.92"/>' +
-      // Tiny castle hill pond shimmer
-      '<ellipse cx="868" cy="648" rx="34" ry="8" fill="#A9DEF7" opacity="0.72"/>' +
-
-      // Lower-left rolling hill & lower-right rolling hill (smooth edge-to-edge curves, zero vertical seams)
-      '<path d="M0 684 Q240 618 590 704 T1220 742 L1600 726 L1600 900 L0 900 Z" fill="url(#wlHillNearL)"/>' +
-      '<path d="M0 842 Q400 792 840 716 T1600 664 L1600 900 L0 900 Z" fill="url(#wlHillNearR)"/>' +
-      // Soft sunlit ridge highlight ribbon
-      '<path d="M0 686 Q240 622 590 706" fill="none" stroke="#E8F9C2" stroke-width="5" opacity="0.68"/>' +
-      '<path d="M720 732 Q1060 676 1600 666" fill="none" stroke="#DDF7BA" stroke-width="4.5" opacity="0.55"/>' +
-
-      // Circuit-branch stylized trees (left & right clusters)
-      '<g opacity="0.95">' +
-      // Far-left tree
-      '<rect x="44" y="688" width="9" height="44" rx="4" fill="#6D5E68"/>' +
-      '<circle cx="48" cy="656" r="42" fill="#60A88A"/>' +
-      '<circle cx="38" cy="644" r="24" fill="#82C79B" opacity="0.72"/>' +
-      '<path d="M48 688 L48 648 M48 666 L32 652 M48 662 L64 648" stroke="#E9FFF2" stroke-width="2" fill="none" stroke-linecap="round"/>' +
-      '<circle cx="32" cy="652" r="3.2" fill="#FFF9DC"/><circle cx="64" cy="648" r="3.2" fill="#FFF9DC"/><circle cx="48" cy="644" r="3.5" fill="#FFF9DC"/>' +
-      // Second left tree
-      '<rect x="136" y="708" width="7" height="32" rx="3" fill="#6D5E68"/>' +
-      '<circle cx="140" cy="684" r="28" fill="#5D9EA0"/>' +
-      '<path d="M140 708 L140 678 M140 694 L128 684 M140 690 L152 680" stroke="#E4FFF6" stroke-width="1.6" fill="none"/>' +
-      '<circle cx="128" cy="684" r="2.6" fill="#FFFFFF"/><circle cx="152" cy="680" r="2.6" fill="#FFFFFF"/>' +
-      // Midground tiny left & center trees
-      '<rect x="526" y="600" width="5" height="22" rx="2" fill="#7D6868"/>' +
-      '<circle cx="528" cy="590" r="18" fill="#89C98A"/>' +
-      '<rect x="556" y="616" width="5" height="20" rx="2" fill="#7D6868"/>' +
-      '<circle cx="558" cy="607" r="15" fill="#9DD692"/>' +
-      // Right midground trees
-      '<rect x="1294" y="716" width="7" height="34" rx="3" fill="#6D5E68"/>' +
-      '<circle cx="1298" cy="692" r="28" fill="#67AB8E"/>' +
-      '<path d="M1298 716 L1298 686 M1298 700 L1286 690 M1298 696 L1310 688" stroke="#E9FFF2" stroke-width="1.6" fill="none"/>' +
-      '<circle cx="1286" cy="690" r="2.5" fill="#FFFFFF"/><circle cx="1310" cy="688" r="2.5" fill="#FFFFFF"/>' +
-      // Far-right tall circuit tree
-      '<rect x="1508" y="684" width="10" height="58" rx="4" fill="#5D505E"/>' +
-      '<circle cx="1513" cy="648" r="46" fill="#5D9FA2"/>' +
-      '<circle cx="1500" cy="634" r="26" fill="#83C6BA" opacity="0.65"/>' +
-      '<path d="M1513 684 L1513 638 M1513 662 L1494 646 M1513 656 L1532 642" stroke="#E6FFF8" stroke-width="2" fill="none" stroke-linecap="round"/>' +
-      '<circle cx="1494" cy="646" r="3.4" fill="#FFF9DC"/><circle cx="1532" cy="642" r="3.4" fill="#FFF9DC"/><circle cx="1513" cy="636" r="3.6" fill="#FFF9DC"/>' +
-      // Right-most companion tree
-      '<rect x="1450" y="720" width="7" height="36" rx="3" fill="#6D5E68"/>' +
-      '<circle cx="1454" cy="696" r="26" fill="#61A38E"/>' +
-      '</g>' +
-
-      // Soft glowing digital hologram on the lower-left hill
-      '<g opacity="0.72">' +
-      '<polygon points="246,798 318,798 342,684 222,684" fill="url(#wlHolo)"/>' +
-      '<ellipse cx="282" cy="798" rx="44" ry="8" fill="#B5F6FF" opacity="0.88"/>' +
-      '<g font-family="monospace" font-weight="800" font-size="11" fill="#FFFFFF" opacity="0.82">' +
-      '<text x="256" y="732">010110</text><text x="248" y="748">100101</text><text x="258" y="764">11001</text><text x="266" y="780">0110</text>' +
-      '</g>' +
-      '</g>' +
-
-      // Subtle glowing code glyphs embedded in hills
-      '<g font-family="monospace" font-weight="900" fill="#5D4A8C" opacity="0.68">' +
-      '<text x="410" y="838" font-size="28" fill="#E89B42" stroke="#5B3F8C" stroke-width="1.2" paint-order="stroke fill">&lt;/&gt;</text>' +
-      '<text x="908" y="772" font-size="20" fill="#7D5CD0" opacity="0.78">&lt;&gt;</text>' +
-      '<text x="1220" y="834" font-size="18" fill="#E9FFF2" opacity="0.76">&lt;/&gt;</text>' +
-      '<circle cx="950" cy="756" r="4" fill="none" stroke="#8C74C4" stroke-width="2" opacity="0.65"/>' +
-      '<circle cx="950" cy="756" r="1.4" fill="#8C74C4" opacity="0.7"/>' +
-      '</g>' +
-
-      // Foreground bottom-left & bottom-right leafy bushes + wildflowers
-      '<g>' +
-      '<ellipse cx="42" cy="872" rx="72" ry="44" fill="#4C9A7A"/>' +
-      '<ellipse cx="148" cy="892" rx="64" ry="34" fill="#5EB183"/>' +
-      '<ellipse cx="1552" cy="868" rx="84" ry="48" fill="#4C9A7A"/>' +
-      '<ellipse cx="1442" cy="894" rx="68" ry="32" fill="#5EB183"/>' +
-      // Delicate fern leaves left
-      '<path d="M128 874 Q142 820 176 798" fill="none" stroke="#3E7C6B" stroke-width="3.5" stroke-linecap="round"/>' +
-      '<ellipse cx="148" cy="836" rx="14" ry="6" transform="rotate(-38 148 836)" fill="#4D9B86"/>' +
-      '<ellipse cx="164" cy="816" rx="12" ry="5" transform="rotate(-30 164 816)" fill="#58AC8C"/>' +
-      // Cute pastel blossoms along bottom edge
-      '<g>' +
-      '<circle cx="238" cy="856" r="6" fill="#FF9EC7"/><circle cx="238" cy="856" r="2.2" fill="#FFF0A8"/>' +
-      '<circle cx="264" cy="872" r="5" fill="#FFE066"/><circle cx="264" cy="872" r="2" fill="#FFFFFF"/>' +
-      '<circle cx="316" cy="860" r="6" fill="#FFFFFF"/><circle cx="316" cy="860" r="2.2" fill="#FFC93C"/>' +
-      '<circle cx="1162" cy="868" r="5" fill="#FF9EC7"/><circle cx="1162" cy="868" r="2" fill="#FFF0A8"/>' +
-      '<circle cx="1296" cy="864" r="6" fill="#FFE066"/><circle cx="1296" cy="864" r="2" fill="#FFFFFF"/>' +
-      '<circle cx="1364" cy="854" r="6" fill="#FF9EC7"/><circle cx="1364" cy="854" r="2.2" fill="#FFF0A8"/>' +
-      '</g>' +
-      '</g>' +
-      '</svg>';
+      '<img class="welcome-scenery-art" src="assets/code-kingdom-map.jpg" alt="" draggable="false">' +
+      '<div class="welcome-scenery-veil"></div>' +
+      '<div class="welcome-ambient" aria-hidden="true">' +
+        '<div class="cm-sun-glow welcome-sun-glow"></div>' +
+        '<span class="cm-cloud cm-cloud--1"></span>' +
+        '<span class="cm-cloud cm-cloud--2"></span>' +
+        '<svg class="cm-bird cm-bird--1" width="32" height="14" viewBox="0 0 32 14"><path d="M2 10 Q9 2 16 8 Q23 2 30 10" fill="none" stroke="#6B5A94" stroke-width="2" stroke-linecap="round"/></svg>' +
+        '<svg class="cm-bird cm-bird--2" width="24" height="12" viewBox="0 0 32 14"><path d="M2 10 Q9 2 16 8 Q23 2 30 10" fill="none" stroke="#7E6AA8" stroke-width="2" stroke-linecap="round"/></svg>' +
+        '<svg class="cm-butterfly cm-butterfly--1" width="22" height="18" viewBox="0 0 24 20"><ellipse cx="8" cy="8" rx="6" ry="5" fill="#F5C6DE" stroke="#6E4E8E" stroke-width="1"/><ellipse cx="16" cy="8" rx="6" ry="5" fill="#FFE69A" stroke="#6E4E8E" stroke-width="1"/><ellipse cx="8" cy="14" rx="4" ry="3.5" fill="#A9DDF5"/><ellipse cx="16" cy="14" rx="4" ry="3.5" fill="#F5C6DE"/><line x1="12" y1="5" x2="12" y2="17" stroke="#5B3F8C" stroke-width="1.6" stroke-linecap="round"/></svg>' +
+        '<svg class="cm-butterfly cm-butterfly--2" width="18" height="15" viewBox="0 0 24 20"><ellipse cx="8" cy="8" rx="6" ry="5" fill="#B9E8C9" stroke="#3E7A60" stroke-width="1"/><ellipse cx="16" cy="8" rx="6" ry="5" fill="#C9B7F5" stroke="#5B3F8C" stroke-width="1"/><ellipse cx="8" cy="14" rx="4" ry="3.5" fill="#FFE69A"/><ellipse cx="16" cy="14" rx="4" ry="3.5" fill="#B9E8C9"/><line x1="12" y1="5" x2="12" y2="17" stroke="#3E7A60" stroke-width="1.6" stroke-linecap="round"/></svg>' +
+        '<span class="cm-smoke cm-smoke--p1"></span><span class="cm-smoke cm-smoke--p2"></span>' +
+        '<span class="cm-smoke cm-smoke--c1"></span><span class="cm-smoke cm-smoke--c2"></span>' +
+        '<span class="cm-water cm-water--1"></span><span class="cm-water cm-water--2"></span><span class="cm-water cm-water--3"></span>' +
+        '<span class="cm-sparkle cm-sparkle--lib">✦</span>' +
+        '<span class="cm-sparkle cm-sparkle--vault">✧</span>' +
+        '<span class="cm-sparkle cm-sparkle--tower">✦</span>' +
+        '<span class="cm-sparkle cm-sparkle--castle1">★</span>' +
+        '<span class="cm-sparkle cm-sparkle--castle2">✦</span>' +
+        '<span class="cm-sparkle cm-sparkle--castle3">✧</span>' +
+        '<span class="welcome-mote welcome-mote--1"></span>' +
+        '<span class="welcome-mote welcome-mote--2"></span>' +
+        '<span class="welcome-mote welcome-mote--3"></span>' +
+        '<span class="welcome-mote welcome-mote--4"></span>' +
+        '<span class="welcome-mote welcome-mote--5"></span>' +
+        '<span class="welcome-mote welcome-mote--6"></span>' +
+        '<span class="welcome-glyph welcome-glyph--braces">{ }</span>' +
+        '<span class="welcome-glyph welcome-glyph--tag">&lt;/&gt;</span>' +
+      '</div>';
   }
 
   /**
